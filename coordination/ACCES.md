@@ -29,5 +29,9 @@ Ne pas rendre le suivi public par défaut.
 | Ameni | à confirmer | Candidat ameni-2, invitation en attente |
 | Seifeddine | à confirmer | Deux comptes vus : seifeddinebhiri-netizen et seif16515 |
 
+Invitations avec droit d’écriture envoyées le 19 novembre 2026 à Nour,
+Mohamed Amine Kallel, Adem Ghaleb et Oussema. Ameni et Seif restent en attente
+de confirmation de compte.
+
 Une invitation GitHub doit être acceptée par son destinataire avant que l’accès
 soit effectif. Aucun lien privé ne donne accès par lui-même.
