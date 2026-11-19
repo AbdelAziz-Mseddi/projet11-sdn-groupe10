@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RouteDecision",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "collective-1.1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "flow_id": {
+      "const": "h1-h2"
+    },
+    "direction": {
+      "const": "aller_retour"
+    },
+    "old_path": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "aller": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            },
+            "retour": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "aller",
+            "retour"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "new_path": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "aller": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            },
+            "retour": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "aller",
+            "retour"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "qos_cost": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "risk_cost": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "total_cost": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "old_total_cost": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gain": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "snapshot_time_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "decision_time": {
+      "type": "number",
+      "minimum": 0
+    },
+    "reason": {
+      "enum": [
+        "INIT",
+        "OPTIM_GAIN",
+        "PHYS_FAILURE",
+        "STALE_FALLBACK",
+        "NO_PATH",
+        "RECOVERY"
+      ]
+    },
+    "degraded": {
+      "type": "boolean"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "config_hash",
+    "flow_id",
+    "direction",
+    "old_path",
+    "new_path",
+    "qos_cost",
+    "risk_cost",
+    "total_cost",
+    "old_total_cost",
+    "gain",
+    "snapshot_time_s",
+    "decision_time",
+    "reason",
+    "degraded",
+    "generation"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "reason": {
+            "const": "NO_PATH"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "new_path": {
+            "type": "null"
+          },
+          "qos_cost": {
+            "type": "null"
+          },
+          "risk_cost": {
+            "type": "null"
+          },
+          "total_cost": {
+            "type": "null"
+          },
+          "gain": {
+            "type": "null"
+          },
+          "degraded": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "new_path": {
+            "type": "object",
+            "properties": {
+              "aller": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              },
+              "retour": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "aller",
+              "retour"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

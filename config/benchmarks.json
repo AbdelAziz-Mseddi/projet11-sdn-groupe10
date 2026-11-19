@@ -1,0 +1,54 @@
+{
+  "status": "design_baseline_not_executed",
+  "run_duration_s": 300,
+  "warmup_s": 30,
+  "reference_s": 30,
+  "event_start_s": 60,
+  "event_end_s": 120,
+  "recovery_s": 180,
+  "repetitions": 5,
+  "B1": {
+    "strategies": [
+      "Q",
+      "R",
+      "RD30"
+    ],
+    "profiles": [
+      "N",
+      "B",
+      "F6",
+      "F12",
+      "I",
+      "D"
+    ],
+    "new_runs": 90
+  },
+  "B2": {
+    "strategies": [
+      "RDML30"
+    ],
+    "profiles": [
+      "N",
+      "B",
+      "F6",
+      "F12",
+      "I",
+      "D"
+    ],
+    "new_runs": 30
+  },
+  "B3": {
+    "strategies": [
+      "RD15",
+      "RD60"
+    ],
+    "profiles": [
+      "F6",
+      "F12",
+      "I"
+    ],
+    "new_runs": 30
+  },
+  "unique_runs": 150,
+  "test_data_tuning_allowed": false
+}

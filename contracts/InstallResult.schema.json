@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InstallResult",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "collective-1.1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "flow_id": {
+      "const": "h1-h2"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "SUCCESS",
+        "FAILED_PREPARATION",
+        "FAILED_ACTIVATION",
+        "ROLLED_BACK",
+        "DEGRADED",
+        "UNAVAILABLE"
+      ]
+    },
+    "start_time": {
+      "type": "number",
+      "minimum": 0
+    },
+    "end_time": {
+      "type": "number",
+      "minimum": 0
+    },
+    "active_generation": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "active_paths": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "aller": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            },
+            "retour": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "aller",
+            "retour"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "installed_switches": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "s1",
+          "s2",
+          "s3",
+          "s4"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "verification_status": {
+      "enum": [
+        "PASSED",
+        "FAILED",
+        "UNKNOWN"
+      ]
+    },
+    "error_code": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error_message": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rollback_performed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "config_hash",
+    "flow_id",
+    "generation",
+    "status",
+    "start_time",
+    "end_time",
+    "active_generation",
+    "active_paths",
+    "installed_switches",
+    "verification_status",
+    "error_code",
+    "error_message",
+    "rollback_performed"
+  ],
+  "additionalProperties": false
+}

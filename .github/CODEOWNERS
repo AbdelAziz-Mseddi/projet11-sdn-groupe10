@@ -1,0 +1,10 @@
+# Relecteurs confirmés ; compléter après confirmation et acceptation des invitations.
+# Les demandes automatiques nécessitent que ces comptes aient accès au dépôt.
+/lab/ @AbdelAziz-Mseddi
+/controller/collector/ @oussemabenarfa
+/controller/flow_manager/ @nourchachia
+/controller/qos/ @MohammedAmine-dev
+/controller/risk/ @MohammedAmine-dev
+/controller/detector/ @AdemGhalleb
+/contracts/ @nourchachia @oussemabenarfa @MohammedAmine-dev @AdemGhalleb
+/config/ @AbdelAziz-Mseddi @nourchachia

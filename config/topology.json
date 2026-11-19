@@ -1,0 +1,518 @@
+{
+  "schema_version": "1.0-proposal",
+  "topology_id": "p11-diamond-4s4h",
+  "revision": 2,
+  "status": "design_baseline_not_deployed",
+  "author": "Groupe Projet 11 · GL3",
+  "date": "2026-11-15",
+  "controller": {
+    "address": "127.0.0.1",
+    "tcp_port": 6653,
+    "connection_mode": "out-of-band",
+    "application_candidate": "OS-Ken",
+    "validated_version": null
+  },
+  "address_plan": {
+    "network": "10.11.0.0/24",
+    "broadcast": "10.11.0.255",
+    "ipv6_in_scope": false
+  },
+  "hosts": [
+    {
+      "id": "h1",
+      "role": "client",
+      "ipv4_cidr": "10.11.0.11/24",
+      "mac": "00:00:00:00:00:11",
+      "interface": "h1-eth0",
+      "switch": "s1",
+      "switch_port": 1,
+      "default_gateway": null
+    },
+    {
+      "id": "h2",
+      "role": "service",
+      "ipv4_cidr": "10.11.0.12/24",
+      "mac": "00:00:00:00:00:12",
+      "interface": "h2-eth0",
+      "switch": "s4",
+      "switch_port": 3,
+      "default_gateway": null
+    },
+    {
+      "id": "h3",
+      "role": "generateur",
+      "ipv4_cidr": "10.11.0.13/24",
+      "mac": "00:00:00:00:00:13",
+      "interface": "h3-eth0",
+      "switch": "s2",
+      "switch_port": 3,
+      "default_gateway": null
+    },
+    {
+      "id": "h4",
+      "role": "recepteur",
+      "ipv4_cidr": "10.11.0.14/24",
+      "mac": "00:00:00:00:00:14",
+      "interface": "h4-eth0",
+      "switch": "s4",
+      "switch_port": 4,
+      "default_gateway": null
+    }
+  ],
+  "switches": [
+    {
+      "id": "s1",
+      "dpid": "0000000000000001",
+      "openflow": "1.3",
+      "fail_mode": "secure"
+    },
+    {
+      "id": "s2",
+      "dpid": "0000000000000002",
+      "openflow": "1.3",
+      "fail_mode": "secure"
+    },
+    {
+      "id": "s3",
+      "dpid": "0000000000000003",
+      "openflow": "1.3",
+      "fail_mode": "secure"
+    },
+    {
+      "id": "s4",
+      "dpid": "0000000000000004",
+      "openflow": "1.3",
+      "fail_mode": "secure"
+    }
+  ],
+  "links": [
+    {
+      "link_id": "L12",
+      "kind": "transit",
+      "mtu_bytes": 1500,
+      "endpoints": [
+        {
+          "node": "s1",
+          "interface": "s1-eth2",
+          "port": 2,
+          "dpid": "0000000000000001"
+        },
+        {
+          "node": "s2",
+          "interface": "s2-eth1",
+          "port": 1,
+          "dpid": "0000000000000002"
+        }
+      ],
+      "directions": [
+        {
+          "arc_id": "L12:s1>s2",
+          "source": "s1",
+          "destination": "s2",
+          "apply_at_egress": "s1-eth2",
+          "capacity_bps": 10000000,
+          "delay_ms": 2,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 50
+        },
+        {
+          "arc_id": "L12:s2>s1",
+          "source": "s2",
+          "destination": "s1",
+          "apply_at_egress": "s2-eth1",
+          "capacity_bps": 10000000,
+          "delay_ms": 2,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 50
+        }
+      ]
+    },
+    {
+      "link_id": "L24",
+      "kind": "transit",
+      "mtu_bytes": 1500,
+      "endpoints": [
+        {
+          "node": "s2",
+          "interface": "s2-eth2",
+          "port": 2,
+          "dpid": "0000000000000002"
+        },
+        {
+          "node": "s4",
+          "interface": "s4-eth1",
+          "port": 1,
+          "dpid": "0000000000000004"
+        }
+      ],
+      "directions": [
+        {
+          "arc_id": "L24:s2>s4",
+          "source": "s2",
+          "destination": "s4",
+          "apply_at_egress": "s2-eth2",
+          "capacity_bps": 10000000,
+          "delay_ms": 2,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 50
+        },
+        {
+          "arc_id": "L24:s4>s2",
+          "source": "s4",
+          "destination": "s2",
+          "apply_at_egress": "s4-eth1",
+          "capacity_bps": 10000000,
+          "delay_ms": 2,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 50
+        }
+      ]
+    },
+    {
+      "link_id": "L13",
+      "kind": "transit",
+      "mtu_bytes": 1500,
+      "endpoints": [
+        {
+          "node": "s1",
+          "interface": "s1-eth3",
+          "port": 3,
+          "dpid": "0000000000000001"
+        },
+        {
+          "node": "s3",
+          "interface": "s3-eth1",
+          "port": 1,
+          "dpid": "0000000000000003"
+        }
+      ],
+      "directions": [
+        {
+          "arc_id": "L13:s1>s3",
+          "source": "s1",
+          "destination": "s3",
+          "apply_at_egress": "s1-eth3",
+          "capacity_bps": 10000000,
+          "delay_ms": 5,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 50
+        },
+        {
+          "arc_id": "L13:s3>s1",
+          "source": "s3",
+          "destination": "s1",
+          "apply_at_egress": "s3-eth1",
+          "capacity_bps": 10000000,
+          "delay_ms": 5,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 50
+        }
+      ]
+    },
+    {
+      "link_id": "L34",
+      "kind": "transit",
+      "mtu_bytes": 1500,
+      "endpoints": [
+        {
+          "node": "s3",
+          "interface": "s3-eth2",
+          "port": 2,
+          "dpid": "0000000000000003"
+        },
+        {
+          "node": "s4",
+          "interface": "s4-eth2",
+          "port": 2,
+          "dpid": "0000000000000004"
+        }
+      ],
+      "directions": [
+        {
+          "arc_id": "L34:s3>s4",
+          "source": "s3",
+          "destination": "s4",
+          "apply_at_egress": "s3-eth2",
+          "capacity_bps": 10000000,
+          "delay_ms": 5,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 50
+        },
+        {
+          "arc_id": "L34:s4>s3",
+          "source": "s4",
+          "destination": "s3",
+          "apply_at_egress": "s4-eth2",
+          "capacity_bps": 10000000,
+          "delay_ms": 5,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 50
+        }
+      ]
+    },
+    {
+      "link_id": "H1",
+      "kind": "access",
+      "mtu_bytes": 1500,
+      "endpoints": [
+        {
+          "node": "h1",
+          "interface": "h1-eth0",
+          "port": 0,
+          "dpid": null
+        },
+        {
+          "node": "s1",
+          "interface": "s1-eth1",
+          "port": 1,
+          "dpid": "0000000000000001"
+        }
+      ],
+      "directions": [
+        {
+          "arc_id": "H1:h1>s1",
+          "source": "h1",
+          "destination": "s1",
+          "apply_at_egress": "h1-eth0",
+          "capacity_bps": 100000000,
+          "delay_ms": 0,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 100
+        },
+        {
+          "arc_id": "H1:s1>h1",
+          "source": "s1",
+          "destination": "h1",
+          "apply_at_egress": "s1-eth1",
+          "capacity_bps": 100000000,
+          "delay_ms": 0,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 100
+        }
+      ]
+    },
+    {
+      "link_id": "H2",
+      "kind": "access",
+      "mtu_bytes": 1500,
+      "endpoints": [
+        {
+          "node": "h2",
+          "interface": "h2-eth0",
+          "port": 0,
+          "dpid": null
+        },
+        {
+          "node": "s4",
+          "interface": "s4-eth3",
+          "port": 3,
+          "dpid": "0000000000000004"
+        }
+      ],
+      "directions": [
+        {
+          "arc_id": "H2:h2>s4",
+          "source": "h2",
+          "destination": "s4",
+          "apply_at_egress": "h2-eth0",
+          "capacity_bps": 100000000,
+          "delay_ms": 0,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 100
+        },
+        {
+          "arc_id": "H2:s4>h2",
+          "source": "s4",
+          "destination": "h2",
+          "apply_at_egress": "s4-eth3",
+          "capacity_bps": 100000000,
+          "delay_ms": 0,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 100
+        }
+      ]
+    },
+    {
+      "link_id": "H3",
+      "kind": "access",
+      "mtu_bytes": 1500,
+      "endpoints": [
+        {
+          "node": "h3",
+          "interface": "h3-eth0",
+          "port": 0,
+          "dpid": null
+        },
+        {
+          "node": "s2",
+          "interface": "s2-eth3",
+          "port": 3,
+          "dpid": "0000000000000002"
+        }
+      ],
+      "directions": [
+        {
+          "arc_id": "H3:h3>s2",
+          "source": "h3",
+          "destination": "s2",
+          "apply_at_egress": "h3-eth0",
+          "capacity_bps": 100000000,
+          "delay_ms": 0,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 100
+        },
+        {
+          "arc_id": "H3:s2>h3",
+          "source": "s2",
+          "destination": "h3",
+          "apply_at_egress": "s2-eth3",
+          "capacity_bps": 100000000,
+          "delay_ms": 0,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 100
+        }
+      ]
+    },
+    {
+      "link_id": "H4",
+      "kind": "access",
+      "mtu_bytes": 1500,
+      "endpoints": [
+        {
+          "node": "h4",
+          "interface": "h4-eth0",
+          "port": 0,
+          "dpid": null
+        },
+        {
+          "node": "s4",
+          "interface": "s4-eth4",
+          "port": 4,
+          "dpid": "0000000000000004"
+        }
+      ],
+      "directions": [
+        {
+          "arc_id": "H4:h4>s4",
+          "source": "h4",
+          "destination": "s4",
+          "apply_at_egress": "h4-eth0",
+          "capacity_bps": 100000000,
+          "delay_ms": 0,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 100
+        },
+        {
+          "arc_id": "H4:s4>h4",
+          "source": "s4",
+          "destination": "h4",
+          "apply_at_egress": "s4-eth4",
+          "capacity_bps": 100000000,
+          "delay_ms": 0,
+          "loss_percent": 0,
+          "jitter_ms": 0,
+          "queue_limit_packets": 100
+        }
+      ]
+    }
+  ],
+  "arp_static_pairs": [
+    [
+      "h1",
+      "h2"
+    ],
+    [
+      "h3",
+      "h4"
+    ]
+  ],
+  "paths": {
+    "A": [
+      "h1",
+      "s1",
+      "s2",
+      "s4",
+      "h2"
+    ],
+    "B": [
+      "h1",
+      "s1",
+      "s3",
+      "s4",
+      "h2"
+    ],
+    "fixed": [
+      "h3",
+      "s2",
+      "s4",
+      "h4"
+    ]
+  },
+  "policy": {
+    "default_action": "drop",
+    "normal_action": false,
+    "external_data_connection": false,
+    "allowed_host_pairs": [
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "h3",
+        "h4"
+      ]
+    ],
+    "reverse_paths_required": true,
+    "probe_rules_separate": true
+  },
+  "timing": {
+    "run_s": 300,
+    "warmup_s": 30,
+    "reference_s": 30,
+    "event_start_s": 60,
+    "event_end_s": 120,
+    "recovery_s": 180
+  },
+  "pending_validation": [
+    "Software versions and controller entry point",
+    "VM resources and CPU limits",
+    "qdisc hierarchy and offload settings",
+    "Rate and delay tolerances"
+  ],
+  "monitored_arcs": [
+    "L12:s1>s2",
+    "L12:s2>s1",
+    "L24:s2>s4",
+    "L24:s4>s2",
+    "L13:s1>s3",
+    "L13:s3>s1",
+    "L34:s3>s4",
+    "L34:s4>s3"
+  ],
+  "routing": {
+    "branch_policy": "same_branch_both_directions",
+    "branch_cost": "sum_forward_and_reverse",
+    "load_metric": "clip((data_bps-flow_bps)/capacity_bps,0,1)",
+    "risk_nodes": "incident_inter_switch_arcs_only",
+    "lambda_initial": 0.5,
+    "gain_min": 0.1,
+    "confirmation_windows": 2,
+    "hold_s": 10
+  },
+  "contract_revision": "collective-1.0"
+}

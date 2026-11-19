@@ -1,0 +1,738 @@
+[
+  {
+    "id": "COM-01",
+    "owner": "Nour",
+    "title": "Figer les contrats et conventions du dépôt",
+    "deps": [],
+    "deliver": "Contrats communs + exemples valides/invalides + noms de champs.",
+    "proof": "Tous les producteurs/consommateurs relisent ; une modification est consignée.",
+    "review": "Tous",
+    "path": "contracts/",
+    "gate": "P0",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "COM-02",
+    "owner": "Tous",
+    "title": "Valider la base des sept contributions",
+    "deps": [
+      "COM-01"
+    ],
+    "deliver": "Répartition et points d’entrée communs ; choix à confirmer marqués.",
+    "proof": "Chaque membre retrouve ses entrées, sorties et vérificateur.",
+    "review": "Nour",
+    "path": "docs/",
+    "gate": "P0",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INF-01",
+    "owner": "Abdelaziz",
+    "title": "Documenter la machine et les versions",
+    "deps": [],
+    "deliver": "Fiche Linux/VM, versions, ressources et installation.",
+    "proof": "Une autre machine reproduit les vérifications de versions.",
+    "review": "Oussema",
+    "path": "lab/ENVIRONNEMENT.md",
+    "gate": "P1",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INF-02",
+    "owner": "Abdelaziz",
+    "title": "Créer la topologie à ports explicites",
+    "deps": [
+      "COM-01",
+      "INF-01"
+    ],
+    "deliver": "4 hôtes, 4 OVS, 8 liens ; catalogue observé.",
+    "proof": "IP/MAC/DPID/ofport correspondent à config/topology.json.",
+    "review": "Nour",
+    "path": "lab/",
+    "gate": "P1",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INF-03",
+    "owner": "Abdelaziz",
+    "title": "Appliquer les profils tc et les voisins ARP",
+    "deps": [
+      "INF-02"
+    ],
+    "deliver": "Capacités, délais, files, MTU, confinement et ARP statique.",
+    "proof": "Profils inspectés dans les deux sens, sans délai doublé.",
+    "review": "Oussema",
+    "path": "lab/",
+    "gate": "P1",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INF-04",
+    "owner": "Abdelaziz",
+    "title": "Couper et rétablir L24 proprement",
+    "deps": [
+      "INF-03"
+    ],
+    "deliver": "Opération de panne/retour + reçu d’événement par extrémité.",
+    "proof": "Les deux extrémités et les profils retrouvent leur état prévu.",
+    "review": "Ameni",
+    "path": "lab/",
+    "gate": "P1",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INF-05",
+    "owner": "Abdelaziz",
+    "title": "Fournir démarrage, inspection et nettoyage",
+    "deps": [
+      "INF-04"
+    ],
+    "deliver": "Commandes du laboratoire + fiche d’utilisation.",
+    "proof": "Deux créations successives donnent le même inventaire ; aucun processus résiduel.",
+    "review": "Nour",
+    "path": "lab/",
+    "gate": "P1",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "CTL-01",
+    "owner": "Oussema",
+    "title": "Valider OS-Ken et la connexion des switches",
+    "deps": [
+      "INF-01",
+      "INF-02"
+    ],
+    "deliver": "Point de lancement vérifié et événements des 4 switches.",
+    "proof": "Connexion OF1.3 et lecture des descriptions de ports.",
+    "review": "Nour",
+    "path": "controller/collector/",
+    "gate": "P1",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "FM-01",
+    "owner": "Nour",
+    "title": "Installer les règles de référence A et B",
+    "deps": [
+      "CTL-01",
+      "INF-03"
+    ],
+    "deliver": "Règles explicites aller/retour et rejet par défaut.",
+    "proof": "h1↔h2 fonctionne séparément sur A puis B.",
+    "review": "Abdelaziz",
+    "path": "controller/flow_manager/",
+    "gate": "P1",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "FM-02",
+    "owner": "Nour",
+    "title": "Isoler service, perturbation et sondes",
+    "deps": [
+      "FM-01"
+    ],
+    "deliver": "Règles/cookies de catégories séparées ; h3↔h4 fixé.",
+    "proof": "Le trafic perturbateur reste sur L24 quand le service change de branche.",
+    "review": "Oussema",
+    "path": "controller/flow_manager/",
+    "gate": "P1",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "CTL-02",
+    "owner": "Oussema",
+    "title": "Produire les compteurs de trafic et flow_bps",
+    "deps": [
+      "FM-02"
+    ],
+    "deliver": "Mesures par arc hors sondes + débit propre du service.",
+    "proof": "Deltas, unités et source des octets vérifiés ; pas de double compte.",
+    "review": "Kallel",
+    "path": "controller/collector/",
+    "gate": "P2",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "CTL-03",
+    "owner": "Oussema",
+    "title": "Programmer et calibrer les sondes",
+    "deps": [
+      "FM-02"
+    ],
+    "deliver": "Sondes par arc, numéros, délai corrigé et pertes.",
+    "proof": "Les branches inutilisées sont sondées ; comparaison aux profils connus.",
+    "review": "Abdelaziz",
+    "path": "controller/collector/",
+    "gate": "P2",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "CTL-04",
+    "owner": "Oussema",
+    "title": "Publier MetricSnapshot et gérer la validité",
+    "deps": [
+      "CTL-02",
+      "CTL-03",
+      "COM-01"
+    ],
+    "deliver": "Snapshots à 2 s, fenêtres vides, invalidité et péremption.",
+    "proof": "Vide, compteur remplacé et silence ne sont pas confondus.",
+    "review": "Ghaleb",
+    "path": "controller/collector/",
+    "gate": "P2",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "CTL-05",
+    "owner": "Oussema",
+    "title": "Valider la collecte face à la panne",
+    "deps": [
+      "CTL-04",
+      "INF-04"
+    ],
+    "deliver": "Trace de L24 coupé et des autres arcs en service.",
+    "proof": "Panne attendue distinguée d’une collecte globalement défaillante.",
+    "review": "Ameni",
+    "path": "tests/integration/",
+    "gate": "P2",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RSK-01",
+    "owner": "Kallel",
+    "title": "Coder le coût QoS avec retrait du service",
+    "deps": [
+      "COM-01"
+    ],
+    "deliver": "Fonction pure de coût et exemples du rapport.",
+    "proof": "Exemples manuels concordants ; aucune valeur absente changée en zéro.",
+    "review": "Seifeddine",
+    "path": "controller/qos/",
+    "gate": "P3",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RSK-02",
+    "owner": "Kallel",
+    "title": "Coder la mémoire persistante et décroissante",
+    "deps": [
+      "COM-01"
+    ],
+    "deliver": "États par arc ; H configurable ; reset et gel.",
+    "proof": "0,8→0,4 après H secondes valides ; silence sans oubli rétroactif.",
+    "review": "Ghaleb",
+    "path": "controller/risk/",
+    "gate": "P4",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RSK-03",
+    "owner": "Kallel",
+    "title": "Agréger le risque des transits",
+    "deps": [
+      "RSK-02"
+    ],
+    "deliver": "Agrégation des 8 arcs de transit + RiskSnapshot.",
+    "proof": "s2 et s3 utilisent les arcs prévus, accès exclus.",
+    "review": "Seifeddine",
+    "path": "controller/risk/",
+    "gate": "P4",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RSK-04",
+    "owner": "Kallel",
+    "title": "Brancher mesures et alertes réelles",
+    "deps": [
+      "CTL-04",
+      "DET-03",
+      "RSK-01",
+      "RSK-03"
+    ],
+    "deliver": "Adaptateurs de contrats et fraîcheur des états.",
+    "proof": "Les données réelles reproduisent les conventions des exemples.",
+    "review": "Oussema",
+    "path": "controller/risk/",
+    "gate": "P4",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RSK-05",
+    "owner": "Kallel",
+    "title": "Vérifier risque et retour avec le routage",
+    "deps": [
+      "RSK-04",
+      "RTE-02"
+    ],
+    "deliver": "Traces Q/R/RD-30 et variantes H.",
+    "proof": "Le retour dépend du coût ; 0,15 reste un indicateur de récupération.",
+    "review": "Seifeddine",
+    "path": "tests/integration/",
+    "gate": "P4",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RTE-01",
+    "owner": "Seifeddine",
+    "title": "Coder le choix de branche aller-retour",
+    "deps": [
+      "RSK-01",
+      "COM-01"
+    ],
+    "deliver": "Coût conjoint J(A)/J(B), égalités et absence de chemin.",
+    "proof": "Même branche dans les deux sens, coûts calculés au même instant.",
+    "review": "Kallel",
+    "path": "controller/routing/",
+    "gate": "P3",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RTE-02",
+    "owner": "Seifeddine",
+    "title": "Coder gain, confirmation et attente",
+    "deps": [
+      "RTE-01"
+    ],
+    "deliver": "Garde-fous : 10 %, 2 fenêtres, 10 s.",
+    "proof": "Fluctuations et données invalides n’entraînent pas une fausse bascule.",
+    "review": "Kallel",
+    "path": "controller/routing/",
+    "gate": "P3",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RTE-03",
+    "owner": "Seifeddine",
+    "title": "Traiter panne, retour et mode dégradé",
+    "deps": [
+      "RTE-02",
+      "INF-04"
+    ],
+    "deliver": "Transitions de panne et réadmission du lien.",
+    "proof": "La panne contourne les garde-fous ordinaires ; pas de chemin déclaré explicitement.",
+    "review": "Nour",
+    "path": "controller/routing/",
+    "gate": "P3",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RTE-04",
+    "owner": "Seifeddine",
+    "title": "Émettre RouteDecision et journaliser les attentes",
+    "deps": [
+      "COM-01",
+      "RTE-01"
+    ],
+    "deliver": "Décision typée, génération unique et raisons.",
+    "proof": "Une décision ne devient pas un succès avant InstallResult.",
+    "review": "Nour",
+    "path": "controller/routing/",
+    "gate": "P3",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "FM-03",
+    "owner": "Nour",
+    "title": "Installer une nouvelle génération coordonnée",
+    "deps": [
+      "FM-02",
+      "RTE-04"
+    ],
+    "deliver": "Préparation aval, barrières et activation des deux entrées.",
+    "proof": "La génération réellement active est rapportée dans InstallResult.",
+    "review": "Seifeddine",
+    "path": "controller/flow_manager/",
+    "gate": "P3",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "FM-04",
+    "owner": "Nour",
+    "title": "Gérer échecs, rollback et nettoyage ciblé",
+    "deps": [
+      "FM-03"
+    ],
+    "deliver": "Erreurs FlowMod, délais, retour arrière et réconciliation.",
+    "proof": "Ni succès fictif, ni suppression des sondes ou du trafic fixé.",
+    "review": "Oussema",
+    "path": "controller/flow_manager/",
+    "gate": "P3",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "RTE-05",
+    "owner": "Seifeddine",
+    "title": "Réconcilier décisions et installations",
+    "deps": [
+      "RTE-03",
+      "RTE-04",
+      "FM-04"
+    ],
+    "deliver": "Boucle de retour, délais et réponses tardives.",
+    "proof": "Une réponse ancienne ne valide pas une nouvelle tentative.",
+    "review": "Nour",
+    "path": "controller/routing/",
+    "gate": "P3",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "FM-05",
+    "owner": "Nour",
+    "title": "Intégrer et documenter le lancement du contrôleur",
+    "deps": [
+      "FM-04",
+      "CTL-04",
+      "RTE-05"
+    ],
+    "deliver": "Point de lancement réel des modules et journal d’intégration.",
+    "proof": "Un autre membre démarre le contrôleur depuis les instructions du dépôt.",
+    "review": "Abdelaziz",
+    "path": "controller/",
+    "gate": "P4",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "DET-01",
+    "owner": "Ghaleb",
+    "title": "Construire les variables et exemples de données",
+    "deps": [
+      "COM-01"
+    ],
+    "deliver": "Variables x1–x4, fenêtre vide et état initial.",
+    "proof": "Aucun label d’injection, IP ou identité de h3 utilisé en variable.",
+    "review": "Oussema",
+    "path": "controller/detector/",
+    "gate": "P2",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "DET-02",
+    "owner": "Ghaleb",
+    "title": "Coder le détecteur à seuils",
+    "deps": [
+      "DET-01"
+    ],
+    "deliver": "Formule, calibration préparée et confirmation stricte >0,6.",
+    "proof": "Deux fenêtres requises ; tests de seuil exact et de vide.",
+    "review": "Kallel",
+    "path": "controller/detector/",
+    "gate": "P4",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "DET-03",
+    "owner": "Ghaleb",
+    "title": "Publier AnomalySnapshot avec rôle actif",
+    "deps": [
+      "DET-02",
+      "COM-01"
+    ],
+    "deliver": "Score, confirmed, valid, version et rôle.",
+    "proof": "Une seule sortie active alimente la mémoire ; invalidité explicite.",
+    "review": "Kallel",
+    "path": "controller/detector/",
+    "gate": "P4",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "EVA-01",
+    "owner": "Ameni",
+    "title": "Préparer profils, identifiants et fichiers",
+    "deps": [
+      "COM-01"
+    ],
+    "deliver": "Scénarios et formats des journaux + matrice 150 essais.",
+    "proof": "Un run_id identifie configuration, répétition et comparaison.",
+    "review": "Ghaleb",
+    "path": "evaluation/",
+    "gate": "P0",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "EVA-02",
+    "owner": "Ameni",
+    "title": "Coder le runner et les remises à zéro",
+    "deps": [
+      "INF-05",
+      "EVA-01"
+    ],
+    "deliver": "Lancement, timeline 300 s, arrêt et archivage.",
+    "proof": "Un essai échoué reste archivé ; aucune injection révélée au détecteur.",
+    "review": "Abdelaziz",
+    "path": "evaluation/runner/",
+    "gate": "P2",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "EVA-03",
+    "owner": "Ameni",
+    "title": "Préparer les lots de développement et validation",
+    "deps": [
+      "EVA-02",
+      "CTL-04"
+    ],
+    "deliver": "Mesures étiquetées hors ligne et séparation par essais entiers.",
+    "proof": "Aucune fuite entre apprentissage, validation et test.",
+    "review": "Ghaleb",
+    "path": "evaluation/datasets/",
+    "gate": "P5",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "DET-04",
+    "owner": "Ghaleb",
+    "title": "Entraîner et calibrer Isolation Forest",
+    "deps": [
+      "DET-01",
+      "EVA-03"
+    ],
+    "deliver": "Modèle figé, bornes de score, graine et métadonnées.",
+    "proof": "Budget de faux positifs mesuré ; aucun réglage sur le test final.",
+    "review": "Ameni",
+    "path": "controller/detector/",
+    "gate": "P5",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "DET-05",
+    "owner": "Ghaleb",
+    "title": "Brancher les deux détecteurs sur les mêmes fenêtres",
+    "deps": [
+      "DET-03",
+      "DET-04",
+      "CTL-04"
+    ],
+    "deliver": "Rôles actif/observation et scores des deux variantes.",
+    "proof": "La variante active seule modifie le risque ; temps d’étapes journalisés.",
+    "review": "Ameni",
+    "path": "controller/detector/",
+    "gate": "P5",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "EVA-04",
+    "owner": "Ameni",
+    "title": "Calculer les métriques et les figures",
+    "deps": [
+      "EVA-01"
+    ],
+    "deliver": "Scripts d’analyse, exemples de sortie et figures.",
+    "proof": "Dénominateurs, pertes, faux positifs et valeurs non atteintes vérifiés.",
+    "review": "Oussema",
+    "path": "evaluation/analysis/",
+    "gate": "P5",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "EVA-05",
+    "owner": "Ameni",
+    "title": "Exécuter la campagne sur configuration figée",
+    "deps": [
+      "INT-05",
+      "EVA-04"
+    ],
+    "deliver": "150 essais uniques, synthèses, exclusions et captures dédiées.",
+    "proof": "Résultats reconstruits depuis les fichiers bruts ; essais invalides expliqués.",
+    "review": "Tous",
+    "path": "results/",
+    "gate": "P6",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INT-01",
+    "owner": "Nour",
+    "title": "Valider le réseau et le trafic fixé",
+    "deps": [
+      "INF-05",
+      "FM-02",
+      "CTL-01"
+    ],
+    "deliver": "Preuves du point de passage P1.",
+    "proof": "A/B aller-retour et h3↔h4 vérifiés ensemble.",
+    "review": "Abdelaziz, Oussema",
+    "path": "tests/integration/",
+    "gate": "P1",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INT-02",
+    "owner": "Nour",
+    "title": "Valider la collecte intégrée",
+    "deps": [
+      "INT-01",
+      "CTL-05",
+      "EVA-02"
+    ],
+    "deliver": "Preuves P2 et première trace d’essai.",
+    "proof": "8 arcs publiés, sondes séparées, collecte valable hors lien coupé.",
+    "review": "Oussema, Ameni",
+    "path": "tests/integration/",
+    "gate": "P2",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INT-03",
+    "owner": "Nour",
+    "title": "Valider la boucle QoS et la panne",
+    "deps": [
+      "INT-02",
+      "RTE-05",
+      "FM-04"
+    ],
+    "deliver": "Bascule Q et panne documentées.",
+    "proof": "Décision, installation et chemin observé concordent.",
+    "review": "Seifeddine, Kallel",
+    "path": "tests/integration/",
+    "gate": "P3",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INT-04",
+    "owner": "Nour",
+    "title": "Valider seuils, mémoire et décroissance",
+    "deps": [
+      "INT-03",
+      "RSK-05",
+      "FM-05"
+    ],
+    "deliver": "Boucle complète Q/R/RD-30.",
+    "proof": "Détection → risque → décision → installation → récupération traçables.",
+    "review": "Ghaleb, Kallel",
+    "path": "tests/integration/",
+    "gate": "P4",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "INT-05",
+    "owner": "Nour",
+    "title": "Valider ML et geler la configuration finale",
+    "deps": [
+      "INT-04",
+      "DET-05",
+      "EVA-04"
+    ],
+    "deliver": "Révision de référence et configuration figée.",
+    "proof": "Modèle, seuils, profils et critères d’exclusion gelés avant campagne.",
+    "review": "Tous",
+    "path": "config/",
+    "gate": "P5",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "DOC-01",
+    "owner": "Tous",
+    "title": "Contribuer au rapport et à la démonstration",
+    "deps": [
+      "INT-04"
+    ],
+    "deliver": "Chaque membre explique son module, ses preuves et ses limites.",
+    "proof": "Aucun résultat inventé ; démonstration nominale et panne répétable.",
+    "review": "Nour",
+    "path": "docs/final/",
+    "gate": "P6",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  },
+  {
+    "id": "DOC-02",
+    "owner": "Nour",
+    "title": "Assembler et vérifier la remise définitive",
+    "deps": [
+      "EVA-05",
+      "DOC-01"
+    ],
+    "deliver": "Rapport, code, instructions, résultats et supports de démonstration.",
+    "proof": "Un autre membre vérifie l’archive et l’accès Drive Groupe 10 avant dépôt.",
+    "review": "Abdelaziz",
+    "path": "docs/final/",
+    "gate": "P6",
+    "status": "À faire",
+    "blocker": "",
+    "link": ""
+  }
+]

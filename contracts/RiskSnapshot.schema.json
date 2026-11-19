@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskSnapshot",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "collective-1.1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_type": {
+      "enum": [
+        "link",
+        "node"
+      ]
+    },
+    "t_monotonic_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "risk": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "last_alert_time": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "half_life_s": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "memory_mode": {
+      "enum": [
+        "decay",
+        "persistent"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "config_hash",
+    "entity_id",
+    "entity_type",
+    "t_monotonic_s",
+    "risk",
+    "last_alert_time",
+    "half_life_s",
+    "memory_mode",
+    "valid",
+    "stale"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "memory_mode": {
+            "const": "persistent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "half_life_s": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "valid": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "risk": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

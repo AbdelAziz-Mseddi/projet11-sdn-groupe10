@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MetricSnapshot",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "collective-1.1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "link_id": {
+      "enum": [
+        "L12",
+        "L24",
+        "L13",
+        "L34"
+      ]
+    },
+    "direction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "t_monotonic_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "window_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "data_bps": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "data_pps": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mean_packet_bytes": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "flow_bps": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "delay_ms": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "utilization": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "loss_ratio": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "data_valid": {
+      "type": "boolean"
+    },
+    "qos_valid": {
+      "type": "boolean"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "config_hash",
+    "entity_id",
+    "link_id",
+    "direction",
+    "t_monotonic_s",
+    "window_s",
+    "data_bps",
+    "data_pps",
+    "mean_packet_bytes",
+    "flow_bps",
+    "delay_ms",
+    "utilization",
+    "loss_ratio",
+    "data_valid",
+    "qos_valid",
+    "valid",
+    "quality_flags"
+  ],
+  "additionalProperties": false
+}

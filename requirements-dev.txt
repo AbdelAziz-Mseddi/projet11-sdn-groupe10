@@ -1,0 +1,2 @@
+# Dépendances de vérification du squelette ; verrouiller après le pilote.
+jsonschema>=4,<5
