@@ -19,12 +19,12 @@ les mises à jour de l’équipe. Le classeur Excel du dépôt est le modèle in
 | Mohamed Amine Kallel | MohammedAmine-dev | Confirmé par Abdelaziz |
 | Adem Ghaleb | AdemGhalleb | Confirmé par Abdelaziz |
 | Oussema | oussemabenarfa | Retrouvé dans les collaborateurs du hackathon ; confirmé dans l’échange |
-| Ameni | à confirmer | Candidat ameni-2, invitation en attente |
-| Seifeddine | à confirmer | Deux comptes vus : seifeddinebhiri-netizen et seif16515 |
+| Ameni | à confirmer | Candidat ameni-2, aucune invitation envoyée |
+| Seifeddine | seifeddinebhiri-netizen | Confirmé par Abdelaziz |
 
 Invitations avec droit d’écriture envoyées le 19 novembre 2026 à Nour,
-Mohamed Amine Kallel, Adem Ghaleb et Oussema. Ameni et Seif restent en attente
-de confirmation de compte.
+Mohamed Amine Kallel, Adem Ghaleb et Oussema. Seifeddine a également reçu
+une invitation avec droit d’écriture. Le compte d’Ameni reste à confirmer.
 
 Une invitation GitHub doit être acceptée par son destinataire avant que l’accès
 soit effectif. Aucun lien privé ne donne accès par lui-même.
