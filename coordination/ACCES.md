@@ -4,18 +4,11 @@ Dépôt : https://github.com/AbdelAziz-Mseddi/projet11-sdn-groupe10
 
 ## Google Sheet
 
-État initial : fichier prêt à importer, création cloud en attente de connexion Google.
+[Ouvrir le suivi de réalisation (KHEDMET RIZOU)](https://docs.google.com/spreadsheets/d/1zMvh7E9JHeXo_GDELhlQv41m12s3K0pMnY1HYnT3PIY/edit)
 
-1. Ouvrir Google Drive et importer `Groupe 10 - Suivi de réalisation.xlsx`.
-2. L’ouvrir avec Google Sheets et enregistrer une seule version Google native.
-3. Vérifier les 3 onglets, les listes d’états et les formules de dépendances.
-4. Partager l’édition avec les sept membres et inscrire l’URL ci-dessous.
-5. Utiliser uniquement cette URL pour le suivi ; ne pas réimporter le classeur.
-
-URL du Sheet : **à renseigner après création**.
-
-Les noms des comptes Google des membres ne sont pas collectés dans ce dépôt.
-Ne pas rendre le suivi public par défaut.
+Les onglets Tâches, Blocages et décisions et Intégration finale sont en place.
+Demander l’accès au propriétaire si Google le requiert. Utiliser ce lien pour
+les mises à jour de l’équipe. Le classeur Excel du dépôt est le modèle initial.
 
 ## Comptes GitHub
 
