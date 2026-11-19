@@ -3,7 +3,12 @@ AUTHOR='Groupe 10 · GL3'
 DATE='19 novembre 2026'
 TITLE='Coordination de la réalisation · Projet 11'
 SUBTITLE='Ingénierie des réseaux et protocoles · Remise définitive : 30 novembre 2026'
-REFS={'GH':('Dépôt privé du Groupe 10',REPO_URL,'')};ORAL=[];PAGES=[]
+REFS={
+ 'GH':('Dépôt privé du Groupe 10',REPO_URL,''),
+ 'SHEET':('Ouvrir KHEDMET RIZOU','https://docs.google.com/spreadsheets/d/1zMvh7E9JHeXo_GDELhlQv41m12s3K0pMnY1HYnT3PIY/edit',''),
+ 'AIDE':('Créer une vue filtrée dans Sheets','https://support.google.com/docs/answer/3540681?hl=fr',''),
+}
+ORAL=[];PAGES=[]
 def add(k,t,l,b):PAGES.append(dict(key=k,section='GROUPE 10 / COORDINATION DE LA RÉALISATION',title=t,lead=l,blocks=b))
 def p(t):return ('p',t)
 def h(t):return ('h',t)
@@ -15,7 +20,7 @@ table(['Support','Rôle et règle de mise à jour'],[['Ce PDF','Responsabilités
 p('Le dossier de conception déjà préparé est conservé dans docs/conception/. Ce plan organise la réalisation ; il ne remplace pas la conception et ne modifie pas son texte. Le dépôt est une base de collaboration : les modules réseau restent à développer.'),
 h('Ce qui ne dépend pas des collègues'),p('Les fonctions de calcul, détecteurs, états, analyse et formats peuvent être développés sur des exemples synthétiques clairement marqués. Dès qu’une entrée réelle est disponible, le producteur et le consommateur réalisent une vérification commune.'),
 note('Les dépendances indiquent ce qui est nécessaire pour valider une tâche. Elles n’interdisent pas de commencer à coder avec des exemples. Aucune durée par membre n’est imposée ; l’ordre d’intégration est piloté par des preuves observables.'),
-('toc',[('responsabilites','Responsables et échanges'),('passages','Ordre d’intégration'),('git','Travail dans le dépôt'),('nour','Les sept fiches de réalisation'),('evaluation','Mesures et remise finale'),('suivi','Utiliser le tableau partagé')])])
+('toc',[('responsabilites','Responsables et échanges'),('passages','Ordre d’intégration'),('git','Travail dans le dépôt'),('nour','Les sept fiches de réalisation'),('evaluation','Mesures et remise finale'),('suivi','Tutoriel Google Sheets'),('suivi-integration','Blocages et étapes d’intégration')])])
 add('responsabilites','Chaque membre produit et vérifie',
 'Le responsable développe sa partie ; le relecteur vérifie qu’elle peut être utilisée par le module suivant. Nour assure également une contribution technique complète.',[
 table(['Membre','Module / dossier','Relecture principale'],[[n+' · '+g,role+'\n'+path,review] for n,g,role,path,review in TEAM],[.31,.43,.26]),
@@ -64,11 +69,30 @@ table(['Comparaison','Essais uniques'],[['B1 : Q / R / RD-30','3 stratégies × 
 p('Total retenu : 150 essais de 300 s, soit 12,5 h de trafic hors remises à zéro, calibrations et captures. Vérifier au pilote que cette charge tient dans les ressources disponibles avant la remise. Tout changement de campagne doit être décidé et justifié avant le test final, pas masqué après coup.'),
 ('bullets',['Chaque module fournit ses commandes, cas limites et preuves ; les résultats attendus restent distincts des résultats mesurés.','Ameni conserve les fichiers bruts, effectifs, exclusions et valeurs non atteintes ; les figures sont régénérées par script.','Chaque membre rédige sa partie du rapport et prépare l’explication technique de sa contribution.','La démonstration montre le fonctionnement normal et au moins une panne ou dégradation ; tester les commandes de reprise.']),
 note('Le 30 novembre est la date finale communiquée par le professeur. Le format précis de la démonstration n’a pas été détaillé dans son message ; conserver une procédure reproductible et des preuves en plus des supports de présentation.')])
-add('suivi','Utiliser le Google Sheet commun',
-'Trois onglets suffisent : Tâches, Blocages et décisions, Intégration finale. Les 44 lignes sont prêtes à être utilisées.',[
-('steps',['Importer le classeur dans Google Sheets, puis conserver une seule URL de référence dans le dépôt et le PDF modifiable.','Activer le filtre par responsable pour voir ses tâches. Les colonnes Prérequis et État calculé sont des formules : ne pas les remplacer par du texte.','Actualiser État, Blocage, Prochaine action, Lien preuve/PR et Dernière mise à jour après chaque avancée.','Si une dépendance manque, indiquer l’ID de tâche et la personne attendue ; avancer sur les éléments indépendants ou les données de test.','Passer à À vérifier / intégrer lorsque le résultat et sa preuve existent ; le relecteur confirme avant Terminé.','Consigner les changements de contrat, de configuration ou de protocole dans Blocages et décisions ; mettre ensuite à jour les fichiers de référence.']),
-table(['État','Signification'],[['À faire','Travail non engagé ou pas encore constaté.'],['En cours','Responsable actif ; prochaine action renseignée.'],['À vérifier / intégrer','Résultat proposé ; relecture ou intégration en attente.'],['Terminé','Résultat utilisable par son destinataire et preuve liée.']],[.32,.68]),
-note('Le classeur initial ne prétend pas connaître votre avancement : toutes les tâches démarrent à À faire. Si du code existe déjà, le responsable relie sa preuve puis actualise son état. Un prérequis Prêt n’est pas une validation du travail à réaliser.')])
+add('suivi','Google Sheets · Suivre ses tâches',
+'Après chaque avancée, ouvre l’onglet Tâches et mets à jour la ligne dont tu es responsable.',[
+('refs',['SHEET']),
+h('1. Afficher tes tâches'),
+p('Sélectionne A5:O49 et ouvre Données → Créer une vue filtrée. Dans Responsable, garde ton nom et, si besoin, Tous. Ferme la vue avec × pour retrouver la liste complète. Cette vue s’applique à ton affichage.'),
+('capture',('taches-et-prerequis.png','Capture de l’export du Sheet. Responsable sert au filtre et Prérequis indique ce qui peut démarrer.',220)),
+h('2. Mettre à jour une ligne'),
+p('Dans la liste État, choisis En cours quand tu commences. Renseigne Prochaine action et, si besoin, Blocage. Ajoute le lien de preuve ou de PR, puis choisis À vérifier / intégrer. Passe à Terminé après relecture.'),
+('capture',('mise-a-jour.png','De gauche à droite, État, Prérequis, Prochaine action, Blocage et Lien preuve / PR.',118)),
+p('Ouvre le groupe de colonnes avec + pour consulter les détails et renseigner Dernière mise à jour.'),
+('refs',['AIDE']),
+])
+add('suivi-integration','Google Sheets · Comprendre les calculs',
+'Les membres déclarent l’avancement. Le tableau calcule les prérequis, les compteurs et l’état des étapes d’intégration.',[
+h('3. Lire ce qui se recalcule'),
+note('Quand COM-01 passe à Terminé, le prérequis de COM-02 passe à Prête. L’état de COM-02 reste À faire jusqu’à sa mise à jour par son responsable.'),
+p('Laisse les formules dans Prérequis et État calculé. Un changement dans GitHub ne modifie pas les états du tableau.'),
+h('4. Signaler un blocage qui demande une décision'),
+p('Dans Blocages et décisions, ajoute une ligne de type Blocage, le sujet, les tâches concernées et la personne attendue. Indique ensuite la décision ou l’action convenue et actualise l’état de la ligne.'),
+('capture',('journal.png','Capture de l’export du Sheet. Le journal conserve les décisions et les blocages qui concernent l’équipe.',78)),
+h('5. Vérifier une étape d’intégration'),
+p('Quand toutes les tâches requises sont terminées, l’étape passe à Prêt à vérifier. Vérifie le critère observable avec les membres concernés et ajoute le lien vers la preuve dans l’onglet Intégration finale.'),
+('capture',('integration.png','Capture de l’export du Sheet. Chaque étape associe un état calculé, un critère et des tâches requises.',146)),
+])
 add('remise','Contrôle avant la remise définitive',
 'Le dossier doit permettre à un autre membre de comprendre, lancer et vérifier le projet sans explication orale préalable.',[
 ('bullets',['Le code et les configurations sont accessibles aux sept membres ; la révision finale est identifiée.','Les instructions d’installation indiquent les versions réellement vérifiées ; les commandes de lancement et nettoyage ont été répétées.','Le rapport distingue choix, résultats analytiques, mesures et limites. Les noms, groupe 10 et matière sont corrects.','Les résultats, graphiques et captures sont reliés aux essais et à la configuration ; aucune donnée synthétique n’est présentée comme mesure.','La démonstration nominale et la panne sont rejouables ; un plan de reprise est disponible.','Les liens du Sheet et des fichiers bruts sont accessibles aux personnes concernées.','DOC-02 est relu par une autre personne avant dépôt dans le dossier Drive du Groupe 10.']),

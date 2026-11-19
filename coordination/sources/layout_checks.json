@@ -3,7 +3,7 @@
     "page": 2,
     "key": "mode",
     "text_scale": 1,
-    "bottom": 205.49
+    "bottom": 186.09
   },
   {
     "page": 3,
@@ -93,10 +93,16 @@
     "page": 17,
     "key": "suivi",
     "text_scale": 1,
-    "bottom": 268.29
+    "bottom": 121.58
   },
   {
     "page": 18,
+    "key": "suivi-integration",
+    "text_scale": 1,
+    "bottom": 174.08
+  },
+  {
+    "page": 19,
     "key": "remise",
     "text_scale": 1,
     "bottom": 366.99

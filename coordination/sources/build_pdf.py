@@ -6,7 +6,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import Paragraph, Table, TableStyle, Spacer
+from reportlab.platypus import Paragraph, Table, TableStyle, Spacer, Image
 from reportlab.graphics.shapes import Drawing, Rect, Circle, Line, String, Polygon, PolyLine
 from reportlab.graphics import renderPDF, renderSVG
 import pymupdf
@@ -97,6 +97,14 @@ def flows(blocks,scale=1):
    f += [table(*value,scale),Spacer(1,11*scale)]
   elif kind=='figure':
    f += [FIGURES[value],Spacer(1,12)]
+  elif kind=='capture':
+   filename, caption, max_height = value
+   shot = Image(str(HERE/'captures'/filename))
+   ratio = min(CW/shot.imageWidth, max_height/shot.imageHeight)
+   shot.drawWidth = shot.imageWidth * ratio
+   shot.drawHeight = shot.imageHeight * ratio
+   shot.hAlign = 'LEFT'
+   f += [shot, Spacer(1,5), para(caption,'small',scale), Spacer(1,14)]
   elif kind in ['bullets','steps']:
    for i,item in enumerate(value):
     t=Table([[para('•' if kind=='bullets' else f'{i+1:02d}','h',scale),para(item,'body',scale)]],colWidths=[25,CW-25])
