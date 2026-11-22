@@ -29,7 +29,9 @@ membre qui utilise son résultat.
 
 ## Relecture et intégration
 
-Nour coordonne les fusions ; le relecteur technique est indiqué dans le Sheet.
+Nour coordonne les fusions. Pour chaque validation INT-01 à INT-05, le
+responsable indiqué dans le Sheet organise le test et dépose la preuve.
+Les relecteurs indiqués rejouent le test ou examinent la trace.
 Une correction du Flow Manager doit aussi être relue par Seifeddine ou Oussema.
 Ne pas auto-approuver les changements d’interface. Si le contrôle automatisé passe,
 cela ne valide pas les expériences réseau : les preuves d’intégration restent

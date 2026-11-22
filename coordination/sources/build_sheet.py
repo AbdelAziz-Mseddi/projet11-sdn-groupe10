@@ -145,13 +145,15 @@ band(w, 4, 1, 10, 'Ajoute une ligne si un blocage demande une décision ou une a
 finish(w, 20, 10, height=52)
 dropdown(w,'B',['Blocage','Décision']);dropdown(w,'H',['Ouvert','En cours','Résolu','Retenue en conception','À confirmer','Remplacée'])
 w=setup('Intégration finale','Intégration · critères de passage et remise',['Passage','Objectif','État calculé','Critère observable','Tâches requises','Responsable','Vérificateur','Preuve / lien','Blocage / remarque'],[13,31,20,47,26,16,21,23,25])
+tasks_by_id = {task['id']: task for task in TASKS}
 for row, (gate_id, title, deps, criterion) in enumerate(GATES, 6):
     required = deps.split()
     checks = ','.join(completed(dep, "'Tâches'!") for dep in required)
     ready = f'=IF(AND({checks}),"Prêt à vérifier","En attente")'
+    lead = tasks_by_id[required[0]]
     values = [
         gate_id, title, ready, criterion, ', '.join(required),
-        'Nour', 'Membres concernés', '', '',
+        lead['owner'], lead['review'], '', '',
     ]
     for column, value in enumerate(values, 1):
         w.cell(row, column, value)

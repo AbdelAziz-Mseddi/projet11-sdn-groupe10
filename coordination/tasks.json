@@ -614,7 +614,7 @@
   },
   {
     "id": "INT-01",
-    "owner": "Nour",
+    "owner": "Abdelaziz",
     "title": "Valider le réseau et le trafic fixé",
     "deps": [
       "INF-05",
@@ -623,7 +623,7 @@
     ],
     "deliver": "Preuves du point de passage P1.",
     "proof": "A/B aller-retour et h3↔h4 vérifiés ensemble.",
-    "review": "Abdelaziz, Oussema",
+    "review": "Oussema, Nour",
     "path": "tests/integration/",
     "gate": "P1",
     "status": "À faire",
@@ -632,7 +632,7 @@
   },
   {
     "id": "INT-02",
-    "owner": "Nour",
+    "owner": "Oussema",
     "title": "Valider la collecte intégrée",
     "deps": [
       "INT-01",
@@ -641,7 +641,7 @@
     ],
     "deliver": "Preuves P2 et première trace d’essai.",
     "proof": "8 arcs publiés, sondes séparées, collecte valable hors lien coupé.",
-    "review": "Oussema, Ameni",
+    "review": "Ameni, Nour",
     "path": "tests/integration/",
     "gate": "P2",
     "status": "À faire",
@@ -650,7 +650,7 @@
   },
   {
     "id": "INT-03",
-    "owner": "Nour",
+    "owner": "Seifeddine",
     "title": "Valider la boucle QoS et la panne",
     "deps": [
       "INT-02",
@@ -659,7 +659,7 @@
     ],
     "deliver": "Bascule Q et panne documentées.",
     "proof": "Décision, installation et chemin observé concordent.",
-    "review": "Seifeddine, Kallel",
+    "review": "Kallel, Nour",
     "path": "tests/integration/",
     "gate": "P3",
     "status": "À faire",
@@ -668,7 +668,7 @@
   },
   {
     "id": "INT-04",
-    "owner": "Nour",
+    "owner": "Kallel",
     "title": "Valider seuils, mémoire et décroissance",
     "deps": [
       "INT-03",
@@ -677,7 +677,7 @@
     ],
     "deliver": "Boucle complète Q/R/RD-30.",
     "proof": "Détection → risque → décision → installation → récupération traçables.",
-    "review": "Ghaleb, Kallel",
+    "review": "Ghaleb, Nour",
     "path": "tests/integration/",
     "gate": "P4",
     "status": "À faire",
@@ -686,7 +686,7 @@
   },
   {
     "id": "INT-05",
-    "owner": "Nour",
+    "owner": "Ameni",
     "title": "Valider ML et geler la configuration finale",
     "deps": [
       "INT-04",
@@ -695,7 +695,7 @@
     ],
     "deliver": "Révision de référence et configuration figée.",
     "proof": "Modèle, seuils, profils et critères d’exclusion gelés avant campagne.",
-    "review": "Tous",
+    "review": "Ghaleb, Nour",
     "path": "config/",
     "gate": "P5",
     "status": "À faire",
