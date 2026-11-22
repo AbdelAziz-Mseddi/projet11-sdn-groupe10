@@ -113,6 +113,9 @@ for row, task in enumerate(TASKS, 6):
 
 finish(w, end, 15, height=54)
 for row, task in enumerate(TASKS, 6):
+    task_id = w.cell(row, 1)
+    task_id.hyperlink = REPO_URL + '/blob/main/docs/taches.md#' + task['id'].lower()
+    task_id.font = Font(name='Calibri', size=11, color='006C8A', bold=True, underline='single')
     code = w.cell(row, 13)
     code.hyperlink = REPO_URL + '/tree/main/' + task['path']
     code.font = Font(name='Calibri', size=11, color='006C8A', underline='single')

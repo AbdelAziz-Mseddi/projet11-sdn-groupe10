@@ -9,6 +9,7 @@ Dépôt : https://github.com/AbdelAziz-Mseddi/projet11-sdn-groupe10
 Les onglets Tâches, Blocages et décisions et Intégration finale sont en place.
 Demander l’accès au propriétaire si Google le requiert. Utiliser ce lien pour
 les mises à jour de l’équipe. Le classeur Excel du dépôt est le modèle initial.
+Dans l’onglet Tâches, clique sur un ID pour ouvrir sa [fiche détaillée](../docs/taches.md).
 
 ## Comptes GitHub
 

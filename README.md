@@ -87,8 +87,9 @@ données.
 | Nour Chachia | [Flow Manager](controller/flow_manager/) | Règles, vérification et intégration |
 | Ameni Marzouki | [Évaluation](evaluation/) | Exécution des scénarios, données et analyse |
 
-Choisis une tâche dans le Sheet, crée une branche depuis `main`, puis relie ta
-pull request et ta preuve à la ligne correspondante.
+Choisis une tâche dans le Sheet et ouvre sa [fiche détaillée](docs/taches.md)
+pour connaître le résultat et la preuve attendus. Crée une branche depuis
+`main`, puis relie ta pull request et ta preuve à la ligne correspondante.
 [Procédure de contribution](CONTRIBUTING.md).
 
 ## Vérifications et campagne

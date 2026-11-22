@@ -6,6 +6,7 @@ SUBTITLE='Ingénierie des réseaux et protocoles · Remise définitive : 30 nove
 REFS={
  'GH':('Dépôt privé du Groupe 10',REPO_URL,''),
  'SHEET':('Ouvrir KHEDMET RIZOU','https://docs.google.com/spreadsheets/d/1zMvh7E9JHeXo_GDELhlQv41m12s3K0pMnY1HYnT3PIY/edit',''),
+ 'TÂCHES':('Ouvrir les fiches détaillées dans GitHub',REPO_URL+'/blob/main/docs/taches.md',''),
  'AIDE':('Créer une vue filtrée dans Sheets','https://support.google.com/docs/answer/3540681?hl=fr',''),
 }
 ORAL=[];PAGES=[]
@@ -30,7 +31,7 @@ p('Vue équipe regroupe les tâches par responsable et par état. Pour filtrer d
 h('2. Mettre à jour une ligne'),
 p('Dans la liste État, choisis En cours quand tu commences. Renseigne Prochaine action et, si besoin, Blocage. Ajoute le lien de preuve ou de PR, puis choisis À vérifier / intégrer. Passe à Terminé après relecture.'),
 ('capture',('mise-a-jour.png','De gauche à droite, État, Prérequis, Prochaine action, Blocage et Lien preuve / PR.',118)),
-p('Ouvre le groupe de colonnes avec + pour consulter les détails et renseigner Dernière mise à jour.'),
+p('Clique sur l’ID de la ligne pour ouvrir sa fiche détaillée dans GitHub. Le groupe de colonnes accessible avec + contient notamment la date de dernière mise à jour.'),
 ('refs',['AIDE']),
 ])
 add('suivi-integration','Google Sheets · Comprendre les calculs',
@@ -80,11 +81,12 @@ roles=[('nour','Nour','Nour Chachia','FM','Flow Manager et intégration','Instal
 for key,owner,name,prefix,role,mission,first in roles:
  ts=[t for t in TASKS if t['id'].startswith(prefix+'-')]
  add(key,name+' · '+role,mission,[
- table(['Tâche / dépendances','Résultat à fournir','Vérification / relecteur'],[[t['id']+' · '+t['title']+'\nDépend de : '+(', '.join(t['deps']) or 'aucune'),t['deliver']+'\nDossier : '+t['path'],t['proof']+'\nRelecture : '+t['review']] for t in ts],[.32,.33,.35]),
+ table(['Tâche','Prérequis','Relecteur'],[[t['id']+' · '+t['title'],(', '.join(t['deps']) or 'Aucun'),t['review']] for t in ts],[.50,.31,.19]),
+ ('refs',['TÂCHES']),
  note(first),
  *[p(f"Validation {t['id']} à piloter. {t['title']}. Relecture avec {t['review']}.")
    for t in TASKS if t['id'].startswith('INT-') and t['owner']==owner],
- p('La tâche peut commencer avec des entrées de test si elles sont clairement identifiées. La validation finale utilise ensuite les sorties réelles des producteurs concernés.')])
+ p('La fiche GitHub décrit le résultat attendu, la preuve à fournir et le dossier où contribuer.')])
 add('integration','Les tâches d’intégration sont explicites',
 'Ces tâches ne remplacent pas celles des modules : elles vérifient leurs échanges et leur fonctionnement commun.',[
 table(['Tâche / prérequis','Responsable','Test et relecture'],[[t['id']+'\n'+', '.join(t['deps']),t['owner'],t['title']+'\n'+t['proof']+'\nRelecture avec '+t['review']] for t in TASKS if t['id'].startswith('INT-')],[.25,.19,.56]),
