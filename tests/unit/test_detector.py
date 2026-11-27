@@ -27,6 +27,7 @@ VALIDATOR = Draft202012Validator(SCHEMA)
 def metric(
     t: float,
     *,
+    entity_id: str = "s2->s4",
     pps: float = 200.0,
     bps: float = 2_000_000.0,
     size: float | None = 1242.0,
@@ -37,7 +38,7 @@ def metric(
         "schema_version": "collective-1.1",
         "run_id": "synthetic-detector",
         "config_hash": "synthetic-config",
-        "entity_id": "s2->s4",
+        "entity_id": entity_id,
         "t_monotonic_s": t,
         "window_s": 2.0,
         "data_pps": pps if valid else None,
@@ -87,6 +88,21 @@ class FeatureBuilderTests(unittest.TestCase):
         self.assertTrue(result.valid)
         self.assertTrue(result.empty_window)
         self.assertEqual((result.features.x1, result.features.x2, result.features.x3), (0.0, 0.0, 0.0))
+
+    def test_feature_history_is_independent_per_entity(self):
+        builder = FeatureBuilder()
+        builder.build(metric(2.0, entity_id="s2->s4", bps=2_000_000.0), now_s=2.0)
+        other_entity = builder.build(
+            metric(2.0, entity_id="s4->s2", bps=1_000_000.0),
+            now_s=2.0,
+        )
+        self.assertIsNone(other_entity.features.x4)
+
+        updated = builder.build(
+            metric(4.0, entity_id="s2->s4", bps=2_500_000.0),
+            now_s=4.0,
+        )
+        self.assertEqual(updated.features.x4, 500_000.0)
 
     def test_unsupported_metric_contract_version_is_invalid(self):
         snapshot = metric(2.0)
@@ -152,6 +168,36 @@ class ThresholdAndServiceTests(unittest.TestCase):
         self.assertEqual(batch.observation["role"], "observation")
         self.assertEqual(batch.observation["detector_id"], "iforest")
         self.assertFalse(batch.observation["valid"])
+
+    def test_trained_iforest_can_be_active_on_the_same_window(self):
+        training = [
+            FeatureVector(100.0 + index, 1000.0 + index, 100.0 + index, float(index))
+            for index in range(40)
+        ]
+        validation = [
+            FeatureVector(105.0 + index, 1005.0 + index, 105.0 + index, float(index + 1))
+            for index in range(40)
+        ]
+        forest = IsolationForestDetector()
+        forest.fit(training, validation, [True] * 32 + [False] * 8)
+        service = DetectionService(iforest=forest, active_detector="iforest")
+
+        first = service.process(metric(2.0), now_s=2.0)
+        second = service.process(metric(4.0, bps=2_500_000.0), now_s=4.0)
+
+        VALIDATOR.validate(first.active)
+        VALIDATOR.validate(first.observation)
+        VALIDATOR.validate(second.active)
+        VALIDATOR.validate(second.observation)
+        self.assertEqual(first.active["detector_id"], "iforest")
+        self.assertEqual(first.active["role"], "active")
+        self.assertFalse(first.active["valid"])
+        self.assertEqual(second.active["detector_id"], "iforest")
+        self.assertTrue(second.active["valid"])
+        self.assertEqual(second.observation["detector_id"], "threshold")
+        self.assertEqual(second.observation["role"], "observation")
+        self.assertIn("iforest", second.stage_durations_ms)
+        self.assertIn("threshold", second.stage_durations_ms)
 
     def test_threshold_parameter_validation(self):
         with self.assertRaises(ValueError):
