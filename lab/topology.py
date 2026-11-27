@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from lab.link_events import set_l24_state
 from lab.profiles import apply_profiles, node_command
 
 CATALOGUE = Path(__file__).resolve().parents[1] / "config" / "topology.json"
@@ -139,6 +140,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", action="store_true", help="open the Mininet CLI after checking the inventory")
     parser.add_argument("--profiles", action="store_true", help="apply and verify the nominal tc and ARP profiles")
+    parser.add_argument("--exercise-l24", action="store_true", help="verify profiles, cut L24 and restore it")
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error("run as root inside the project VM (sudo /usr/bin/python3 -m lab.topology)")
@@ -157,8 +159,12 @@ def main():
             build(net, catalogue)
             net.start()
             inventory = inspect(net, catalogue)
-            if args.profiles:
+            if args.profiles or args.exercise_l24:
                 inventory.update(apply_profiles(net, catalogue))
+            if args.exercise_l24:
+                inventory["link_events"] = [
+                    set_l24_state(net, catalogue, state) for state in ("down", "up")
+                ]
             if args.cli:
                 print(json.dumps(inventory, indent=2), flush=True)
                 setLogLevel("output")
@@ -169,7 +175,7 @@ def main():
             print(json.dumps(inventory, indent=2))
     except (KeyError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         details = getattr(error, "stderr", "")
-        print(f"INF-02: {error}{': ' + details.strip() if details else ''}", file=sys.stderr)
+        print(f"Laboratory: {error}{': ' + details.strip() if details else ''}", file=sys.stderr)
         return 1
     return 0
 

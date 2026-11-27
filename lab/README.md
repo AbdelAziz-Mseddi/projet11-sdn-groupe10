@@ -64,3 +64,31 @@ temporaires disparaissent avec le réseau. La mesure du débit en charge et la
 validation via le contrôleur relèvent des essais d’intégration.
 
 Documentation [Netem](https://man7.org/linux/man-pages/man8/tc-netem.8.html).
+
+## Couper et rétablir L24
+
+Pour vérifier le scénario de panne dans la VM :
+
+```bash
+sudo /usr/bin/python3 -m lab.topology --exercise-l24
+```
+
+Cette commande applique les profils, coupe `s2-eth2` et `s4-eth1`, puis les
+rétablit. Pour chaque extrémité, le reçu JSON indique l’heure monotone de
+la commande, les drapeaux Linux, l’état OpenFlow et le profil de sortie
+relu. La commande arrête ensuite le réseau.
+
+Pour le futur script d’essai, appeler
+`lab.link_events.set_l24_state(net, catalogue, "down")` puis
+`set_l24_state(net, catalogue, "up")` sur un réseau actif avec ses profils.
+Le scénario D planifie ces appels à 60 s et 120 s. La fonction renvoie le reçu
+quand les deux extrémités et leurs profils ont été vérifiés. En cas d’échec,
+elle tente de réappliquer l’état administratif de départ et signale l’erreur
+au script d’essai. Les reçus d’injection sont destinés au journal d’essai.
+
+Le [reçu INF-04](../results/inf-04/panne-l24.json) contient les deux transitions.
+Avec des règles ICMP temporaires, A a reçu 3/3 réponses avant la coupure, 0/3
+pendant et 3/3 après. B a reçu 3/3 réponses pendant la coupure. La bascule
+automatique du contrôleur sera testée en intégration.
+
+Référence sur [l’état des interfaces Open vSwitch](https://www.openvswitch.org/support/dist-docs/ovs-vswitchd.conf.db.5.html).
