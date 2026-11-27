@@ -1,8 +1,11 @@
-"""Provisional INT-01 proof using Nour's reference rules, without CTL-01."""
+"""Exercise Nour’s reference plans on OVS, optionally through the OS-Ken test adapter."""
 import json
+import os
+from pathlib import Path
 import re
 import subprocess
 import time
+from uuid import uuid4
 
 from controller.flow_manager.rules import build_reference_plan, load_topology
 from lab.profiles import node_command
@@ -23,7 +26,30 @@ def ovs(action, switch, *args, stdin=None):
     ).stdout
 
 
+def install_through_osken(plan, service_only):
+    request = {"id": uuid4().hex, "branch": plan.branch, "service_only": service_only}
+    temporary = osken_directory / "command.tmp"
+    temporary.write_text(json.dumps(request))
+    temporary.replace(osken_directory / "command.json")
+    deadline = time.monotonic() + 7
+    while time.monotonic() < deadline:
+        try:
+            reply = json.loads((osken_directory / "reply.json").read_text())
+        except FileNotFoundError:
+            reply = {}
+        if reply.get("id") == request["id"]:
+            if not reply["ok"] or reply["barrier_replies"] != len(switches):
+                raise RuntimeError(f"OS-Ken could not install the plan: {reply}")
+            osken_receipts.append(reply)
+            return
+        time.sleep(0.05)
+    raise RuntimeError("The OS-Ken test adapter did not acknowledge the plan")
+
+
 def install(plan, switches, *, service_only=False):
+    if osken_directory:
+        install_through_osken(plan, service_only)
+        return
     for switch in switches:
         if service_only:
             ovs("del-flows", switch, "cookie=0x1101/-1")
@@ -142,13 +168,16 @@ def used_transit_outputs(records):
 
 
 setLogLevel("error")
+path = os.environ.get("P11_OSKEN_TEST_DIR")
+osken_directory = Path(path) if path else None
+osken_receipts = []
 catalog = load_topology(CATALOGUE)
 ips = {host["id"]: host["ipv4_cidr"].split("/")[0] for host in catalog["hosts"]}
 switches = [item["id"] for item in catalog["switches"]]
 plans = {which: build_reference_plan(catalog, which) for which in "AB"}
 assert plans["A"].rules_for("fixed") == plans["B"].rules_for("fixed")
 results = []
-with active_lab(catalog) as (net, inventory):
+with active_lab(catalog, use_controller=bool(osken_directory)) as (net, inventory):
     for branch, expected_links in (("A", {"L12", "L24"}), ("B", {"L13", "L34"})):
         install(plans[branch], switches, service_only=branch == "B")
         baseline = counter_snapshot()
@@ -199,8 +228,12 @@ with active_lab(catalog) as (net, inventory):
 verify_clean(catalog)
 print(json.dumps({
     "status": "preparatory_test_not_full_int01",
-    "controller_connected": False,
-    "rules": "Nour build_reference_plan; temporary manual installation via ovs-ofctl OpenFlow13",
+    "controller_connected": bool(osken_directory),
+    "rules": (
+        "Nour build_reference_plan; temporary OS-Ken adapter via OpenFlow13"
+        if osken_directory else "Nour build_reference_plan; temporary manual installation via ovs-ofctl OpenFlow13"
+    ),
+    "osken_install_receipts": osken_receipts,
     "switches_observed": inventory["switches"],
     "checks": results,
     "h3_to_h4_during_manual_a_to_b": continuity,

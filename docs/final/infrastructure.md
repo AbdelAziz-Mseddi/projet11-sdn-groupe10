@@ -50,8 +50,9 @@ observations.
 | Reproductibilité | Deux lancements ont donné le même inventaire. Le nettoyage a libéré les ponts et interfaces du projet et arrêté les processus de ses hôtes. [Relevé INF-05](../../results/inf-05/reproductibilite.json). |
 | Connexion du contrôleur (CTL-01) | OS-Ken 5.0.0 sur Python 3.12 a reçu les descriptions de ports des quatre OVS en OpenFlow 1.3. Les descriptions correspondent à l’inventaire et les événements de coupure et de retour ont été reçus sur les deux ports de L24. [Relevé CTL-01](../../results/ctl-01/openflow-reel.json). |
 | Prévalidation INT-01 | Les plans A et B de Nour, appliqués temporairement dans Open vSwitch, ont donné 3 réponses sur 3 dans chaque sens. Les compteurs confirment les chemins. Pendant le passage manuel A → B, `h3 → h4` est resté sur L24 avec 346 datagrammes reçus et aucune perte. [Relevé INT-01](../../results/int-01/prevalidation.json). |
+| Essai INT-01 via OS-Ken | L’adaptateur d’essai a envoyé les plans de Nour via OpenFlow 1.3. Les quatre OVS ont répondu aux barrières. Les pings et compteurs confirment A puis B. Pendant le changement de branche, le flux UDP est resté sur L24 avec 346 datagrammes reçus et aucune perte. [Relevé via OS-Ken](../../results/int-01/essai-osken.json). |
 
-La prévalidation ne mesure pas une décision de routage automatique. Il reste
-à rejouer INT-01 avec l’installation des règles par le contrôleur du projet.
-La connexion des quatre commutateurs à OS-Ken a déjà été vérifiée séparément. La campagne complète évaluera également
+Les deux essais ne mesurent pas une décision de routage automatique. Il reste
+à rejouer INT-01 avec l’installateur final du Flow Manager et à faire relire
+les résultats par Nour et Oussema. La campagne complète évaluera également
 le débit sous charge et le comportement pendant les bascules.

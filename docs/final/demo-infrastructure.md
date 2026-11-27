@@ -59,3 +59,36 @@ sudo env PYTHONPATH="$PWD" /usr/bin/python3 tests/integration/prevalidate_int01.
 
 Le script utilise les ports et commutateurs de la copie de test créée par
 Mininet. Il lance le trafic, enregistre les compteurs et vérifie le nettoyage.
+
+## Rejouer l’essai via OS-Ken
+
+L’[essai via OS-Ken](../../results/int-01/essai-osken.json) utilise le
+collecteur de la PR CTL-01 (révision `d8c4c10`), les plans de Nour
+(`5256bba`) et un [adaptateur de test](../../tests/integration/int01_osken_adapter.py).
+Dans une copie de travail dans la VM contenant ces fichiers, installer
+OS-Ken dans un environnement virtuel Python avec
+`python -m pip install -r controller/requirements.txt`.
+
+Dans le premier terminal, depuis la racine de cette copie :
+
+```bash
+essai=$(mktemp -d)
+printf 'Répertoire pour le second terminal : %s\n' "$essai"
+P11_OSKEN_TEST_DIR="$essai" P11_INVENTORY_OUT="$essai/inventory.json" \
+  PYTHONPATH="$PWD:$PWD/tests/integration" \
+  .venv/bin/python -m controller.collector.run --extra-app int01_osken_adapter
+```
+
+Dans le second terminal, depuis la même copie, renseigner le chemin affiché :
+
+```bash
+essai=/tmp/chemin-affiche
+sudo env PYTHONPATH="$PWD" P11_OSKEN_TEST_DIR="$essai" \
+  /usr/bin/python3 tests/integration/prevalidate_int01.py
+```
+
+Le script demande l’installation des règles via OS-Ken, vérifie les réponses
+aux barrières et mesure les chemins A, B et L24. Arrêter ensuite le contrôleur
+avec Ctrl+C dans le premier terminal. L’adaptateur d’essai remplace uniquement
+la catégorie du service au changement de branche. Les générations, le retour
+arrière et la logique de routage restent du ressort du Flow Manager final.
