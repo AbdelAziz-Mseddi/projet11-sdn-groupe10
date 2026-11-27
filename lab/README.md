@@ -2,6 +2,38 @@
 
 Responsable — Abdelaziz · INF-01 à INF-05
 
+## Démarrage rapide
+
+Dans la VM Ubuntu, vérifier que Mininet, Open vSwitch et `ethtool` sont
+installés, puis se placer à la racine du dépôt. Les commandes suivantes se
+lancent dans la VM.
+
+| Action | Commande |
+|---|---|
+| Ouvrir le réseau et le terminal Mininet | `sudo /usr/bin/python3 -m lab run` |
+| Afficher l’inventaire observé en JSON et arrêter le réseau | `sudo /usr/bin/python3 -m lab check` |
+| Couper puis rétablir L24 et afficher les reçus | `sudo /usr/bin/python3 -m lab fault` |
+| Vérifier le nettoyage après un arrêt | `sudo /usr/bin/python3 -m lab verify-clean` |
+| Comparer deux lancements avec leurs profils | `sudo /usr/bin/python3 -m lab reproduce` |
+
+Le démarrage applique les profils réseau par défaut. Dans `mininet>`, tape
+`nodes` ou `links` pour inspecter le réseau et `exit` pour l’arrêter.
+Le laboratoire libère les interfaces et les ponts et termine les processus
+lancés dans ses hôtes virtuels. Un arrêt par `SIGTERM` suit le même nettoyage.
+Un seul lancement via `python3 -m lab` peut être actif à la fois.
+
+Pour travailler avec le contrôleur, le lancer d’abord dans un autre terminal
+de la même VM, puis utiliser `sudo /usr/bin/python3 -m lab run --controller`.
+Le laboratoire utilise l’adresse du catalogue (`127.0.0.1:6653`) et attend les
+quatre connexions OpenFlow. Si elles ne sont pas prêtes, la commande signale
+l’erreur et nettoie le réseau. Le lancement d’OS-Ken et la connectivité de bout
+en bout sont à vérifier avec le contrôleur du projet.
+
+Le [relevé INF-05](../results/inf-05/reproductibilite.json) confirme deux
+inventaires identiques et le nettoyage après chaque lancement. Le futur
+script d’essai peut réutiliser `lab.runtime.active_lab(catalogue)` comme bloc
+`with` pour récupérer le réseau et l’inventaire.
+
 ## Créer et vérifier la topologie
 
 Depuis la racine du dépôt **dans la VM Ubuntu**, avec Mininet et Open vSwitch

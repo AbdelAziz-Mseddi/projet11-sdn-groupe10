@@ -1,1 +1,1 @@
-"""Créer, inspecter, paramétrer, couper/restaurer et nettoyer le réseau. Module à développer : INF-01 à INF-05."""
+"""Créer, inspecter, paramétrer et arrêter le réseau de laboratoire du projet."""
