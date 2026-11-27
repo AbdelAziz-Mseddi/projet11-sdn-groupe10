@@ -35,6 +35,7 @@ class IsolationForestDetector:
     model: IsolationForest | None = None
     calibration: ScoreCalibration | None = None
     training_rows: int = 0
+    training_provenance: dict[str, object] | None = None
 
     @property
     def detector_id(self) -> str:
@@ -111,7 +112,7 @@ class IsolationForestDetector:
     def metadata(self) -> dict[str, object]:
         if self.model is None or self.calibration is None:
             raise RuntimeError("Isolation Forest has not been trained and calibrated")
-        return {
+        metadata: dict[str, object] = {
             "detector_id": self.detector_id,
             "model_version": self.model_version,
             "feature_order": list(FEATURE_ORDER),
@@ -131,6 +132,9 @@ class IsolationForestDetector:
                 "alert_threshold": ALERT_THRESHOLD,
             },
         }
+        if self.training_provenance is not None:
+            metadata["training_provenance"] = self.training_provenance
+        return metadata
 
     def save(self, path: str | Path) -> None:
         if self.model is None or self.calibration is None:
@@ -174,6 +178,7 @@ class IsolationForestDetector:
             model=model,
             calibration=calibration,
             training_rows=int(metadata["training_rows"]),
+            training_provenance=metadata.get("training_provenance"),
         )
 
 

@@ -92,6 +92,28 @@ python -m unittest discover -s tests/unit -p 'test_detector*.py' -v
 make check
 ```
 
+## Train from EVA-03 partitions
+
+After the EVA-03 split and preparation tools are available, build the run-level
+split and labeled features from completed runs and offline ground truth:
+
+```bash
+python -m evaluation.datasets.split
+python -m evaluation.datasets.prepare
+python -m controller.detector.train \
+  --train results/datasets/train.jsonl \
+  --validation results/datasets/validation.jsonl \
+  --split evaluation/datasets/split.json \
+  --output results/models/iforest.joblib
+```
+
+The trainer verifies run assignments and comparison-group separation against
+`split.json`, trains only on normal training rows, and calibrates using only
+normal validation rows. Empty-window and unscorable rows are excluded. It never
+reads the test partition; the split seed and contributing run/group IDs are
+stored in the model metadata. The reported false-positive rate is measured on
+the supplied validation normals, not assumed to equal the 5% target.
+
 Le modèle de production n’est pas encore gelé : il dépend des lots par essai
 entier d’EVA-03. L’intégration directe avec l’événement OS-Ken dépend de CTL-04
 et de la confirmation COM-01 des conventions communes.
