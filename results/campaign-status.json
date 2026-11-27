@@ -1,0 +1,32 @@
+{
+  "schema_version": "campaign-status-1.1",
+  "status": "planned_not_executed",
+  "planned_unique_runs": 150,
+  "completed_runs": 0,
+  "planned_duration_s_per_run": 300,
+  "plan": "evaluation/plan.json",
+  "execution_started": false,
+  "observed_pr_snapshots": [
+    {"pr": 2, "scope": "INF-02..INF-05", "status": "open_in_supplied_snapshot", "Ameni_review": "INF-04 exercise and receipts"},
+    {"pr": 7, "scope": "CTL-05", "status": "open_in_supplied_snapshot", "Ameni_review": "synthetic checker; real L24 trace still pending INF-04"},
+    {"pr": 8, "scope": "DET-01..DET-05", "status": "updates_supplied; 1/1 check reported", "head_commits": ["46d5181", "13b3c7b"], "author_reported_unit_tests": 17, "Ameni_review": "DET-04/05; no production model or live CTL wiring yet"},
+    {"pr": 9, "scope": "FM-01; topology contract alignment", "status": "update supplied; 1/1 check reported", "head_commit": "e7ed64d8", "Ameni_review": "not assigned in supplied coordination data"}
+  ],
+  "evidence_available": [
+    "INF-03 observed egress profiles and ARP confinement",
+    "INF-04 cut and restore receipts for both L24 endpoints with temporary ICMP smoke test",
+    "INF-05 two matching inventories and cleanup verification",
+    "INT-01 manual OpenFlow prevalidation with temporary rules, not project-controller integration",
+    "CTL-05 synthetic tests only; no real collector trace"
+  ],
+  "blockers": [
+    "COM-01 candidate alignment is present in supplied PR-9 commit e7ed64d8; confirm review/merge before regenerating EVA-01 hashes against main",
+    "Campaign profile injectors B, F6, F12 and I are not implemented in the supplied lab snapshots; only base egress profiles and the D/L24 fault exercise are present",
+    "INT-01 project-controller validation waits for CTL-01 and FM-02; supplied prevalidation used temporary OVS rules",
+    "CTL-05 real trace waits for INF-04 review/replay and a real collector run",
+    "No integrated runtime writer for AnomalySnapshot and RiskSnapshot JSONL is present in the supplied CTL/DET snapshots",
+    "INT-05 and P5 configuration freeze depend on INT-04 and integration reviews",
+    "The tracker marks DET-04/05 complete while EVA-03, their listed prerequisite, remains pending; Ameni is assigned reviewer"
+  ],
+  "note": "No EVA test run, labels, performance result, or experimental figure has been fabricated. INF laboratory observations are retained as separate task evidence, not counted as campaign runs."
+}
