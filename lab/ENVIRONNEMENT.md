@@ -34,6 +34,17 @@ sudo apt install mininet openvswitch-switch iperf3
 Si le paquet `iperf3` propose de se lancer en service permanent, choisir **Non**.
 Les essais lanceront le serveur de débit à la demande dans un hôte Mininet.
 
+Pour lancer le contrôleur lors de CTL-01, installer aussi les outils de
+préparation (`sudo apt install git python3-venv`). Une fois la
+[branche CTL-01](https://github.com/AbdelAziz-Mseddi/projet11-sdn-groupe10/pull/3)
+disponible dans la copie de travail, créer un environnement virtuel et y
+installer le contrôleur :
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r controller/requirements.txt
+```
+
 Relever le système et les versions. Des versions de paquets différentes peuvent
 être installées par Ubuntu au fil des mises à jour. Les noter dans le compte
 rendu de reproduction.
@@ -74,4 +85,13 @@ en losange relève d’**INF-02** et le démarrage du contrôleur d’**CTL-01**
 
 Oussema rejoue l’installation et le ping sur une autre machine. Consigner le
 système, les versions observées et la ligne `Results` dans la pull request.
-La reproduction indépendante reste à vérifier.
+Le 27 novembre, Oussema a reproduit l’essai sur une autre installation Ubuntu
+24.04.5 LTS. Les versions de Mininet, d’Open vSwitch, d’iperf3 et de Python
+correspondaient à celles de la VM. Le ping a donné `0% dropped (2/2 received)`
+et aucun pont ne restait après l’essai. Le noyau et les ressources différaient.
+La [relecture INF-01](https://github.com/AbdelAziz-Mseddi/projet11-sdn-groupe10/pull/1)
+détaille cette reproduction.
+
+Si un arrêt anormal laisse un résidu du premier test, utiliser `sudo mn -c`
+uniquement dans la VM dédiée et après avoir vérifié qu’aucun autre laboratoire
+Mininet n’y tourne.
