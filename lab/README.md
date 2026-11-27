@@ -36,6 +36,31 @@ Ubuntu 24.04.5 avec Mininet 2.3.0 et Open vSwitch 3.3.9. Deux lancements
 successifs ont donné le même inventaire. Après le test, `sudo ovs-vsctl list-br`
 était vide et aucune interface du projet ne restait dans le réseau de la VM.
 
-Les profils de liens et les voisins ARP sont traités dans INF-03. La
-comparaison du catalogue observé fait partie de la validation INF-02 après
+La comparaison du catalogue observé fait partie de la validation INF-02 après
 la revue d’INF-01 et l’accord sur les contrats de COM-01.
+
+## Appliquer les profils et les voisins statiques
+
+Dans la VM, vérifier la présence d’`ethtool` (`sudo apt install ethtool` si
+nécessaire), puis lancer depuis le dépôt :
+
+```bash
+sudo /usr/bin/python3 -m lab.topology --profiles
+```
+
+L’option `--cli` peut être ajoutée pour inspecter la topologie active. Le script
+installe une file Netem par interface de sortie, puis relit les délais, débits,
+limites de file et MTU depuis Linux. La branche A ajoute 2 ms par lien de
+transit et par sens, la branche B 5 ms. Les liens d’accès ne rajoutent aucun
+délai. GRO, GSO et TSO sont désactivés sur les interfaces créées pour
+l’essai. Les hôtes ont des voisins ARP permanents par paire (`h1/h2` et
+`h3/h4`) et aucune route par défaut.
+
+Le [relevé INF-03](../results/inf-03/profils-observes.json) contient les 16
+profils et les voisins observés. Un essai de 10 pings par branche avec des règles
+ICMP temporaires pour `h1/h2` a donné **9,114 ms sur A** et **21,016 ms sur B**
+en moyenne, pour des délais ajoutés prévus de 8 ms et 20 ms. Les règles
+temporaires disparaissent avec le réseau. La mesure du débit en charge et la
+validation via le contrôleur relèvent des essais d’intégration.
+
+Documentation [Netem](https://man7.org/linux/man-pages/man8/tc-netem.8.html).

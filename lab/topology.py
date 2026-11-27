@@ -7,6 +7,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from lab.profiles import apply_profiles, node_command
+
 CATALOGUE = Path(__file__).resolve().parents[1] / "config" / "topology.json"
 
 
@@ -49,12 +51,7 @@ def build(net, catalogue):
 
 
 def read_host(node, expected):
-    stdout, stderr, code = node.pexec(
-        ["ip", "-j", "address", "show", "dev", expected["interface"]]
-    )
-    if code != 0:
-        raise RuntimeError(f"{node.name}: {stderr.strip()}")
-    interface, = json.loads(stdout)
+    interface, = json.loads(node_command(node, "ip", "-j", "address", "show", "dev", expected["interface"]))
     addresses = [
         f"{addr['local']}/{addr['prefixlen']}"
         for addr in interface["addr_info"]
@@ -141,6 +138,7 @@ def ensure_available(catalogue):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", action="store_true", help="open the Mininet CLI after checking the inventory")
+    parser.add_argument("--profiles", action="store_true", help="apply and verify the nominal tc and ARP profiles")
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error("run as root inside the project VM (sudo /usr/bin/python3 -m lab.topology)")
@@ -159,6 +157,8 @@ def main():
             build(net, catalogue)
             net.start()
             inventory = inspect(net, catalogue)
+            if args.profiles:
+                inventory.update(apply_profiles(net, catalogue))
             if args.cli:
                 print(json.dumps(inventory, indent=2), flush=True)
                 setLogLevel("output")
