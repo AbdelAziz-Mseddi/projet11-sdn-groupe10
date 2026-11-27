@@ -1,8 +1,5 @@
-# evaluation/datasets
+# EVA-03 · Jeux de données
 
-Responsable : Ameni + Ghaleb. Tâches : EVA-03.
+Le découpage lit les manifestes d’essais terminés et affecte les `run_id` entiers aux partitions. `comparison_key` garde les essais appariés ensemble afin qu’une même répétition/profil n’apparaisse pas à la fois en apprentissage et en test. Consigner le seed et `split.json` avec le modèle ; le test ne sert jamais au réglage.
 
-Manifestes de lots et préparation ; pas de données lourdes dans Git.
-
-État initial : module à développer. Les instructions et le point de lancement
-seront ajoutés avec la première contribution vérifiée.
+`prepare.py` dérive x1–x4 avec la même `FeatureBuilder` que DET et exige `raw/ground-truth.jsonl`, annoté hors ligne. Chaque ligne contient `run_id`, `entity_id`, `t_start_s`, `t_end_s` et `label` (`normal`, `anomaly`, `unscorable`). Les bornes de l’annotation doivent provenir d’un reçu d’injection observé, et l’arc concerné doit être déterminé par le scénario; ne pas étiqueter automatiquement toutes les entités pendant toute perturbation. Ne pas inclure le profil injecté, le label, les adresses, l’identité d’hôte ou l’ID du run dans le vecteur du modèle. Sans runs réels et annotations couvrant les fenêtres retenues, le script s’arrête et ne produit pas de données factices.
