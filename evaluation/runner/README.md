@@ -1,8 +1,7 @@
-# evaluation/runner
+# EVA-02 · Runner
 
-Responsable : Ameni. Tâches : EVA-02.
+Lancer `python -m evaluation.runner.run --run-id <run_id>` et fournir les cinq hooks d’intégration. INF-05 ajoute `lab.runtime.active_lab` et des opérations `set_l24_state`; ces API demandent un réseau Mininet actif et partagé, donc les hooks doivent utiliser le même cycle de vie, et non relancer la commande d’exercice autonome. Le runner crée un dossier par essai, consigne l’empreinte du plan, la révision Git (si disponible), le hash de topologie, les hooks et le statut, et conserve stdout/stderr. Un hook absent bloque explicitement l’essai. Un échec reste archivé.
 
-Orchestration des 300 s et remises à zéro.
+Le hook `prepare` doit laisser l’environnement propre. Juste avant `start`, EVA fixe `P11_T0_MONOTONIC_S`; le collecteur local utilise ce même zéro et écrit les `MetricSnapshot` dans `raw/metrics.jsonl` avec le `P11_RUN_ID` attendu. `P11_CONFIG_HASH` n’est pas imposé : CTL recalcule le hash de `topology.json` comme le contrat le définit. `runner-events.jsonl` conserve secondes relatives et monotoniques absolues, hors de `raw/`. Seul `inject` reçoit le profil. À D, l’adaptateur doit couper L24 à 60 s puis la restaurer à 120 s avec `lab.link_events.set_l24_state` dans le réseau actif, et conserver les deux reçus INF-04. Il faut encore fournir l’adaptateur persistant qui possède le même objet `net` pendant l’essai.
 
-État initial : module à développer. Les instructions et le point de lancement
-seront ajoutés avec la première contribution vérifiée.
+`P11_T0_MONOTONIC_S` est un adaptateur local ajouté à `CollectorApp` dans cette copie d’intégration, car le code CTL fourni créait jusque-là son propre zéro. Il doit être relu avec Oussema avant toute proposition de fusion.
