@@ -38,6 +38,10 @@ contrôleur.
    l’inventaire, le journal du contrôleur et les compteurs avant/après. Oussema
    et Nour relisent ces preuves avant de marquer INT-01 comme terminé.
 
+La [connexion réelle d’OS-Ken aux quatre OVS](../../results/ctl-01/openflow-reel.json)
+a déjà été vérifiée. Le test a aussi relevé les événements OpenFlow lors de la
+coupure et du retour de L24.
+
 La [prévalidation](../../results/int-01/prevalidation.json) est disponible
 pour comparer les résultats. Elle a utilisé les plans de Nour installés
 manuellement et ne remplace pas les observations avec OS-Ken.

@@ -48,9 +48,10 @@ observations.
 | Délais nominaux | 10 pings reçus sur chaque branche. Temps aller-retour moyen de 9,114 ms sur A et 21,016 ms sur B, avec des règles ICMP temporaires. [Relevé INF-03](../../results/inf-03/profils-observes.json). |
 | Coupure et retour de L24 | A a reçu 3 réponses sur 3 avant la coupure, 0 sur 3 pendant, puis 3 sur 3 après. B a reçu 3 réponses sur 3 pendant la coupure. Règles ICMP temporaires. [Reçu INF-04](../../results/inf-04/panne-l24.json). |
 | Reproductibilité | Deux lancements ont donné le même inventaire. Le nettoyage a libéré les ponts et interfaces du projet et arrêté les processus de ses hôtes. [Relevé INF-05](../../results/inf-05/reproductibilite.json). |
+| Connexion du contrôleur (CTL-01) | OS-Ken 5.0.0 sur Python 3.12 a reçu les descriptions de ports des quatre OVS en OpenFlow 1.3. Les descriptions correspondent à l’inventaire et les événements de coupure et de retour ont été reçus sur les deux ports de L24. [Relevé CTL-01](../../results/ctl-01/openflow-reel.json). |
 | Prévalidation INT-01 | Les plans A et B de Nour, appliqués temporairement dans Open vSwitch, ont donné 3 réponses sur 3 dans chaque sens. Les compteurs confirment les chemins. Pendant le passage manuel A → B, `h3 → h4` est resté sur L24 avec 346 datagrammes reçus et aucune perte. [Relevé INT-01](../../results/int-01/prevalidation.json). |
 
 La prévalidation ne mesure pas une décision de routage automatique. Il reste
-à rejouer INT-01 après connexion des quatre commutateurs à OS-Ken et installation
-des règles par le contrôleur du projet. La campagne complète évaluera également
+à rejouer INT-01 avec l’installation des règles par le contrôleur du projet.
+La connexion des quatre commutateurs à OS-Ken a déjà été vérifiée séparément. La campagne complète évaluera également
 le débit sous charge et le comportement pendant les bascules.

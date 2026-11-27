@@ -1,0 +1,230 @@
+{
+  "scope": "CTL-01 real OpenFlow session and L24 port events",
+  "revisions": {
+    "lab": "1d73f60",
+    "collector": "d8c4c10"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "os_ken": "5.0.0",
+    "mininet": "2.3.0",
+    "open_vswitch": "3.3.9"
+  },
+  "collector_inventory": {
+    "run_id": "ctl01-vm-real",
+    "config_hash": "sha256:d05ba9bb83908da7",
+    "t_monotonic_s": 0.584,
+    "ok": true,
+    "connected": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "missing_switches": [],
+    "unknown_dpids": [],
+    "wrong_version": [],
+    "awaiting_port_desc": [],
+    "missing_ports": {},
+    "unexpected_ports": {},
+    "ports_down": {}
+  },
+  "port_descriptions": {
+    "s1": {
+      "s1-eth1": 1,
+      "s1-eth2": 2,
+      "s1-eth3": 3
+    },
+    "s2": {
+      "s2-eth1": 1,
+      "s2-eth2": 2,
+      "s2-eth3": 3
+    },
+    "s3": {
+      "s3-eth1": 1,
+      "s3-eth2": 2
+    },
+    "s4": {
+      "s4-eth1": 1,
+      "s4-eth2": 2,
+      "s4-eth3": 3,
+      "s4-eth4": 4
+    }
+  },
+  "port_status_l24": {
+    "down": {
+      "link_id": "L24",
+      "requested_state": "down",
+      "requested_at_monotonic_s": 7682.927316225,
+      "verified_at_monotonic_s": 7682.950984282,
+      "endpoints": [
+        {
+          "command_started_monotonic_s": 7682.927321112,
+          "command_finished_monotonic_s": 7682.928643917,
+          "before": {
+            "switch": "s2",
+            "interface": "s2-eth2",
+            "ofport": 2,
+            "linux_admin_up": true,
+            "linux_carrier_up": true,
+            "openflow_port_down": false,
+            "openflow_link_down": false,
+            "observed_at_monotonic_s": 7682.915280463
+          },
+          "after": {
+            "switch": "s2",
+            "interface": "s2-eth2",
+            "ofport": 2,
+            "linux_admin_up": false,
+            "linux_carrier_up": false,
+            "openflow_port_down": true,
+            "openflow_link_down": true,
+            "observed_at_monotonic_s": 7682.938645875
+          },
+          "egress_profile": {
+            "arc_id": "L24:s2>s4",
+            "interface": "s2-eth2",
+            "mtu_bytes": 1500,
+            "capacity_bps": 10000000,
+            "delay_ms": 2.0,
+            "jitter_ms": 0,
+            "loss_percent": 0,
+            "queue_limit_packets": 50,
+            "offloads": {
+              "gro": "off",
+              "gso": "off",
+              "tso": "off"
+            }
+          }
+        },
+        {
+          "command_started_monotonic_s": 7682.928649436,
+          "command_finished_monotonic_s": 7682.933448406,
+          "before": {
+            "switch": "s4",
+            "interface": "s4-eth1",
+            "ofport": 1,
+            "linux_admin_up": true,
+            "linux_carrier_up": true,
+            "openflow_port_down": false,
+            "openflow_link_down": false,
+            "observed_at_monotonic_s": 7682.919225317
+          },
+          "after": {
+            "switch": "s4",
+            "interface": "s4-eth1",
+            "ofport": 1,
+            "linux_admin_up": false,
+            "linux_carrier_up": false,
+            "openflow_port_down": true,
+            "openflow_link_down": true,
+            "observed_at_monotonic_s": 7682.942448683
+          },
+          "egress_profile": {
+            "arc_id": "L24:s4>s2",
+            "interface": "s4-eth1",
+            "mtu_bytes": 1500,
+            "capacity_bps": 10000000,
+            "delay_ms": 2.0,
+            "jitter_ms": 0,
+            "loss_percent": 0,
+            "queue_limit_packets": 50,
+            "offloads": {
+              "gro": "off",
+              "gso": "off",
+              "tso": "off"
+            }
+          }
+        }
+      ]
+    },
+    "up": {
+      "link_id": "L24",
+      "requested_state": "up",
+      "requested_at_monotonic_s": 7682.96678596,
+      "verified_at_monotonic_s": 7682.990242507,
+      "endpoints": [
+        {
+          "command_started_monotonic_s": 7682.96679058,
+          "command_finished_monotonic_s": 7682.968207608,
+          "before": {
+            "switch": "s2",
+            "interface": "s2-eth2",
+            "ofport": 2,
+            "linux_admin_up": false,
+            "linux_carrier_up": false,
+            "openflow_port_down": true,
+            "openflow_link_down": true,
+            "observed_at_monotonic_s": 7682.95507546
+          },
+          "after": {
+            "switch": "s2",
+            "interface": "s2-eth2",
+            "ofport": 2,
+            "linux_admin_up": true,
+            "linux_carrier_up": true,
+            "openflow_port_down": false,
+            "openflow_link_down": false,
+            "observed_at_monotonic_s": 7682.977842752
+          },
+          "egress_profile": {
+            "arc_id": "L24:s2>s4",
+            "interface": "s2-eth2",
+            "mtu_bytes": 1500,
+            "capacity_bps": 10000000,
+            "delay_ms": 2.0,
+            "jitter_ms": 0,
+            "loss_percent": 0,
+            "queue_limit_packets": 50,
+            "offloads": {
+              "gro": "off",
+              "gso": "off",
+              "tso": "off"
+            }
+          }
+        },
+        {
+          "command_started_monotonic_s": 7682.968210847,
+          "command_finished_monotonic_s": 7682.970702057,
+          "before": {
+            "switch": "s4",
+            "interface": "s4-eth1",
+            "ofport": 1,
+            "linux_admin_up": false,
+            "linux_carrier_up": false,
+            "openflow_port_down": true,
+            "openflow_link_down": true,
+            "observed_at_monotonic_s": 7682.958620797
+          },
+          "after": {
+            "switch": "s4",
+            "interface": "s4-eth1",
+            "ofport": 1,
+            "linux_admin_up": true,
+            "linux_carrier_up": true,
+            "openflow_port_down": false,
+            "openflow_link_down": false,
+            "observed_at_monotonic_s": 7682.981869642
+          },
+          "egress_profile": {
+            "arc_id": "L24:s4>s2",
+            "interface": "s4-eth1",
+            "mtu_bytes": 1500,
+            "capacity_bps": 10000000,
+            "delay_ms": 2.0,
+            "jitter_ms": 0,
+            "loss_percent": 0,
+            "queue_limit_packets": 50,
+            "offloads": {
+              "gro": "off",
+              "gso": "off",
+              "tso": "off"
+            }
+          }
+        }
+      ]
+    },
+    "observed_by_os_ken_on_both_ports": true
+  },
+  "cleanup_verified": true
+}
