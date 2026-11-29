@@ -9,13 +9,20 @@ from pathlib import Path
 
 def split_runs(manifests: list[dict], seed: str = "eva03-v1") -> dict:
     groups: dict[str, list[str]] = {}
+    seen_run_ids: set[str] = set()
     for manifest in manifests:
+        run_id = manifest.get("run_id")
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ValueError("run_id absent ou invalide dans un manifeste")
+        if run_id in seen_run_ids:
+            raise ValueError(f"run_id dupliqué dans les manifestes : {run_id}")
+        seen_run_ids.add(run_id)
         if manifest.get("status") != "completed":
             continue
         key = manifest.get("comparison_key")
         if not key:
-            raise ValueError(f"comparison_key absent pour {manifest.get('run_id')}")
-        groups.setdefault(key, []).append(manifest["run_id"])
+            raise ValueError(f"comparison_key absent pour {run_id}")
+        groups.setdefault(key, []).append(run_id)
     if not groups:
         raise ValueError("Aucun essai terminé : séparation impossible, aucun jeu synthétique créé.")
     if len(groups) < 3:

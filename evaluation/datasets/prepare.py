@@ -10,9 +10,6 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from controller.detector.features import FeatureBuilder
-
-
 def read_jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
@@ -37,6 +34,13 @@ def label_for(row: dict, annotations: list[dict]) -> str | None:
 
 
 def prepare(results: Path, split_path: Path) -> dict[str, list[dict]]:
+    try:
+        from controller.detector.features import FeatureBuilder
+    except ImportError as exc:
+        raise RuntimeError(
+            "EVA-03 dépend de controller.detector.features (DET-01, PR #8) et des "
+            "dépendances de requirements-dev.txt; intégrer DET-01 puis installer ces dépendances."
+        ) from exc
     split = json.loads(split_path.read_text(encoding="utf-8"))
     assignment = split["runs"]
     builders: dict[str, FeatureBuilder] = defaultdict(FeatureBuilder)
