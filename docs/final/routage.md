@@ -1,0 +1,133 @@
+# Rapport final · Routage adaptatif et stabilité
+
+Contribution de Seifeddine Bhiri · Groupe 10 · Tâches RTE-01 à RTE-05, INT-03
+
+**État :** module de décision codé et vérifié par tests unitaires sur les
+exemples analytiques du dossier de conception. La boucle complète sur le réseau
+émulé (INT-03) n’est pas encore exécutée. Cette section ne présente aucune
+mesure réseau.
+
+## Rôle du routeur
+
+Le routeur choisit le chemin du service `h1 ↔ h2` : branche **A**
+(`s1–s2–s4`) ou branche **B** (`s1–s3–s4`). La même branche est imposée à
+l’aller et au retour. Le routeur calcule et décide ; il ne programme pas les
+commutateurs. Le Flow Manager installe les règles OpenFlow puis renvoie un
+`InstallResult`. Une branche n’est considérée active qu’après ce retour vérifié.
+
+| Entrée ou sortie | Producteur → consommateur | Usage |
+|---|---|---|
+| `MetricSnapshot` | Collecte → routeur | Délai, pertes, `data_bps` et `flow_bps` par arc |
+| `RiskSnapshot` (liens) | Mémoire du risque → routeur | Risque `R` par arc ; valeur invalide ou périmée = inconnue |
+| Événement de port | Contrôleur → routeur | Lien de transit coupé ou rétabli |
+| `RouteDecision` | Routeur → Flow Manager | Nouvelle génération aller-retour, coûts et raison |
+| `InstallResult` | Flow Manager → routeur | Génération et chemins réellement actifs |
+| `routing_log.jsonl` | Routeur → évaluation | Une ligne par fenêtre : coûts, candidat, confirmations, attente, action |
+
+Le code se trouve dans [`controller/routing/`](../../controller/routing/). Il ne
+dépend pas d’OS-Ken, ce qui permet de le tester sans Mininet.
+
+## Coût d’une branche
+
+Le coût de chaque arc de transit reprend la formule de conception :
+
+```
+u_ext = clip((data_bps − flow_bps) / capacity_bps)
+d = clip(delay_ms / 20) ; p = clip(loss_ratio / 0,05)
+q_e = 0,001 + 0,4·d + 0,3·u_ext + 0,3·p
+w_e = q_e + λ·r_e
+J(X) = C(aller X) + C(retour X)
+```
+
+Le débit propre du service `flow_bps` est retiré pour ne pas pénaliser la
+branche par son propre trafic. Le risque d’un arc qui entre dans `s2` ou `s3`
+prend le maximum entre son risque propre et celui du commutateur de transit.
+λ vaut 0 pour la stratégie Q et 0,5 pour les stratégies à risque.
+
+Les coûts aller et retour sont pris sur la même fenêtre de mesure. Ils sont
+arrondis à 10⁻⁶ et comparés avec une tolérance de 10⁻⁹. En cas d’égalité, la
+branche courante est conservée ; au démarrage, A est préférée. Une valeur
+absente n’est jamais remplacée par zéro : la branche est alors déclarée non
+mesurable.
+
+## Garde-fous de stabilité
+
+| Règle | Valeur |
+|---|---|
+| Gain minimal `(J_courant − J_candidat) / J_courant` | 10 % |
+| Confirmation | Même candidat sur 2 fenêtres consécutives valides de 2 s |
+| Temporisation | 10 s depuis la dernière bascule installée avec succès |
+| Installation en cours | Une seule génération en attente |
+| Lien revenu | Réadmis après 2 fenêtres où ses deux arcs sont mesurés |
+
+Une fenêtre invalide, un risque périmé ou un écart de plus de 3 s entre deux
+fenêtres remet la confirmation à zéro. Une fluctuation isolée ne provoque donc
+pas de bascule.
+
+## Panne, mode dégradé et décisions
+
+| Situation | Décision |
+|---|---|
+| Démarrage | `INIT` : meilleure branche mesurable, sinon A en mode dégradé |
+| Gain stable | `OPTIM_GAIN` après les trois garde-fous |
+| Chemin actif coupé | `PHYS_FAILURE` immédiat, sans attendre gain, confirmation ni temporisation |
+| Chemin coupé et branche restante sans mesure fiable | `STALE_FALLBACK`, coûts `null`, `degraded = true` |
+| Aucune branche disponible | `NO_PATH`, `new_path` et coûts `null`, émis une seule fois |
+| Retour après indisponibilité | `RECOVERY` |
+
+Chaque décision porte un numéro de génération unique et suit le schéma
+`collective-1.1` de [`RouteDecision`](../../contracts/RouteDecision.schema.json).
+
+## Réconciliation avec le Flow Manager
+
+- Une décision devient active seulement si l’`InstallResult` de la même
+  génération indique `SUCCESS`, une vérification `PASSED` et les chemins
+  attendus.
+- Une réponse d’une génération plus ancienne est ignorée : elle ne valide
+  jamais une nouvelle tentative.
+- En cas d’échec, le routeur reprend la branche réellement active rapportée par
+  le Flow Manager. Il retente après 10 s.
+- Sans réponse après 2 s, l’ancien chemin n’est pas supposé actif. Une réponse
+  tardive sert uniquement à retrouver l’état réel.
+- Après 3 échecs consécutifs, le routeur reste en erreur et n’émet plus de
+  décision jusqu’à un succès réconcilié.
+
+## Vérification
+
+Commande : `python -m unittest tests.unit.test_routing -v` (29 tests réussis,
+Python 3.9 et 3.12). Les valeurs viennent des exemples analytiques du dossier
+(p. 22-26) ; ce sont des contrôles de calcul, pas des performances mesurées.
+
+| Cas vérifié | Résultat obtenu |
+|---|---|
+| Normal, charge extérieure nulle | J(A) = 0,164 ; J(B) = 0,404 ; A conservée |
+| F6 sans risque | J(A) = 0,364 ; J(B) = 0,404 ; A conservée grâce au coût conjoint |
+| F12 | J(A) = 1,084 ; gain de B = 62,7 % ; bascule après 2 fenêtres et 10 s |
+| F6 avec R = 0,8 sur `s2→s4`, λ = 0,5 | J(A) = 1,564 ; gain de B = 74,2 % |
+| Retour sur A après perturbation | Pas de retour pour R = 0,14 ; retour pour R = 0,13 (seuil analytique ≈ 0,133) |
+| Fluctuations F12 / normal alternées | Aucune bascule |
+| Coupure de L24 pendant la temporisation | `PHYS_FAILURE` immédiat vers B |
+| Coupure de L24 puis de L34 | `NO_PATH`, puis `RECOVERY` après 2 fenêtres valides |
+| Réponse d’une ancienne génération | Ignorée, la nouvelle reste en attente |
+| Trois échecs d’installation | Arrêt en état d’erreur |
+
+Toutes les décisions produites par les tests sont validées contre le schéma JSON
+du contrat.
+
+## Limites et travail restant
+
+- **INT-03 non réalisé.** Il faut montrer sur le réseau émulé une bascule par
+  QoS et une coupure de L24, avec décision, installation et chemin observé
+  concordants. Cette validation attend la collecte intégrée (CTL-04), le coût
+  et le risque (RSK-01, RSK-03, RSK-04) et l’installation coordonnée (FM-03,
+  FM-04).
+- **Formules dupliquées temporairement.** `controller/routing/cost.py` reprend
+  les formules de RSK-01 et RSK-03 pour tester le routeur. Elles devront être
+  comparées au module de Mohamed Amine Kallel dès qu’il sera disponible.
+- **Conventions à confirmer.** Un `flow_bps` à `null` rend le coût d’un arc
+  inconnu (à confirmer avec Oussema) ; `NO_PATH` est acquitté par un
+  `InstallResult` `UNAVAILABLE` (à confirmer avec Nour).
+- **Réactivité.** La cible de réaction sous 8 s dépend de l’état de la
+  temporisation et de l’installation. Elle ne pourra être mesurée qu’avec la
+  campagne, en séparant détection, confirmation, attente et installation dans
+  `routing_log.jsonl`.
