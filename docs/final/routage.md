@@ -25,7 +25,10 @@ commutateurs. Le Flow Manager installe les règles OpenFlow puis renvoie un
 | `routing_log.jsonl` | Routeur → évaluation | Une ligne par fenêtre : coûts, candidat, confirmations, attente, action |
 
 Le code se trouve dans [`controller/routing/`](../../controller/routing/). Il ne
-dépend pas d’OS-Ken, ce qui permet de le tester sans Mininet.
+dépend pas d’OS-Ken, ce qui permet de le tester sans Mininet. Les coûts d’arc et
+les risques sont lus dans le `RiskQosView` du module QoS/risque de Mohamed Amine
+Kallel ([section QoS et risque](qos-risque.md)) ; le routeur ne les recalcule
+pas.
 
 ## Coût d’une branche
 
@@ -94,8 +97,9 @@ Chaque décision porte un numéro de génération unique et suit le schéma
 
 ## Vérification
 
-Commande : `python -m unittest tests.unit.test_routing -v` (29 tests réussis
-en local avec Python 3.9). Les valeurs viennent des exemples analytiques du dossier
+Commande : `python -m unittest tests.unit.test_routing -v` (31 tests réussis
+en local avec Python 3.9). Les coûts et risques d’arc des tests sont produits par
+`controller.qos` et `controller.risk`, puis passent par l’adaptateur du routeur. Les valeurs viennent des exemples analytiques du dossier
 (p. 22-26) ; ce sont des contrôles de calcul, pas des performances mesurées.
 
 | Cas vérifié | Résultat obtenu |
@@ -118,15 +122,13 @@ du contrat.
 
 - **INT-03 non réalisé.** Il faut montrer sur le réseau émulé une bascule par
   QoS et une coupure de L24, avec décision, installation et chemin observé
-  concordants. Cette validation attend la collecte intégrée (CTL-04), le coût
-  et le risque (RSK-01, RSK-03, RSK-04) et l’installation coordonnée (FM-03,
-  FM-04).
-- **Formules dupliquées temporairement.** `controller/routing/cost.py` reprend
-  les formules de RSK-01 et RSK-03 pour tester le routeur. Elles devront être
-  comparées au module de Mohamed Amine Kallel dès qu’il sera disponible.
-- **Conventions à confirmer.** Un `flow_bps` à `null` rend le coût d’un arc
-  inconnu (à confirmer avec Oussema) ; `NO_PATH` est acquitté par un
-  `InstallResult` `UNAVAILABLE` (à confirmer avec Nour).
+  concordants. Cette validation attend la collecte intégrée (CTL-04) et
+  l’installation coordonnée (FM-03, FM-04).
+- **Traces RSK-05.** Les traces de Mohamed Amine Kallel utilisent encore un
+  routeur de référence simplifié. Elles peuvent être rejouées avec
+  `RoutingEngine` pour vérifier ensemble risque, décision et retour sur A.
+- **Convention à confirmer.** `NO_PATH` est acquitté par un `InstallResult`
+  `UNAVAILABLE` (à confirmer avec Nour).
 - **Réactivité.** La cible de réaction sous 8 s dépend de l’état de la
   temporisation et de l’installation. Elle ne pourra être mesurée qu’avec la
   campagne, en séparant détection, confirmation, attente et installation dans

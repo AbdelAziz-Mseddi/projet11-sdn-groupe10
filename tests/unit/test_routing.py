@@ -1,7 +1,10 @@
 """RTE-01 to RTE-05: cost, guardrails, failure and reconciliation.
 
 All inputs are synthetic and taken from the analytical examples of the design
-document (p. 22-26).  They check the computation, not emulated performance.
+document (p. 22-26).  Arc costs and risks are produced by Kallel's modules
+(``controller.qos.qos_cost``, ``controller.risk.aggregate``) and pass through
+the routing adapter ``window_from_view``.  They check the computation, not
+emulated performance.
 """
 
 from __future__ import annotations
@@ -12,20 +15,20 @@ import unittest
 
 from jsonschema import Draft202012Validator
 
+from controller.qos import qos_cost as kallel_qos_cost
+from controller.risk.aggregate import aggregate
+from controller.risk.service import RiskQosView
+from controller.risk.strategy import strategy
 from controller.routing import (
     RoutingConfig,
     RoutingEngine,
     RoutingWindow,
-    arc_capacities,
-    arc_id_for,
     arc_index,
-    arc_qos_cost_from_metric,
-    arc_risks,
     branch_cost,
     build_branches,
-    build_window,
-    qos_cost,
+    down_links,
     relative_gain,
+    window_from_view,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,8 +42,48 @@ INSTALL_SCHEMA = Draft202012Validator(
 )
 CAP = 10_000_000
 NOMINAL_DELAY = {"L12": 2, "L24": 2, "L13": 5, "L34": 5}
-ALL_ARCS = list(arc_index(TOPOLOGY).values())
+ARCS = arc_index(TOPOLOGY)  # "s2->s4" -> "L24:s2>s4"
+ALL_ARCS = list(ARCS.values())
 RUN, HASH = "test-run", "sha256:test"
+
+
+def qos_cost(data_bps, flow_bps, capacity_bps, delay_ms, loss_ratio) -> float:
+    return kallel_qos_cost(
+        data_bps=data_bps, flow_bps=flow_bps, capacity_bps=capacity_bps,
+        delay_ms=delay_ms, loss_ratio=loss_ratio,
+    ).q
+
+
+def _arc(key: str) -> str:
+    """``L24_s2_s4`` -> ``L24:s2>s4``."""
+
+    return key.replace("_", ":", 1).replace("_", ">")
+
+
+def _link_snapshot(entity: str, risk: float | None) -> dict:
+    return {
+        "schema_version": "collective-1.1", "run_id": RUN, "config_hash": HASH,
+        "entity_id": entity, "entity_type": "link", "t_monotonic_s": 0.0,
+        "risk": risk, "last_alert_time": None, "half_life_s": 30.0,
+        "memory_mode": "decay", "valid": risk is not None, "stale": False,
+    }
+
+
+def make_view(t: float, qos: dict, risk_links: dict, down=()) -> RiskQosView:
+    """A RiskQosView as Kallel's service returns it, from per-arc values."""
+
+    entity_of = {arc: entity for entity, arc in ARCS.items()}
+    qos_records = {
+        entity_of[arc]: {
+            "q": None if arc in down else q,
+            "stale": False,
+            "status": "DOWN" if arc in down else ("OK" if q is not None else "INCOMPLETE"),
+        }
+        for arc, q in qos.items()
+    }
+    links = [_link_snapshot(entity_of[arc], r) for arc, r in risk_links.items()]
+    downs = [entity_of[arc] for arc in down]
+    return RiskQosView(t, strategy("RD30"), qos_records, aggregate(links, t, down=downs))
 
 
 def nominal_qos(**overrides: float | None) -> dict[str, float | None]:
@@ -50,7 +93,7 @@ def nominal_qos(**overrides: float | None) -> dict[str, float | None]:
         arc: qos_cost(0, 0, CAP, NOMINAL_DELAY[arc.split(":")[0]], 0) for arc in ALL_ARCS
     }
     for key, value in overrides.items():
-        qos[key.replace("_", ":", 1).replace("_", ">")] = value
+        qos[_arc(key)] = value
     return qos
 
 
@@ -59,10 +102,12 @@ F12 = qos_cost(CAP, 0, CAP, 18, 0.15)
 
 
 def zero_risk(**overrides: float | None) -> dict[str, float | None]:
+    """Effective r_e per arc (RSK-03 aggregation), as the router receives it."""
+
     risk = {arc: 0.0 for arc in ALL_ARCS}
     for key, value in overrides.items():
-        risk[key.replace("_", ":", 1).replace("_", ">")] = value
-    return arc_risks(risk)
+        risk[_arc(key)] = value
+    return window_from_view(make_view(0.0, nominal_qos(), risk), ARCS).risk
 
 
 def window(t: float, qos=None, risk=None) -> RoutingWindow:
@@ -174,19 +219,12 @@ class CostTests(unittest.TestCase):
         self.assertIsNone(branch_cost(BRANCHES["B"], nominal_qos(), risk, 0.5))
         self.assertIsNotNone(branch_cost(BRANCHES["B"], nominal_qos(), risk, 0.0))
 
-    def test_metric_snapshot_removes_service_rate(self) -> None:
-        metric = {
-            "valid": True, "qos_valid": True, "data_bps": 7e6, "flow_bps": 1e6,
-            "delay_ms": 3.0, "loss_ratio": 0.0,
-        }
-        self.assertAlmostEqual(arc_qos_cost_from_metric(metric, CAP), F6)
-        self.assertIsNone(arc_qos_cost_from_metric({**metric, "qos_valid": False}, CAP))
-        self.assertIsNone(arc_qos_cost_from_metric({**metric, "flow_bps": None}, CAP))
-        # flow larger than data is clipped to zero external load
-        self.assertAlmostEqual(
-            arc_qos_cost_from_metric({**metric, "flow_bps": 9e6}, CAP), qos_cost(0, 0, CAP, 3, 0)
-        )
-        self.assertEqual(arc_id_for("L24", "s2->s4"), "L24:s2>s4")
+    def test_unknown_risk_on_a_transit_arc_blocks_its_branch(self) -> None:
+        # s1->s3 unknown: node s3 becomes stale, so both arcs entering s3 are unusable.
+        risk = zero_risk(L13_s1_s3=None)
+        self.assertIsNone(risk["L13:s1>s3"])
+        self.assertIsNone(risk["L34:s4>s3"])
+        self.assertEqual(risk["L12:s1>s2"], 0.0)
 
 
 class ChoiceTests(EngineCase):
@@ -432,27 +470,33 @@ class ReconciliationTests(EngineCase):
 
 
 class AdapterTests(unittest.TestCase):
-    def test_build_window_from_contract_records(self) -> None:
-        arcs, caps = arc_index(TOPOLOGY), arc_capacities(TOPOLOGY)
-        metrics = [
-            {
-                "entity_id": entity, "link_id": arc.split(":")[0], "valid": True,
-                "qos_valid": True, "data_bps": 0.0, "flow_bps": 0.0,
-                "delay_ms": float(NOMINAL_DELAY[arc.split(":")[0]]), "loss_ratio": 0.0,
-            }
-            for entity, arc in arcs.items()
-        ]
-        risks = [
-            {"entity_id": e, "entity_type": "link", "risk": 0.8 if e == "s2->s4" else 0.0,
-             "valid": True, "stale": False}
-            for e in arcs
-        ]
-        risks.append({"entity_id": "s3->s4", "entity_type": "link", "risk": 0.5,
-                      "valid": True, "stale": True})
-        w = build_window(10.0, metrics, risks, arcs, caps)
+    """window_from_view / down_links on a RiskQosView (RSK-04 -> RTE-01)."""
+
+    def test_view_becomes_window(self) -> None:
+        risk = {arc: 0.0 for arc in ALL_ARCS}
+        risk["L24:s2>s4"] = 0.8
+        w = window_from_view(make_view(10.0, nominal_qos(), risk), ARCS)
+        self.assertEqual(w.t, 10.0)
         self.assertEqual(branch_cost(BRANCHES["A"], w.qos, w.risk, 0.0).total, 0.164)
-        self.assertEqual(w.risk["L12:s1>s2"], 0.8)
-        self.assertIsNone(w.risk["L34:s3>s4"])  # stale risk is unknown, not zero
+        self.assertEqual(w.risk["L12:s1>s2"], 0.8)  # node s2 carried by the entering arc
+        self.assertEqual(w.risk["L12:s2>s1"], 0.0)
+
+    def test_stale_cost_is_unknown(self) -> None:
+        view = make_view(10.0, nominal_qos(), {arc: 0.0 for arc in ALL_ARCS})
+        view.qos["s3->s4"]["stale"] = True
+        w = window_from_view(view, ARCS)
+        self.assertIsNone(w.qos["L34:s3>s4"])
+        self.assertIsNone(branch_cost(BRANCHES["B"], w.qos, w.risk, 0.0))
+
+    def test_down_arcs_become_link_events(self) -> None:
+        view = make_view(
+            10.0, nominal_qos(), {arc: 0.0 for arc in ALL_ARCS}, down=("L24:s2>s4", "L24:s4>s2")
+        )
+        self.assertEqual(down_links(view, ARCS), {"L24"})
+        w = window_from_view(view, ARCS)
+        self.assertIsNone(w.qos["L24:s2>s4"])
+        # A down arc is not an expected risk source: B stays measurable.
+        self.assertIsNotNone(branch_cost(BRANCHES["B"], w.qos, w.risk, 0.5))
 
 
 if __name__ == "__main__":

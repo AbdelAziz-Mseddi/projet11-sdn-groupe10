@@ -1,20 +1,13 @@
 """Branche commune, garde-fous, panne et décisions (RTE-01 à RTE-05)."""
 
-from .cost import (
-    BranchCost,
-    arc_id_for,
-    arc_qos_cost_from_metric,
-    arc_risks,
-    branch_cost,
-    qos_cost,
-    relative_gain,
-)
+from .cost import BranchCost, branch_cost, relative_gain
 from .engine import (
     RoutingConfig,
     RoutingEngine,
     RoutingWindow,
     StepResult,
-    build_window,
+    down_links,
+    window_from_view,
     write_jsonl,
 )
 from .topology import (
@@ -34,16 +27,13 @@ __all__ = [
     "RoutingWindow",
     "StepResult",
     "arc_capacities",
-    "arc_id_for",
     "arc_index",
-    "arc_qos_cost_from_metric",
-    "arc_risks",
     "branch_cost",
     "branch_from_paths",
     "build_branches",
-    "build_window",
+    "down_links",
     "load_topology",
-    "qos_cost",
     "relative_gain",
+    "window_from_view",
     "write_jsonl",
 ]

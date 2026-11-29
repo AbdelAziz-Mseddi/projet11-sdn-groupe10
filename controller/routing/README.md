@@ -12,26 +12,41 @@ Le module ne dépend pas d’OS-Ken ; il est testable sans Mininet.
 | Fichier | Rôle | Tâches |
 |---|---|---|
 | `topology.py` | Branches A/B, arcs aller/retour et liens depuis `config/topology.json` | RTE-01 |
-| `cost.py` | `q_e`, `w_e = q_e + λ·r_e`, `J(X) = C(aller) + C(retour)`, risque des transits | RTE-01 |
-| `engine.py` | Machine d’états : garde-fous, panne, NO_PATH, décisions, réconciliation, `routing_log` | RTE-02 à RTE-05 |
+| `cost.py` | `J(X) = C(aller) + C(retour)` à partir de `q_e` et `r_e` | RTE-01 |
+| `engine.py` | Machine d’états : garde-fous, panne, NO_PATH, décisions, réconciliation, `routing_log` ; adaptateur `window_from_view` | RTE-02 à RTE-05 |
+
+`q_e` (RSK-01) et `r_e` (RSK-03) viennent de `controller.qos` et
+`controller.risk` (Kallel). Le routeur ne recalcule ni le coût d’un arc ni le
+risque des transits ; il somme `w_e = q_e + λ·r_e` sur les deux sens.
 
 ## Utilisation
 
 ```python
-from controller.routing import (RoutingConfig, RoutingEngine, build_branches,
-                                build_window, arc_index, arc_capacities, load_topology)
+from controller.risk import RiskQosService
+from controller.risk.strategy import strategy
+from controller.routing import (RoutingConfig, RoutingEngine, arc_index, build_branches,
+                                down_links, load_topology, window_from_view)
 
 topo = load_topology("config/topology.json")
+arcs = arc_index(topo)                       # "s2->s4" -> "L24:s2>s4"
+svc = RiskQosService("RD30", run_id=run_id, config_hash=config_hash)
 engine = RoutingEngine(build_branches(topo),
-                       RoutingConfig.from_topology(topo, lam=0.5),  # Q : lam=0
+                       RoutingConfig.from_topology(topo, lam=strategy("RD30").lam),
                        run_id, config_hash)
 
-# Toutes les 2 s, à partir des MetricSnapshot et RiskSnapshot (liens) :
-w = build_window(t, metrics, risks, arc_index(topo), arc_capacities(topo))
-step = engine.on_window(w)            # step.decision : RouteDecision ou None
-engine.on_link_status("L24", False, t)   # événement PortStatus
-engine.on_install_result(result, t)      # InstallResult du Flow Manager
+# Toutes les 2 s, après svc.on_metric(...) et svc.on_anomaly(...) :
+view = svc.tick(t)
+for link in down_links(view, arcs):          # arcs DOWN signalés par la collecte
+    engine.on_link_status(link, False, t)
+step = engine.on_window(window_from_view(view, arcs))   # RouteDecision ou None
+
+engine.on_link_status("L24", False, t)       # événement PortStatus OpenFlow
+engine.on_install_result(result, t)          # InstallResult du Flow Manager
 ```
+
+Un coût QoS périmé (`stale`) et un risque invalide ou périmé sont inconnus pour
+le routeur : l’optimisation est bloquée sur la branche concernée. Le retour d’un
+lien est signalé par `on_link_status(link, True, t)`.
 
 `engine.decisions` et `engine.routing_log` alimentent `decisions.csv` et
 `routing_log.jsonl` (`write_jsonl`). Chaque enregistrement du journal donne les
@@ -57,13 +72,12 @@ coûts conjoints, le candidat, les confirmations, l’attente et l’action rete
 
 ## Points à valider avec les autres membres
 
-- **Kallel (RSK-01, RSK-03)** : `cost.qos_cost` et `cost.arc_risks` reprennent
-  les formules du dossier pour tester le routeur. Quand `controller/qos` et
-  `controller/risk` existeront, les deux doivent donner les mêmes exemples
-  (0,164 / 0,404 ; 1,084 ; 1,564). `risk_cost` de RouteDecision vaut `λ·Σ r_e`.
-- **Oussema (CTL-04)** : un `flow_bps` à `null` rend le coût de l’arc inconnu
-  (pas de zéro implicite). Confirmer que la collecte publie `0` sur les arcs
-  sans service.
+- **Kallel (RSK-01 à RSK-05)** : le routeur consomme `RiskQosView`. Les
+  exemples du dossier (0,164 / 0,404 ; 1,084 ; 1,564 ; retour pour R ≤ 0,133)
+  sont retrouvés avec `controller.qos.qos_cost` et `controller.risk.aggregate`.
+  `risk_cost` de RouteDecision vaut `λ·Σ r_e`. Les traces RSK-05 utilisent
+  encore `ReferenceGuards` ; elles peuvent maintenant être rejouées avec
+  `RoutingEngine`.
 - **Nour (FM-03/FM-04)** : `NO_PATH` est acquitté par un `InstallResult`
   `UNAVAILABLE`. Une panne pendant une installation attend le résultat (ou le
   délai de 2 s) avant une nouvelle décision.
@@ -74,6 +88,6 @@ coûts conjoints, le candidat, les confirmations, l’attente et l’action rete
 python -m unittest tests.unit.test_routing -v
 ```
 
-Les 29 tests utilisent des valeurs synthétiques tirées des exemples analytiques
+Les 31 tests utilisent des valeurs synthétiques tirées des exemples analytiques
 du dossier. Ils ne valent pas preuve d’intégration : INT-03 reste à réaliser
 avec le réseau émulé, la collecte et le Flow Manager.

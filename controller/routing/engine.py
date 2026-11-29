@@ -36,15 +36,7 @@ import logging
 from pathlib import Path
 from typing import Iterable, Mapping
 
-from .cost import (
-    COMPARE_TOLERANCE,
-    BranchCost,
-    arc_id_for,
-    arc_qos_cost_from_metric,
-    arc_risks,
-    branch_cost,
-    relative_gain,
-)
+from .cost import COMPARE_TOLERANCE, BranchCost, branch_cost, relative_gain
 from .topology import BRANCHES, Branch, branch_from_paths
 
 LOG = logging.getLogger(__name__)
@@ -103,37 +95,37 @@ class _Pending:
     sent_t: float
 
 
-def build_window(
-    t: float,
-    metrics: Iterable[Mapping[str, object]],
-    risks: Iterable[Mapping[str, object]],
-    arcs: Mapping[str, str],
-    capacities: Mapping[str, float],
-) -> RoutingWindow:
-    """Build a window from MetricSnapshot and link RiskSnapshot records.
+def window_from_view(view: object, arcs: Mapping[str, str]) -> RoutingWindow:
+    """Turn a ``controller.risk.RiskQosView`` into a routing window.
 
-    ``arcs`` maps ``s2->s4`` to ``L24:s2>s4`` (``topology.arc_index``).  A risk
-    that is invalid or stale is unknown: the normal routing is then blocked
-    (design p. 21).  Transit-node risk is derived with ``arc_risks``.
+    ``arcs`` maps contract entity ids (``s2->s4``) to catalogue arc ids
+    (``L24:s2>s4``), see ``topology.arc_index``.  A QoS cost that is stale, or
+    a risk that is invalid or stale, is unknown for the router: normal routing
+    is then blocked on the branch concerned (design p. 21 and 25).
     """
 
-    qos: dict[str, float | None] = {arc: None for arc in arcs.values()}
-    for metric in metrics:
-        entity = str(metric["entity_id"])
-        arc = arcs.get(entity) or arc_id_for(str(metric["link_id"]), entity)
-        qos[arc] = arc_qos_cost_from_metric(metric, capacities[arc])
+    qos: dict[str, float | None] = {}
+    risk: dict[str, float | None] = {}
+    for entity, arc in arcs.items():
+        record = view.qos.get(entity)  # type: ignore[attr-defined]
+        usable_q = record is not None and record["q"] is not None and not record["stale"]
+        qos[arc] = float(record["q"]) if usable_q else None
+        snap = view.risk.arcs.get(entity)  # type: ignore[attr-defined]
+        usable_r = (
+            snap is not None and snap["valid"] and not snap["stale"] and snap["risk"] is not None
+        )
+        risk[arc] = float(snap["risk"]) if usable_r else None
+    return RoutingWindow(float(view.t), qos, risk)  # type: ignore[attr-defined]
 
-    link_risk: dict[str, float | None] = {arc: None for arc in arcs.values()}
-    for snapshot in risks:
-        if snapshot.get("entity_type") != "link":
-            continue
-        arc = arcs.get(str(snapshot["entity_id"]))
-        if arc is None:
-            continue
-        usable = snapshot.get("valid") and not snapshot.get("stale")
-        value = snapshot.get("risk")
-        link_risk[arc] = float(value) if usable and value is not None else None  # type: ignore[arg-type]
-    return RoutingWindow(t, qos, arc_risks(link_risk))
+
+def down_links(view: object, arcs: Mapping[str, str]) -> set[str]:
+    """Links with an arc declared DOWN by the collector (``link_down`` flag).
+
+    The controller forwards them to ``RoutingEngine.on_link_status`` alongside
+    the OpenFlow PortStatus events.
+    """
+
+    return {arcs[entity].split(":")[0] for entity in view.down_arcs()}  # type: ignore[attr-defined]
 
 
 class RoutingEngine:
