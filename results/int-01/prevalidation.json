@@ -1,0 +1,177 @@
+{
+  "status": "preparatory_test_not_full_int01",
+  "controller_connected": false,
+  "rules": "Nour build_reference_plan; temporary manual installation via ovs-ofctl OpenFlow13",
+  "switches_observed": [
+    {
+      "id": "s1",
+      "dpid": "0000000000000001",
+      "openflow": "OpenFlow13",
+      "fail_mode": "secure",
+      "ports": {
+        "s1-eth2": 2,
+        "s1-eth3": 3,
+        "s1-eth1": 1
+      }
+    },
+    {
+      "id": "s2",
+      "dpid": "0000000000000002",
+      "openflow": "OpenFlow13",
+      "fail_mode": "secure",
+      "ports": {
+        "s2-eth1": 1,
+        "s2-eth2": 2,
+        "s2-eth3": 3
+      }
+    },
+    {
+      "id": "s3",
+      "dpid": "0000000000000003",
+      "openflow": "OpenFlow13",
+      "fail_mode": "secure",
+      "ports": {
+        "s3-eth1": 1,
+        "s3-eth2": 2
+      }
+    },
+    {
+      "id": "s4",
+      "dpid": "0000000000000004",
+      "openflow": "OpenFlow13",
+      "fail_mode": "secure",
+      "ports": {
+        "s4-eth1": 1,
+        "s4-eth2": 2,
+        "s4-eth3": 3,
+        "s4-eth4": 4
+      }
+    }
+  ],
+  "checks": [
+    {
+      "service_branch": "A",
+      "service_ping_received_of_3": {
+        "h1→h2": 3,
+        "h2→h1": 3
+      },
+      "transit_tx_packets_delta_service": {
+        "L12:s1>s2": 7,
+        "L12:s2>s1": 6,
+        "L24:s2>s4": 6,
+        "L24:s4>s2": 7,
+        "L13:s1>s3": 1,
+        "L13:s3>s1": 1,
+        "L34:s3>s4": 1,
+        "L34:s4>s3": 2
+      },
+      "service_icmp_rule_packets_by_switch": {
+        "s1": 12,
+        "s2": 12,
+        "s3": 0,
+        "s4": 12
+      },
+      "service_icmp_confirmed_transit_arcs": [
+        "L12:s1>s2",
+        "L12:s2>s1",
+        "L24:s2>s4",
+        "L24:s4>s2"
+      ],
+      "h3_to_h4_iperf3_udp": {
+        "received_packets": 87,
+        "lost_packets": 0,
+        "receiver_bits_per_second": 1003050
+      },
+      "transit_tx_packets_delta_fixed": {
+        "L12:s1>s2": 0,
+        "L12:s2>s1": 0,
+        "L24:s2>s4": 99,
+        "L24:s4>s2": 14,
+        "L13:s1>s3": 0,
+        "L13:s3>s1": 1,
+        "L34:s3>s4": 1,
+        "L34:s4>s3": 0
+      },
+      "fixed_udp_rule_packets_delta_by_switch": {
+        "s1": 0,
+        "s2": 89,
+        "s3": 0,
+        "s4": 89
+      },
+      "fixed_udp_confirmed_transit_arcs": [
+        "L24:s2>s4",
+        "L24:s4>s2"
+      ]
+    },
+    {
+      "service_branch": "B",
+      "service_ping_received_of_3": {
+        "h1→h2": 3,
+        "h2→h1": 3
+      },
+      "transit_tx_packets_delta_service": {
+        "L12:s1>s2": 0,
+        "L12:s2>s1": 0,
+        "L24:s2>s4": 0,
+        "L24:s4>s2": 0,
+        "L13:s1>s3": 6,
+        "L13:s3>s1": 6,
+        "L34:s3>s4": 6,
+        "L34:s4>s3": 6
+      },
+      "service_icmp_rule_packets_by_switch": {
+        "s1": 12,
+        "s2": 0,
+        "s3": 12,
+        "s4": 12
+      },
+      "service_icmp_confirmed_transit_arcs": [
+        "L13:s1>s3",
+        "L13:s3>s1",
+        "L34:s3>s4",
+        "L34:s4>s3"
+      ],
+      "h3_to_h4_iperf3_udp": {
+        "received_packets": 87,
+        "lost_packets": 0,
+        "receiver_bits_per_second": 1003225
+      },
+      "transit_tx_packets_delta_fixed": {
+        "L12:s1>s2": 0,
+        "L12:s2>s1": 0,
+        "L24:s2>s4": 101,
+        "L24:s4>s2": 14,
+        "L13:s1>s3": 0,
+        "L13:s3>s1": 1,
+        "L34:s3>s4": 1,
+        "L34:s4>s3": 1
+      },
+      "fixed_udp_rule_packets_delta_by_switch": {
+        "s1": 0,
+        "s2": 89,
+        "s3": 0,
+        "s4": 89
+      },
+      "fixed_udp_confirmed_transit_arcs": [
+        "L24:s2>s4",
+        "L24:s4>s2"
+      ]
+    }
+  ],
+  "h3_to_h4_during_manual_a_to_b": {
+    "received_packets": 346,
+    "lost_packets": 0,
+    "receiver_bits_per_second": 1000864,
+    "fixed_udp_rule_packets_delta_by_switch": {
+      "s1": 0,
+      "s2": 348,
+      "s3": 0,
+      "s4": 348
+    }
+  },
+  "cleanup_verified": true,
+  "revisions": {
+    "lab": "d6b009f",
+    "flow_manager": "5256bba"
+  }
+}

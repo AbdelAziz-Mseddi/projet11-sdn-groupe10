@@ -1,0 +1,303 @@
+{
+  "scope": "INF-03 nominal profiles and temporary ICMP smoke test",
+  "catalogue_sha256": "d05ba9bb83908da79339594e23344041e29ce1ebf92c3d871830228d1933184f",
+  "environment": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "mininet": "2.3.0",
+    "open_vswitch": "3.3.9",
+    "iproute2": "6.1.0",
+    "vm_vcpus": 2,
+    "vm_ram_gib": 4
+  },
+  "egress_profiles": [
+    {
+      "arc_id": "L12:s1>s2",
+      "interface": "s1-eth2",
+      "mtu_bytes": 1500,
+      "capacity_bps": 10000000,
+      "delay_ms": 2.0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 50,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "L12:s2>s1",
+      "interface": "s2-eth1",
+      "mtu_bytes": 1500,
+      "capacity_bps": 10000000,
+      "delay_ms": 2.0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 50,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "L24:s2>s4",
+      "interface": "s2-eth2",
+      "mtu_bytes": 1500,
+      "capacity_bps": 10000000,
+      "delay_ms": 2.0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 50,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "L24:s4>s2",
+      "interface": "s4-eth1",
+      "mtu_bytes": 1500,
+      "capacity_bps": 10000000,
+      "delay_ms": 2.0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 50,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "L13:s1>s3",
+      "interface": "s1-eth3",
+      "mtu_bytes": 1500,
+      "capacity_bps": 10000000,
+      "delay_ms": 5.0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 50,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "L13:s3>s1",
+      "interface": "s3-eth1",
+      "mtu_bytes": 1500,
+      "capacity_bps": 10000000,
+      "delay_ms": 5.0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 50,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "L34:s3>s4",
+      "interface": "s3-eth2",
+      "mtu_bytes": 1500,
+      "capacity_bps": 10000000,
+      "delay_ms": 5.0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 50,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "L34:s4>s3",
+      "interface": "s4-eth2",
+      "mtu_bytes": 1500,
+      "capacity_bps": 10000000,
+      "delay_ms": 5.0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 50,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "H1:h1>s1",
+      "interface": "h1-eth0",
+      "mtu_bytes": 1500,
+      "capacity_bps": 100000000,
+      "delay_ms": 0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 100,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "H1:s1>h1",
+      "interface": "s1-eth1",
+      "mtu_bytes": 1500,
+      "capacity_bps": 100000000,
+      "delay_ms": 0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 100,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "H2:h2>s4",
+      "interface": "h2-eth0",
+      "mtu_bytes": 1500,
+      "capacity_bps": 100000000,
+      "delay_ms": 0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 100,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "H2:s4>h2",
+      "interface": "s4-eth3",
+      "mtu_bytes": 1500,
+      "capacity_bps": 100000000,
+      "delay_ms": 0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 100,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "H3:h3>s2",
+      "interface": "h3-eth0",
+      "mtu_bytes": 1500,
+      "capacity_bps": 100000000,
+      "delay_ms": 0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 100,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "H3:s2>h3",
+      "interface": "s2-eth3",
+      "mtu_bytes": 1500,
+      "capacity_bps": 100000000,
+      "delay_ms": 0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 100,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "H4:h4>s4",
+      "interface": "h4-eth0",
+      "mtu_bytes": 1500,
+      "capacity_bps": 100000000,
+      "delay_ms": 0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 100,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    },
+    {
+      "arc_id": "H4:s4>h4",
+      "interface": "s4-eth4",
+      "mtu_bytes": 1500,
+      "capacity_bps": 100000000,
+      "delay_ms": 0,
+      "jitter_ms": 0,
+      "loss_percent": 0,
+      "queue_limit_packets": 100,
+      "offloads": {
+        "gro": "off",
+        "gso": "off",
+        "tso": "off"
+      }
+    }
+  ],
+  "host_networking": [
+    {
+      "host": "h1",
+      "permanent_ipv4_neighbours": {
+        "10.11.0.12": "00:00:00:00:00:12"
+      },
+      "default_route": false
+    },
+    {
+      "host": "h2",
+      "permanent_ipv4_neighbours": {
+        "10.11.0.11": "00:00:00:00:00:11"
+      },
+      "default_route": false
+    },
+    {
+      "host": "h3",
+      "permanent_ipv4_neighbours": {
+        "10.11.0.14": "00:00:00:00:00:14"
+      },
+      "default_route": false
+    },
+    {
+      "host": "h4",
+      "permanent_ipv4_neighbours": {
+        "10.11.0.13": "00:00:00:00:00:13"
+      },
+      "default_route": false
+    }
+  ],
+  "rtt_icmp_smoke": [
+    {
+      "branch": "A",
+      "nominal_rtt_ms": 8,
+      "min_ms": 8.645,
+      "avg_ms": 9.114,
+      "max_ms": 11.467,
+      "received": 10
+    },
+    {
+      "branch": "B",
+      "nominal_rtt_ms": 20,
+      "min_ms": 20.855,
+      "avg_ms": 21.016,
+      "max_ms": 21.256,
+      "received": 10
+    }
+  ],
+  "h1_to_h3_received": 0
+}
