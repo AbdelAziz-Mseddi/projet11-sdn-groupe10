@@ -37,8 +37,11 @@ def analyze_run(directory: Path) -> dict | None:
     end = next((r.get("t_run_s", r.get("t_runner_s")) for r in events if r.get("event") == "injection_end"), None)
     anomaly_path = directory / "raw" / "anomalies.jsonl"
     rows = read_jsonl(anomaly_path)
-    valid = [r for r in rows if r.get("valid") is True and r.get("normalized_score") is not None]
     annotations = read_jsonl(directory / "raw" / "ground-truth.jsonl")
+    run_id = manifest.get("run_id")
+    for source_name, records in (("anomalies", rows), ("ground-truth", annotations)):
+        if any(record.get("run_id") != run_id for record in records):
+            raise ValueError(f"{source_name}: run_id différent du manifeste {run_id}")
 
     def label_for(record: dict) -> str | None:
         t = record.get("t_monotonic_s", -1)
@@ -54,22 +57,52 @@ def analyze_run(directory: Path) -> dict | None:
         label = next(iter(labels), None)
         return label if label in {"normal", "anomaly"} else None
 
-    scored = [(r, label_for(r)) for r in valid]
-    scored = [(r, label) for r, label in scored if label is not None]
-    has_scored_windows = bool(scored)
-    tp = sum(label == "anomaly" and r.get("confirmed") is True for r, label in scored)
-    fn = sum(label == "anomaly" and r.get("confirmed") is not True for r, label in scored)
-    fp = sum(label == "normal" and r.get("confirmed") is True for r, label in scored)
-    tn = sum(label == "normal" and r.get("confirmed") is not True for r, label in scored)
-    precision = tp / (tp + fp) if tp + fp else None
-    recall = tp / (tp + fn) if tp + fn else None
-    f1 = 2 * precision * recall / (precision + recall) if precision is not None and recall is not None and precision + recall else None
-    normal_n = fp + tn
+    def detector_scores(records: list[dict]) -> list[dict]:
+        grouped: dict[tuple[str, str], list[dict]] = defaultdict(list)
+        for record in records:
+            if record.get("valid") is not True or record.get("normalized_score") is None:
+                continue
+            role, detector_id = record.get("role"), record.get("detector_id")
+            if role not in {"active", "observation"} or not isinstance(detector_id, str):
+                continue
+            grouped[(role, detector_id)].append(record)
+        results = []
+        for (role, detector_id), group in sorted(grouped.items()):
+            scored = [(record, label_for(record)) for record in group]
+            scored = [(record, label) for record, label in scored if label is not None]
+            tp = sum(label == "anomaly" and record.get("confirmed") is True for record, label in scored)
+            fn = sum(label == "anomaly" and record.get("confirmed") is not True for record, label in scored)
+            fp = sum(label == "normal" and record.get("confirmed") is True for record, label in scored)
+            tn = sum(label == "normal" and record.get("confirmed") is not True for record, label in scored)
+            precision = tp / (tp + fp) if tp + fp else None
+            recall = tp / (tp + fn) if tp + fn else None
+            f1 = (2 * precision * recall / (precision + recall)
+                  if precision is not None and recall is not None and precision + recall else None)
+            normal_n = fp + tn
+            results.append({
+                "role": role, "detector_id": detector_id,
+                "valid_anomaly_windows": len(group), "ground_truth_windows": len(scored),
+                "normal_windows": normal_n if scored else None,
+                "tp": tp if scored else None, "fp": fp if scored else None,
+                "fn": fn if scored else None, "tn": tn if scored else None,
+                "precision": precision, "recall": recall, "f1": f1,
+                "false_positive_rate": fp / normal_n if scored and normal_n else None,
+            })
+        return results
+
+    per_detector = detector_scores(rows)
+    active = [result for result in per_detector if result["role"] == "active"]
+    primary = active[0] if len(active) == 1 else {}
+    has_scored_windows = any(result["ground_truth_windows"] for result in per_detector)
 
     # DEC-04's 0.15 is the risk-memory recovery threshold. Do not substitute
     # the detector's AnomalySnapshot score for the separate RiskSnapshot.
-    risk_rows = [r for r in read_jsonl(directory / "raw" / "risk.jsonl")
-                 if r.get("valid") is True and isinstance(r.get("risk"), (int, float))]
+    all_risk_rows = read_jsonl(directory / "raw" / "risk.jsonl")
+    if any(record.get("run_id") != run_id for record in all_risk_rows):
+        raise ValueError(f"risk: run_id différent du manifeste {run_id}")
+    risk_rows = [r for r in all_risk_rows
+                 if r.get("valid") is True and isinstance(r.get("risk"), (int, float))
+                 and not isinstance(r.get("risk"), bool)]
     recovery = None
     if end is not None and risk_rows:
         by_time: dict[float, list[dict]] = defaultdict(list)
@@ -82,23 +115,25 @@ def analyze_run(directory: Path) -> dict | None:
     metrics = read_jsonl(directory / "raw" / "metrics.jsonl")
     valid_qos = [r for r in metrics if r.get("qos_valid") is True
                  and r.get("delay_ms") is not None and r.get("loss_ratio") is not None]
+    if any(record.get("run_id") != run_id for record in metrics):
+        raise ValueError(f"metrics: run_id différent du manifeste {run_id}")
     valid_data = [r for r in metrics if r.get("data_valid") is True]
-    measured_tp = tp if has_scored_windows else None
-    measured_fp = fp if has_scored_windows else None
-    measured_fn = fn if has_scored_windows else None
-    measured_tn = tn if has_scored_windows else None
-    return {"run_id": manifest["run_id"], "batch": manifest.get("batch"),
+    return {"run_id": run_id, "batch": manifest.get("batch"),
             "strategy": manifest.get("strategy"), "profile": manifest.get("profile"),
             "repetition": manifest.get("repetition"),
-            "status": "analyzed" if anomaly_path.exists() and annotations else "metrics_only_missing_anomaly_or_labels",
-            "anomaly_log_present": anomaly_path.exists(), "ground_truth_windows": len(scored),
-            "valid_anomaly_windows": len(valid) if anomaly_path.exists() else None,
-            "normal_windows": normal_n if has_scored_windows else None,
-            "tp": measured_tp, "fp": measured_fp, "fn": measured_fn,
-            "tn": measured_tn, "precision": precision, "recall": recall,
-            "f1": f1,
-            "false_positives_per_normal_window": fp / normal_n if has_scored_windows and normal_n else None,
-            "false_positive_rate": fp / normal_n if has_scored_windows and normal_n else None,
+            "status": "analyzed" if has_scored_windows else "metrics_only_missing_anomaly_or_labels",
+            "anomaly_log_present": anomaly_path.exists(),
+            "active_detector_id": primary.get("detector_id"),
+            "ground_truth_windows": primary.get("ground_truth_windows"),
+            "valid_anomaly_windows": primary.get("valid_anomaly_windows"),
+            "normal_windows": primary.get("normal_windows"),
+            "tp": primary.get("tp"), "fp": primary.get("fp"),
+            "fn": primary.get("fn"), "tn": primary.get("tn"),
+            "precision": primary.get("precision"), "recall": primary.get("recall"),
+            "f1": primary.get("f1"),
+            "false_positives_per_normal_window": primary.get("false_positive_rate"),
+            "false_positive_rate": primary.get("false_positive_rate"),
+            "detector_metrics": per_detector,
             "recovery_time_s": recovery,
             "valid_risk_windows": len(risk_rows),
             "metric_records": len(metrics), "valid_data_windows": len(valid_data),
@@ -137,18 +172,37 @@ def main() -> None:
     if not rows:
         raise SystemExit("Aucun manifeste d’essai : aucune métrique ou figure produite.")
     args.output.mkdir(parents=True, exist_ok=True)
-    fields = sorted({key for row in rows for key in row})
+    detector_rows = []
+    for row in rows:
+        for detector in row.get("detector_metrics", []):
+            detector_rows.append({
+                "run_id": row["run_id"], "batch": row.get("batch"),
+                "strategy": row.get("strategy"), "profile": row.get("profile"),
+                "repetition": row.get("repetition"), **detector,
+                "detector_series": f"{detector['role']}:{detector['detector_id']}",
+            })
+    run_rows = [{key: value for key, value in row.items() if key != "detector_metrics"}
+                for row in rows]
+    fields = sorted({key for row in run_rows for key in row})
     with (args.output / "run_metrics.csv").open("w", newline="", encoding="utf-8-sig") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(run_rows)
+    detector_fields = sorted({key for row in detector_rows for key in row})
+    with (args.output / "classification_metrics.csv").open("w", newline="", encoding="utf-8-sig") as stream:
+        writer = csv.DictWriter(stream, fieldnames=detector_fields or ["run_id", "role", "detector_id"])
+        writer.writeheader()
+        writer.writerows(detector_rows)
     summary = {"schema_version": "analysis-summary-1.0", "status": "recomputed_from_manifests_and_raw_logs",
                "runs_seen": len(rows), "completed_and_analyzed": sum(r["status"] == "analyzed" for r in rows),
                "metrics_only": sum(r["status"] == "metrics_only_missing_anomaly_or_labels" for r in rows),
+               "classification_groups": len(detector_rows),
+               "classification_roles": sorted({r["role"] for r in detector_rows}),
                "excluded_or_incomplete": sum(r["status"] not in {"analyzed", "metrics_only_missing_anomaly_or_labels"} for r in rows),
                "note": "Les valeurs nulles indiquent un dénominateur nul, des données absentes ou une fenêtre non atteinte."}
     (args.output / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     svg_bar(rows, "strategy", "f1", args.output / "f1_by_strategy.svg")
+    svg_bar(detector_rows, "detector_series", "f1", args.output / "f1_by_detector_role.svg")
     svg_bar(rows, "strategy", "recovery_time_s", args.output / "recovery_by_strategy.svg")
     print(f"Analyse écrite : {len(rows)} essais recensés, {summary['completed_and_analyzed']} terminés.")
 
