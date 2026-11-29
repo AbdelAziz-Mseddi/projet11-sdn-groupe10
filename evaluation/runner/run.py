@@ -13,6 +13,8 @@ import platform
 from datetime import datetime, timezone
 from pathlib import Path
 
+from jsonschema import Draft202012Validator
+
 
 def write_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -27,6 +29,57 @@ def run_command(command: str, log: Path, env: dict[str, str]) -> None:
     with log.open("ab") as stream:
         subprocess.run(shlex.split(command), stdout=stream, stderr=subprocess.STDOUT,
                        check=True, env=env)
+
+
+def validate_collected_outputs(metrics_path: Path, inventory_path: Path, run_id: str) -> list[str]:
+    """Return collection defects that prevent a run from being marked complete."""
+    errors: list[str] = []
+    try:
+        inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"inventaire absent ou JSON invalide ({exc})")
+    else:
+        if not isinstance(inventory, dict) or inventory.get("ok") is not True:
+            errors.append("inventaire incomplet ou non conforme (ok != true)")
+        elif inventory.get("run_id") != run_id:
+            errors.append("run_id de l’inventaire différent du run courant")
+
+    records = []
+    try:
+        with metrics_path.open(encoding="utf-8") as stream:
+            for line_number, line in enumerate(stream, 1):
+                if not line.strip():
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    errors.append(f"metrics JSONL invalide ligne {line_number} ({exc})")
+                    continue
+                if not isinstance(record, dict):
+                    errors.append(f"metrics ligne {line_number} n’est pas un objet JSON")
+                    continue
+                records.append(record)
+    except OSError as exc:
+        errors.append(f"traces métriques absentes ou illisibles ({exc})")
+
+    if not records:
+        errors.append("aucun MetricSnapshot exploitable dans metrics.jsonl")
+    schema_path = Path(__file__).resolve().parents[2] / "contracts" / "MetricSnapshot.schema.json"
+    try:
+        validator = Draft202012Validator(json.loads(schema_path.read_text(encoding="utf-8")))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"schéma MetricSnapshot illisible ({exc})")
+        validator = None
+    for index, record in enumerate(records, 1):
+        if record.get("run_id") != run_id:
+            errors.append(f"MetricSnapshot {index}: run_id absent ou différent")
+            break
+        if validator is not None:
+            violations = sorted(validator.iter_errors(record), key=lambda item: list(item.path))
+            if violations:
+                errors.append(f"MetricSnapshot {index}: non conforme au schéma ({violations[0].message})")
+                break
+    return errors
 
 
 def repository_revision() -> str | None:
@@ -50,8 +103,8 @@ def execute(args: argparse.Namespace) -> Path:
     root.mkdir(parents=True, exist_ok=False)
     raw = root / "raw"
     raw.mkdir()
-    command_map = {"prepare": args.prepare, "start": args.start,
-                   "inject": args.inject, "recover": args.recover, "stop": args.stop}
+    command_map = {name: getattr(args, f"{name}_command")
+                   for name in ("prepare", "start", "inject", "recover", "stop")}
     required = ["prepare", "start", "inject", "recover", "stop"]
     missing = [name for name in required if not command_map[name]]
     metrics_path = raw / "metrics.jsonl"
@@ -121,6 +174,12 @@ def execute(args: argparse.Namespace) -> Path:
             except Exception as exc:  # noqa: BLE001
                 metadata["cleanup_error"] = f"{type(exc).__name__}: {exc}"
                 metadata["status"] = "failed_cleanup"
+        if metadata["status"] == "completed":
+            output_errors = validate_collected_outputs(metrics_path, inventory_path, row["run_id"])
+            if output_errors:
+                metadata["status"] = "failed_validation"
+                metadata["validation_errors"] = output_errors
+                error = "; ".join(output_errors)
         metadata.update(finished_at_utc=datetime.now(timezone.utc).isoformat(),
                         elapsed_s=round(time.monotonic() - monotonic_start, 3) if monotonic_start else None,
                         error=error)
