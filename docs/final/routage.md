@@ -3,9 +3,10 @@
 Contribution de Seifeddine Bhiri · Groupe 10 · Tâches RTE-01 à RTE-05, INT-03
 
 **État :** module de décision codé et vérifié par tests unitaires sur les
-exemples analytiques du dossier de conception. La boucle complète sur le réseau
-émulé (INT-03) n’est pas encore exécutée. Cette section ne présente aucune
-mesure réseau.
+exemples analytiques du dossier de conception. La boucle détection → risque →
+décision → installation a été prévalidée hors ligne (INT-03), avec un Flow
+Manager simulé. La boucle complète sur le réseau émulé n’est pas encore exécutée.
+Cette section ne présente aucune mesure réseau.
 
 ## Rôle du routeur
 
@@ -118,12 +119,34 @@ en local avec Python 3.9). Les coûts et risques d’arc des tests sont produits
 Toutes les décisions produites par les tests sont validées contre le schéma JSON
 du contrat.
 
+## Prévalidation hors ligne d’INT-03
+
+La boucle a été exécutée sur 300 s avec le code réel du détecteur à seuils, du
+module QoS/risque et du routeur. Les fenêtres de mesure suivent les profils
+analytiques du dossier, et un Flow Manager simulé répond par un `InstallResult`.
+Le trafic du service ne change de branche qu’après un `SUCCESS`. Détails et
+fichiers : [results/int-03](../../results/int-03/README.md).
+
+| Scénario | Décisions | Contrôles |
+|---|---|---|
+| F12, stratégie Q | Bascule vers B à 64 s (gain 62,7 %), retour sur A à 124 s | 6/6 |
+| F6, RD-30 | Bascule vers B à 66 s par le risque, retour à 208 s (R ≈ 0,125) | 6/6 |
+| I, RD-30 | 2 bascules seulement malgré trois impulsions | 6/6 |
+| Coupure de L24 (D) | `PHYS_FAILURE` à 60 s, retour sur A à 126 s après réadmission | 8/8 |
+| Installation refusée | `ROLLED_BACK`, maintien sur A, nouvel essai 12 s plus tard | 7/7 |
+| Flow Manager muet | Délai de 2 s, chemin déclaré inconnu, `RECOVERY` à 78 s | 8/8 |
+
+Ces instants concordent avec les traces RSK-05, produites avec un routeur de
+référence indépendant. Il s’agit d’une vérification logicielle : la file
+d’attente, les pertes pendant la bascule et l’installation OpenFlow réelle ne
+sont pas représentées.
+
 ## Limites et travail restant
 
-- **INT-03 non réalisé.** Il faut montrer sur le réseau émulé une bascule par
-  QoS et une coupure de L24, avec décision, installation et chemin observé
-  concordants. Cette validation attend la collecte intégrée (CTL-04) et
-  l’installation coordonnée (FM-03, FM-04).
+- **INT-03 sur le réseau émulé non réalisé.** La prévalidation hors ligne ne
+  remplace pas l’essai réel : il faut encore montrer une bascule par QoS et une
+  coupure de L24 avec la collecte intégrée (CTL-04), l’installation coordonnée
+  (FM-03, FM-04) et une vérification du chemin par ping et compteurs.
 - **Traces RSK-05.** Les traces de Mohamed Amine Kallel utilisent encore un
   routeur de référence simplifié. Elles peuvent être rejouées avec
   `RoutingEngine` pour vérifier ensemble risque, décision et retour sur A.

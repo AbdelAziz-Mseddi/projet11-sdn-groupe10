@@ -89,5 +89,16 @@ python -m unittest tests.unit.test_routing -v
 ```
 
 Les 31 tests utilisent des valeurs synthétiques tirées des exemples analytiques
-du dossier. Ils ne valent pas preuve d’intégration : INT-03 reste à réaliser
-avec le réseau émulé, la collecte et le Flow Manager.
+du dossier.
+
+Prévalidation hors ligne d’INT-03 (détecteur, QoS/risque et routeur réels ;
+mesures et Flow Manager simulés) :
+
+```bash
+python tests/integration/int03_offline.py --out results/int-03
+python -m unittest tests/integration/test_int03_offline.py -v
+```
+
+Résultats : [results/int-03](../../results/int-03/README.md). Ce n’est pas une
+preuve réseau : INT-03 reste à rejouer avec le réseau émulé, la collecte et le
+Flow Manager réels.

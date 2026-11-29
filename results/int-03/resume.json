@@ -1,0 +1,506 @@
+{
+  "status": "synthetic_offline_prevalidation_not_network_measurement",
+  "task": "INT-03",
+  "git_revision_before_commit": "27e499e88d55c09546d7962a50ab5bc1a4fef881",
+  "command": "python tests/integration/int03_offline.py --out results/int-03",
+  "python": "3.9.6",
+  "real_code": [
+    "controller.detector.DetectionService (threshold)",
+    "controller.risk.RiskQosService",
+    "controller.routing.RoutingEngine"
+  ],
+  "simulated": [
+    "measurement windows (rsk05_traces.windows_for, analytic profiles)",
+    "L24 PortStatus events at 60 s and 120 s (profile D)",
+    "Flow Manager (InstallResult 0.4 s after each decision)"
+  ],
+  "all_checks_passed": true,
+  "scenarios": {
+    "F12-Q": {
+      "profile": "F12",
+      "strategy": "Q",
+      "flow_manager": "nominal",
+      "description": "Bascule QoS A→B sous F12 puis retour sur A",
+      "checks": {
+        "success_matches_decision": true,
+        "traffic_follows_confirmed_installs": true,
+        "generations_unique_and_increasing": true,
+        "router_agrees_with_flow_manager": true,
+        "optim_gain_respects_10_percent": true,
+        "hold_10s_between_optim_switches": true
+      },
+      "decisions": [
+        {
+          "t": 2.0,
+          "generation": 1,
+          "reason": "INIT",
+          "to": "A",
+          "J_old": null,
+          "J_new": 0.284472,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 64.0,
+          "generation": 2,
+          "reason": "OPTIM_GAIN",
+          "to": "B",
+          "J_old": 1.084,
+          "J_new": 0.404,
+          "gain": 0.627306,
+          "degraded": false
+        },
+        {
+          "t": 124.0,
+          "generation": 3,
+          "reason": "OPTIM_GAIN",
+          "to": "A",
+          "J_old": 0.404,
+          "J_new": 0.164,
+          "gain": 0.594059,
+          "degraded": false
+        }
+      ],
+      "install_status": [
+        {
+          "generation": 1,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 2,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 3,
+          "status": "SUCCESS"
+        }
+      ],
+      "service_first_on_B_t": 66.0,
+      "service_back_on_A_t": 126.0,
+      "installed_switches_excluding_init": 2,
+      "windows_perturbed": 30,
+      "final_branch": "A"
+    },
+    "F6-RD30": {
+      "profile": "F6",
+      "strategy": "RD30",
+      "flow_manager": "nominal",
+      "description": "Bascule par le risque sous F6, retour selon le coût",
+      "checks": {
+        "success_matches_decision": true,
+        "traffic_follows_confirmed_installs": true,
+        "generations_unique_and_increasing": true,
+        "router_agrees_with_flow_manager": true,
+        "optim_gain_respects_10_percent": true,
+        "hold_10s_between_optim_switches": true
+      },
+      "decisions": [
+        {
+          "t": 2.0,
+          "generation": 1,
+          "reason": "INIT",
+          "to": "A",
+          "J_old": null,
+          "J_new": 0.284472,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 66.0,
+          "generation": 2,
+          "reason": "OPTIM_GAIN",
+          "to": "B",
+          "J_old": 1.725489,
+          "J_new": 0.404,
+          "gain": 0.765863,
+          "degraded": false
+        },
+        {
+          "t": 208.0,
+          "generation": 3,
+          "reason": "OPTIM_GAIN",
+          "to": "A",
+          "J_old": 0.404,
+          "J_new": 0.351776,
+          "gain": 0.129267,
+          "degraded": false
+        }
+      ],
+      "install_status": [
+        {
+          "generation": 1,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 2,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 3,
+          "status": "SUCCESS"
+        }
+      ],
+      "service_first_on_B_t": 68.0,
+      "service_back_on_A_t": 210.0,
+      "installed_switches_excluding_init": 2,
+      "windows_perturbed": 30,
+      "final_branch": "A"
+    },
+    "I-RD30": {
+      "profile": "I",
+      "strategy": "RD30",
+      "flow_manager": "nominal",
+      "description": "Perturbation intermittente : stabilité",
+      "checks": {
+        "success_matches_decision": true,
+        "traffic_follows_confirmed_installs": true,
+        "generations_unique_and_increasing": true,
+        "router_agrees_with_flow_manager": true,
+        "optim_gain_respects_10_percent": true,
+        "hold_10s_between_optim_switches": true
+      },
+      "decisions": [
+        {
+          "t": 2.0,
+          "generation": 1,
+          "reason": "INIT",
+          "to": "A",
+          "J_old": null,
+          "J_new": 0.284472,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 64.0,
+          "generation": 2,
+          "reason": "OPTIM_GAIN",
+          "to": "B",
+          "J_old": 2.473847,
+          "J_new": 0.404,
+          "gain": 0.836692,
+          "degraded": false
+        },
+        {
+          "t": 198.0,
+          "generation": 3,
+          "reason": "OPTIM_GAIN",
+          "to": "A",
+          "J_old": 0.404,
+          "J_new": 0.351776,
+          "gain": 0.129267,
+          "degraded": false
+        }
+      ],
+      "install_status": [
+        {
+          "generation": 1,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 2,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 3,
+          "status": "SUCCESS"
+        }
+      ],
+      "service_first_on_B_t": 66.0,
+      "service_back_on_A_t": 200.0,
+      "installed_switches_excluding_init": 2,
+      "windows_perturbed": 15,
+      "final_branch": "A"
+    },
+    "D-Q": {
+      "profile": "D",
+      "strategy": "Q",
+      "flow_manager": "nominal",
+      "description": "Coupure de L24 : PHYS_FAILURE puis retour après réadmission",
+      "checks": {
+        "success_matches_decision": true,
+        "traffic_follows_confirmed_installs": true,
+        "generations_unique_and_increasing": true,
+        "router_agrees_with_flow_manager": true,
+        "no_service_on_cut_branch": true,
+        "cut_triggers_immediate_phys_failure": true,
+        "optim_gain_respects_10_percent": true,
+        "hold_10s_between_optim_switches": true
+      },
+      "decisions": [
+        {
+          "t": 2.0,
+          "generation": 1,
+          "reason": "INIT",
+          "to": "A",
+          "J_old": null,
+          "J_new": 0.284472,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 60.0,
+          "generation": 2,
+          "reason": "PHYS_FAILURE",
+          "to": "B",
+          "J_old": null,
+          "J_new": 0.404,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 126.0,
+          "generation": 3,
+          "reason": "OPTIM_GAIN",
+          "to": "A",
+          "J_old": 0.404,
+          "J_new": 0.164,
+          "gain": 0.594059,
+          "degraded": false
+        }
+      ],
+      "install_status": [
+        {
+          "generation": 1,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 2,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 3,
+          "status": "SUCCESS"
+        }
+      ],
+      "service_first_on_B_t": 62.0,
+      "service_back_on_A_t": 128.0,
+      "installed_switches_excluding_init": 2,
+      "windows_perturbed": 0,
+      "final_branch": "A"
+    },
+    "D-RD30": {
+      "profile": "D",
+      "strategy": "RD30",
+      "flow_manager": "nominal",
+      "description": "Coupure de L24 avec stratégie à risque",
+      "checks": {
+        "success_matches_decision": true,
+        "traffic_follows_confirmed_installs": true,
+        "generations_unique_and_increasing": true,
+        "router_agrees_with_flow_manager": true,
+        "no_service_on_cut_branch": true,
+        "cut_triggers_immediate_phys_failure": true,
+        "optim_gain_respects_10_percent": true,
+        "hold_10s_between_optim_switches": true
+      },
+      "decisions": [
+        {
+          "t": 2.0,
+          "generation": 1,
+          "reason": "INIT",
+          "to": "A",
+          "J_old": null,
+          "J_new": 0.284472,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 60.0,
+          "generation": 2,
+          "reason": "PHYS_FAILURE",
+          "to": "B",
+          "J_old": null,
+          "J_new": 0.404,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 126.0,
+          "generation": 3,
+          "reason": "OPTIM_GAIN",
+          "to": "A",
+          "J_old": 0.404,
+          "J_new": 0.164,
+          "gain": 0.594059,
+          "degraded": false
+        }
+      ],
+      "install_status": [
+        {
+          "generation": 1,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 2,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 3,
+          "status": "SUCCESS"
+        }
+      ],
+      "service_first_on_B_t": 62.0,
+      "service_back_on_A_t": 128.0,
+      "installed_switches_excluding_init": 2,
+      "windows_perturbed": 0,
+      "final_branch": "A"
+    },
+    "F12-Q-echec": {
+      "profile": "F12",
+      "strategy": "Q",
+      "flow_manager": "fail_first_optim",
+      "description": "Échec d'installation : ROLLED_BACK, réconciliation, nouvel essai après 10 s",
+      "checks": {
+        "success_matches_decision": true,
+        "traffic_follows_confirmed_installs": true,
+        "generations_unique_and_increasing": true,
+        "router_agrees_with_flow_manager": true,
+        "optim_gain_respects_10_percent": true,
+        "hold_10s_between_optim_switches": true,
+        "retry_waits_10s_after_failure": true
+      },
+      "decisions": [
+        {
+          "t": 2.0,
+          "generation": 1,
+          "reason": "INIT",
+          "to": "A",
+          "J_old": null,
+          "J_new": 0.284472,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 64.0,
+          "generation": 2,
+          "reason": "OPTIM_GAIN",
+          "to": "B",
+          "J_old": 1.084,
+          "J_new": 0.404,
+          "gain": 0.627306,
+          "degraded": false
+        },
+        {
+          "t": 76.0,
+          "generation": 3,
+          "reason": "OPTIM_GAIN",
+          "to": "B",
+          "J_old": 1.084,
+          "J_new": 0.404,
+          "gain": 0.627306,
+          "degraded": false
+        },
+        {
+          "t": 124.0,
+          "generation": 4,
+          "reason": "OPTIM_GAIN",
+          "to": "A",
+          "J_old": 0.404,
+          "J_new": 0.164,
+          "gain": 0.594059,
+          "degraded": false
+        }
+      ],
+      "install_status": [
+        {
+          "generation": 1,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 2,
+          "status": "ROLLED_BACK"
+        },
+        {
+          "generation": 3,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 4,
+          "status": "SUCCESS"
+        }
+      ],
+      "service_first_on_B_t": 78.0,
+      "service_back_on_A_t": 126.0,
+      "installed_switches_excluding_init": 2,
+      "windows_perturbed": 30,
+      "final_branch": "A"
+    },
+    "F12-Q-silence": {
+      "profile": "F12",
+      "strategy": "Q",
+      "flow_manager": "silent_first_optim",
+      "description": "Flow Manager muet : délai de 2 s, chemin inconnu, RECOVERY",
+      "checks": {
+        "success_matches_decision": true,
+        "traffic_follows_confirmed_installs": true,
+        "generations_unique_and_increasing": true,
+        "router_agrees_with_flow_manager": true,
+        "optim_gain_respects_10_percent": true,
+        "hold_10s_between_optim_switches": true,
+        "timeout_leads_to_recovery": true,
+        "silent_generation_never_validated": true
+      },
+      "decisions": [
+        {
+          "t": 2.0,
+          "generation": 1,
+          "reason": "INIT",
+          "to": "A",
+          "J_old": null,
+          "J_new": 0.284472,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 64.0,
+          "generation": 2,
+          "reason": "OPTIM_GAIN",
+          "to": "B",
+          "J_old": 1.084,
+          "J_new": 0.404,
+          "gain": 0.627306,
+          "degraded": false
+        },
+        {
+          "t": 78.0,
+          "generation": 3,
+          "reason": "RECOVERY",
+          "to": "B",
+          "J_old": null,
+          "J_new": 0.404,
+          "gain": null,
+          "degraded": false
+        },
+        {
+          "t": 124.0,
+          "generation": 4,
+          "reason": "OPTIM_GAIN",
+          "to": "A",
+          "J_old": 0.404,
+          "J_new": 0.164,
+          "gain": 0.594059,
+          "degraded": false
+        }
+      ],
+      "install_status": [
+        {
+          "generation": 1,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 3,
+          "status": "SUCCESS"
+        },
+        {
+          "generation": 4,
+          "status": "SUCCESS"
+        }
+      ],
+      "service_first_on_B_t": 80.0,
+      "service_back_on_A_t": 126.0,
+      "installed_switches_excluding_init": 2,
+      "windows_perturbed": 30,
+      "final_branch": "A"
+    }
+  }
+}
