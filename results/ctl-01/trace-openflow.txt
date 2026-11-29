@@ -1,0 +1,18 @@
+2026-11-27 16:19:57,643 INFO p11.collector: switch connected dpid=0000000000000001 (s1) OpenFlow version=0x04
+2026-11-27 16:19:57,644 INFO p11.collector: port description dpid=0000000000000001 ports={1: 's1-eth1', 2: 's1-eth2', 3: 's1-eth3'}
+2026-11-27 16:19:57,660 INFO p11.collector: switch connected dpid=0000000000000002 (s2) OpenFlow version=0x04
+2026-11-27 16:19:57,660 INFO p11.collector: port description dpid=0000000000000002 ports={1: 's2-eth1', 2: 's2-eth2', 3: 's2-eth3'}
+2026-11-27 16:19:57,669 INFO p11.collector: switch connected dpid=0000000000000003 (s3) OpenFlow version=0x04
+2026-11-27 16:19:57,670 INFO p11.collector: port description dpid=0000000000000003 ports={1: 's3-eth1', 2: 's3-eth2'}
+2026-11-27 16:19:57,684 INFO p11.collector: switch connected dpid=0000000000000004 (s4) OpenFlow version=0x04
+2026-11-27 16:19:57,686 INFO p11.collector: port description dpid=0000000000000004 ports={1: 's4-eth1', 2: 's4-eth2', 3: 's4-eth3', 4: 's4-eth4'}
+2026-11-27 16:19:57,686 INFO p11.collector: inventory {"run_id": "ctl01-vm-real", "config_hash": "sha256:d05ba9bb83908da7", "t_monotonic_s": 0.584, "ok": true, "connected": ["s1", "s2", "s3", "s4"], "missing_switches": [], "unknown_dpids": [], "wrong_version": [], "awaiting_port_desc": [], "missing_ports": {}, "unexpected_ports": {}, "ports_down": {}}
+2026-11-27 16:20:02,730 INFO p11.collector: port status dpid=0000000000000004 port=1 reason=2 down=False
+2026-11-27 16:20:02,730 INFO p11.collector: port status dpid=0000000000000004 port=1 reason=2 down=True
+2026-11-27 16:20:02,730 INFO p11.collector: port status dpid=0000000000000002 port=2 reason=2 down=False
+2026-11-27 16:20:02,730 INFO p11.collector: port status dpid=0000000000000002 port=2 reason=2 down=True
+2026-11-27 16:20:02,732 INFO p11.collector: port status dpid=0000000000000004 port=1 reason=2 down=True
+2026-11-27 16:20:02,767 INFO p11.collector: port status dpid=0000000000000002 port=2 reason=2 down=True
+2026-11-27 16:20:02,772 INFO p11.collector: port status dpid=0000000000000004 port=1 reason=2 down=False
+2026-11-27 16:20:02,772 INFO p11.collector: port status dpid=0000000000000002 port=2 reason=2 down=False
+2026-11-27 16:20:02,839 INFO p11.collector: port status dpid=0000000000000001 port=1 reason=2 down=False
