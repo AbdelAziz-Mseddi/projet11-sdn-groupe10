@@ -1,2 +1,5 @@
 # Dépendances de vérification du squelette ; verrouiller après le pilote.
 jsonschema>=4,<5
+joblib>=1.4,<2
+numpy>=1.24
+scikit-learn>=1.6,<2

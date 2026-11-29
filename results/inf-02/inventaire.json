@@ -1,0 +1,196 @@
+{
+  "hosts": [
+    {
+      "id": "h1",
+      "interface": "h1-eth0",
+      "ipv4_cidr": "10.11.0.11/24",
+      "mac": "00:00:00:00:00:11"
+    },
+    {
+      "id": "h2",
+      "interface": "h2-eth0",
+      "ipv4_cidr": "10.11.0.12/24",
+      "mac": "00:00:00:00:00:12"
+    },
+    {
+      "id": "h3",
+      "interface": "h3-eth0",
+      "ipv4_cidr": "10.11.0.13/24",
+      "mac": "00:00:00:00:00:13"
+    },
+    {
+      "id": "h4",
+      "interface": "h4-eth0",
+      "ipv4_cidr": "10.11.0.14/24",
+      "mac": "00:00:00:00:00:14"
+    }
+  ],
+  "switches": [
+    {
+      "id": "s1",
+      "dpid": "0000000000000001",
+      "openflow": "OpenFlow13",
+      "fail_mode": "secure",
+      "ports": {
+        "s1-eth2": 2,
+        "s1-eth3": 3,
+        "s1-eth1": 1
+      }
+    },
+    {
+      "id": "s2",
+      "dpid": "0000000000000002",
+      "openflow": "OpenFlow13",
+      "fail_mode": "secure",
+      "ports": {
+        "s2-eth1": 1,
+        "s2-eth2": 2,
+        "s2-eth3": 3
+      }
+    },
+    {
+      "id": "s3",
+      "dpid": "0000000000000003",
+      "openflow": "OpenFlow13",
+      "fail_mode": "secure",
+      "ports": {
+        "s3-eth1": 1,
+        "s3-eth2": 2
+      }
+    },
+    {
+      "id": "s4",
+      "dpid": "0000000000000004",
+      "openflow": "OpenFlow13",
+      "fail_mode": "secure",
+      "ports": {
+        "s4-eth1": 1,
+        "s4-eth2": 2,
+        "s4-eth3": 3,
+        "s4-eth4": 4
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "L12",
+      "endpoints": [
+        {
+          "node": "s1",
+          "interface": "s1-eth2",
+          "port": 2
+        },
+        {
+          "node": "s2",
+          "interface": "s2-eth1",
+          "port": 1
+        }
+      ]
+    },
+    {
+      "id": "L24",
+      "endpoints": [
+        {
+          "node": "s2",
+          "interface": "s2-eth2",
+          "port": 2
+        },
+        {
+          "node": "s4",
+          "interface": "s4-eth1",
+          "port": 1
+        }
+      ]
+    },
+    {
+      "id": "L13",
+      "endpoints": [
+        {
+          "node": "s1",
+          "interface": "s1-eth3",
+          "port": 3
+        },
+        {
+          "node": "s3",
+          "interface": "s3-eth1",
+          "port": 1
+        }
+      ]
+    },
+    {
+      "id": "L34",
+      "endpoints": [
+        {
+          "node": "s3",
+          "interface": "s3-eth2",
+          "port": 2
+        },
+        {
+          "node": "s4",
+          "interface": "s4-eth2",
+          "port": 2
+        }
+      ]
+    },
+    {
+      "id": "H1",
+      "endpoints": [
+        {
+          "node": "h1",
+          "interface": "h1-eth0",
+          "port": 0
+        },
+        {
+          "node": "s1",
+          "interface": "s1-eth1",
+          "port": 1
+        }
+      ]
+    },
+    {
+      "id": "H2",
+      "endpoints": [
+        {
+          "node": "h2",
+          "interface": "h2-eth0",
+          "port": 0
+        },
+        {
+          "node": "s4",
+          "interface": "s4-eth3",
+          "port": 3
+        }
+      ]
+    },
+    {
+      "id": "H3",
+      "endpoints": [
+        {
+          "node": "h3",
+          "interface": "h3-eth0",
+          "port": 0
+        },
+        {
+          "node": "s2",
+          "interface": "s2-eth3",
+          "port": 3
+        }
+      ]
+    },
+    {
+      "id": "H4",
+      "endpoints": [
+        {
+          "node": "h4",
+          "interface": "h4-eth0",
+          "port": 0
+        },
+        {
+          "node": "s4",
+          "interface": "s4-eth4",
+          "port": 4
+        }
+      ]
+    }
+  ]
+}
