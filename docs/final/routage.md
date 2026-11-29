@@ -94,8 +94,8 @@ Chaque décision porte un numéro de génération unique et suit le schéma
 
 ## Vérification
 
-Commande : `python -m unittest tests.unit.test_routing -v` (29 tests réussis,
-Python 3.9 et 3.12). Les valeurs viennent des exemples analytiques du dossier
+Commande : `python -m unittest tests.unit.test_routing -v` (29 tests réussis
+en local avec Python 3.9). Les valeurs viennent des exemples analytiques du dossier
 (p. 22-26) ; ce sont des contrôles de calcul, pas des performances mesurées.
 
 | Cas vérifié | Résultat obtenu |
