@@ -1,0 +1,30 @@
+{
+  "environment": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-147-generic",
+    "mininet": "2.3.0",
+    "open_vswitch": "3.3.9"
+  },
+  "catalogue_sha256": "d05ba9bb83908da79339594e23344041e29ce1ebf92c3d871830228d1933184f",
+  "reproduction_command": "sudo /usr/bin/python3 -m lab reproduce",
+  "reproduction": {
+    "runs": 2,
+    "hosts": 4,
+    "switches": 4,
+    "links": 8,
+    "egress_profiles": 16,
+    "identical_inventories": true,
+    "inventory_sha256": "49f0277c74c71025e7a9ca72743889b7ea0a2bd536866e0e00c1b1213de06bdb",
+    "cleanup_verified_after_each_run": true
+  },
+  "extra_checks": {
+    "interactive_exit_clean": true,
+    "fault_receipts_and_cleanup_verified": true,
+    "parallel_run_refused": true,
+    "sigterm_exit_code": 143,
+    "cleanup_after_sigterm_verified": true,
+    "missing_controller_detected_and_cleanup_verified": true,
+    "background_iperf3_exited_and_no_longer_in_lab_namespace": true,
+    "process_outside_lab_namespace_remained_running": true
+  }
+}
