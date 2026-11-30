@@ -1,16 +1,30 @@
 """Règles, générations, installation, vérification et réconciliation.
 
-Le compilateur de plans de règles couvre le socle testable de FM-01 et FM-02.
-L'adaptateur OS-Ken et les transactions asynchrones restent conditionnés par
-l'infrastructure et les décisions réellement produites par les autres modules.
+Le compilateur et l'adaptateur OS-Ken couvrent le socle de FM-01 et FM-02.
+Les transactions asynchrones, les générations et les résultats d'installation
+restent conditionnés par les décisions réellement produites par les autres
+modules.
 """
 
-from .rules import FlowPlan, FlowPlanError, RuleSpec, build_reference_plan, load_topology
+from .openflow import OpenFlowRule, encode_rule
+from .rules import (
+    FlowPlan,
+    FlowPlanError,
+    REFERENCE_COOKIES,
+    RuleSpec,
+    build_reference_plan,
+    load_topology,
+    reference_cookie,
+)
 
 __all__ = [
     "FlowPlan",
     "FlowPlanError",
+    "OpenFlowRule",
+    "REFERENCE_COOKIES",
     "RuleSpec",
     "build_reference_plan",
+    "encode_rule",
     "load_topology",
+    "reference_cookie",
 ]

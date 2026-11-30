@@ -1,0 +1,555 @@
+{
+  "duration_udp_s": 3,
+  "revisions": {
+    "main": "21f46a5",
+    "flow_manager": "fa84f43"
+  },
+  "results": {
+    "A": {
+      "collector_inventory": {
+        "run_id": "fm02-guide-A",
+        "config_hash": "sha256:cd731d891fcf6c09",
+        "t_monotonic_s": 0.449,
+        "ok": true,
+        "connected": [
+          "s1",
+          "s2",
+          "s3",
+          "s4"
+        ],
+        "missing_switches": [],
+        "unknown_dpids": [],
+        "wrong_version": [],
+        "awaiting_port_desc": [],
+        "missing_ports": {},
+        "unexpected_ports": {},
+        "ports_down": {}
+      },
+      "branch": "A",
+      "four_barriers_confirmed": true,
+      "checks": [
+        {
+          "service_branch": "A",
+          "service_ping_received_of_3": {
+            "h1→h2": 3,
+            "h2→h1": 3
+          },
+          "transit_tx_packets_delta_service": {
+            "L12:s1>s2": 7,
+            "L12:s2>s1": 7,
+            "L24:s2>s4": 7,
+            "L24:s4>s2": 7,
+            "L13:s1>s3": 1,
+            "L13:s3>s1": 1,
+            "L34:s3>s4": 1,
+            "L34:s4>s3": 1
+          },
+          "service_icmp_rule_packets_by_switch": {
+            "s1": 12,
+            "s2": 12,
+            "s3": 0,
+            "s4": 12
+          },
+          "service_icmp_confirmed_transit_arcs": [
+            "L12:s1>s2",
+            "L12:s2>s1",
+            "L24:s2>s4",
+            "L24:s4>s2"
+          ],
+          "h3_to_h4_iperf3_udp": {
+            "received_packets": 259,
+            "lost_packets": 0,
+            "receiver_bits_per_second": 998538
+          },
+          "transit_tx_packets_delta_fixed": {
+            "L12:s1>s2": 0,
+            "L12:s2>s1": 0,
+            "L24:s2>s4": 275,
+            "L24:s4>s2": 13,
+            "L13:s1>s3": 0,
+            "L13:s3>s1": 0,
+            "L34:s3>s4": 1,
+            "L34:s4>s3": 0
+          },
+          "fixed_udp_rule_packets_delta_by_switch": {
+            "s1": 0,
+            "s2": 261,
+            "s3": 0,
+            "s4": 261
+          },
+          "fixed_udp_confirmed_transit_arcs": [
+            "L24:s2>s4",
+            "L24:s4>s2"
+          ]
+        }
+      ],
+      "cleanup_verified": true,
+      "raw": {
+        "ping_h1_to_h2": "PING 10.11.0.12 (10.11.0.12) 56(84) bytes of data.\n64 bytes from 10.11.0.12: icmp_seq=1 ttl=64 time=8.75 ms\n64 bytes from 10.11.0.12: icmp_seq=2 ttl=64 time=8.47 ms\n64 bytes from 10.11.0.12: icmp_seq=3 ttl=64 time=8.78 ms\n\n--- 10.11.0.12 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2003ms\nrtt min/avg/max/mdev = 8.474/8.667/8.783/0.137 ms",
+        "ping_h2_to_h1": "PING 10.11.0.11 (10.11.0.11) 56(84) bytes of data.\n64 bytes from 10.11.0.11: icmp_seq=1 ttl=64 time=8.56 ms\n64 bytes from 10.11.0.11: icmp_seq=2 ttl=64 time=8.73 ms\n64 bytes from 10.11.0.11: icmp_seq=3 ttl=64 time=8.95 ms\n\n--- 10.11.0.11 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2003ms\nrtt min/avg/max/mdev = 8.558/8.746/8.951/0.160 ms",
+        "iperf3": {
+          "start": {
+            "connected": [
+              {
+                "socket": 7,
+                "local_host": "10.11.0.13",
+                "local_port": 34171,
+                "remote_host": "10.11.0.14",
+                "remote_port": 5201
+              }
+            ],
+            "version": "iperf 3.16",
+            "system_info": "Linux projet11-sdn 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64",
+            "timestamp": {
+              "time": "Sat, 28 Nov 2026 21:39:09 GMT",
+              "timesecs": 1795901949
+            },
+            "connecting_to": {
+              "host": "10.11.0.14",
+              "port": 5201
+            },
+            "cookie": "kisulrvtk4nct7bno6o3df5njv7qxcyhp7e4",
+            "target_bitrate": 1000000,
+            "fq_rate": 0,
+            "sock_bufsize": 0,
+            "sndbuf_actual": 212992,
+            "rcvbuf_actual": 212992,
+            "test_start": {
+              "protocol": "UDP",
+              "num_streams": 1,
+              "blksize": 1448,
+              "omit": 0,
+              "duration": 3,
+              "bytes": 0,
+              "blocks": 0,
+              "reverse": 0,
+              "tos": 0,
+              "target_bitrate": 1000000,
+              "bidir": 0,
+              "fqrate": 0
+            }
+          },
+          "intervals": [
+            {
+              "streams": [
+                {
+                  "socket": 7,
+                  "start": 0,
+                  "end": 1.00009,
+                  "seconds": 1.0000900030136108,
+                  "bytes": 125976,
+                  "bits_per_second": 1007717.3024059157,
+                  "packets": 87,
+                  "omitted": false,
+                  "sender": true
+                }
+              ],
+              "sum": {
+                "start": 0,
+                "end": 1.00009,
+                "seconds": 1.0000900030136108,
+                "bytes": 125976,
+                "bits_per_second": 1007717.3024059157,
+                "packets": 87,
+                "omitted": false,
+                "sender": true
+              }
+            },
+            {
+              "streams": [
+                {
+                  "socket": 7,
+                  "start": 1.00009,
+                  "end": 2.000091,
+                  "seconds": 1.0000009536743164,
+                  "bytes": 124528,
+                  "bits_per_second": 996223.049927664,
+                  "packets": 86,
+                  "omitted": false,
+                  "sender": true
+                }
+              ],
+              "sum": {
+                "start": 1.00009,
+                "end": 2.000091,
+                "seconds": 1.0000009536743164,
+                "bytes": 124528,
+                "bits_per_second": 996223.049927664,
+                "packets": 86,
+                "omitted": false,
+                "sender": true
+              }
+            },
+            {
+              "streams": [
+                {
+                  "socket": 7,
+                  "start": 2.000091,
+                  "end": 3.000351,
+                  "seconds": 1.00025999546051,
+                  "bytes": 124528,
+                  "bits_per_second": 995965.0536072353,
+                  "packets": 86,
+                  "omitted": false,
+                  "sender": true
+                }
+              ],
+              "sum": {
+                "start": 2.000091,
+                "end": 3.000351,
+                "seconds": 1.00025999546051,
+                "bytes": 124528,
+                "bits_per_second": 995965.0536072353,
+                "packets": 86,
+                "omitted": false,
+                "sender": true
+              }
+            }
+          ],
+          "end": {
+            "streams": [
+              {
+                "udp": {
+                  "socket": 7,
+                  "start": 0,
+                  "end": 3.000351,
+                  "seconds": 3.000351,
+                  "bytes": 375032,
+                  "bits_per_second": 999968.3370379,
+                  "jitter_ms": 0.011954219271813844,
+                  "lost_packets": 0,
+                  "packets": 259,
+                  "lost_percent": 0,
+                  "out_of_order": 0,
+                  "sender": true
+                }
+              }
+            ],
+            "sum": {
+              "start": 0,
+              "end": 3.00465,
+              "seconds": 3.00465,
+              "bytes": 375032,
+              "bits_per_second": 999968.3370379,
+              "jitter_ms": 0.011954219271813844,
+              "lost_packets": 0,
+              "packets": 259,
+              "lost_percent": 0,
+              "sender": true
+            },
+            "sum_sent": {
+              "start": 0,
+              "end": 3.000351,
+              "seconds": 3.000351,
+              "bytes": 375032,
+              "bits_per_second": 999968.3370379,
+              "jitter_ms": 0,
+              "lost_packets": 0,
+              "packets": 259,
+              "lost_percent": 0,
+              "sender": true
+            },
+            "sum_received": {
+              "start": 0,
+              "end": 3.00465,
+              "seconds": 3.00465,
+              "bytes": 375032,
+              "bits_per_second": 998537.600053251,
+              "jitter_ms": 0.011954219271813844,
+              "lost_packets": 0,
+              "packets": 259,
+              "lost_percent": 0,
+              "sender": false
+            },
+            "cpu_utilization_percent": {
+              "host_total": 101.35697492878155,
+              "host_user": 101.32601543329191,
+              "host_system": 0.030992678228639027,
+              "remote_total": 0.42367409643927384,
+              "remote_user": 0,
+              "remote_system": 0.42367409643927384
+            }
+          }
+        },
+        "fixed_flow_dumps": {
+          "s2": "OFPST_FLOW reply (OF1.3) (xid=0x6):\n cookie=0x1102, duration=14.602s, table=0, n_packets=17, n_bytes=1595, priority=250,tcp,in_port=3,nw_src=10.11.0.13,nw_dst=10.11.0.14 actions=output:2\n cookie=0x1102, duration=14.602s, table=0, n_packets=1, n_bytes=46, priority=250,udp,in_port=2,nw_src=10.11.0.14,nw_dst=10.11.0.13 actions=output:3\n cookie=0x1102, duration=14.602s, table=0, n_packets=16, n_bytes=1356, priority=250,tcp,in_port=2,nw_src=10.11.0.14,nw_dst=10.11.0.13 actions=output:3\n cookie=0x1102, duration=14.602s, table=0, n_packets=260, n_bytes=385956, priority=250,udp,in_port=3,nw_src=10.11.0.13,nw_dst=10.11.0.14 actions=output:2\n",
+          "s4": "OFPST_FLOW reply (OF1.3) (xid=0x6):\n cookie=0x1102, duration=14.611s, table=0, n_packets=17, n_bytes=1595, priority=250,tcp,in_port=1,nw_src=10.11.0.13,nw_dst=10.11.0.14 actions=output:4\n cookie=0x1102, duration=14.611s, table=0, n_packets=1, n_bytes=46, priority=250,udp,in_port=4,nw_src=10.11.0.14,nw_dst=10.11.0.13 actions=output:1\n cookie=0x1102, duration=14.611s, table=0, n_packets=16, n_bytes=1356, priority=250,tcp,in_port=4,nw_src=10.11.0.14,nw_dst=10.11.0.13 actions=output:1\n cookie=0x1102, duration=14.611s, table=0, n_packets=260, n_bytes=385956, priority=250,udp,in_port=1,nw_src=10.11.0.13,nw_dst=10.11.0.14 actions=output:4\n"
+        }
+      },
+      "controller_log": "2026-11-28 21:38:58,998 INFO os_ken.base.app_manager: loading app controller.collector.app\n2026-11-28 21:38:59,002 INFO os_ken.base.app_manager: loading app controller.flow_manager.app\n2026-11-28 21:38:59,004 INFO os_ken.base.app_manager: loading app os_ken.controller.ofp_handler\n2026-11-28 21:38:59,004 INFO os_ken.base.app_manager: instantiating app controller.collector.app of CollectorApp\n2026-11-28 21:38:59,004 INFO p11.collector: collector run_id=fm02-guide-A config_hash=sha256:cd731d891fcf6c09\n2026-11-28 21:38:59,004 INFO os_ken.base.app_manager: instantiating app controller.flow_manager.app of FlowManagerApp\n2026-11-28 21:38:59,005 INFO p11.flow_manager: reference branch=A awaiting switches=['s1', 's2', 's3', 's4']\n2026-11-28 21:38:59,005 INFO os_ken.base.app_manager: instantiating app os_ken.controller.ofp_handler of OFPHandler\n2026-11-28 21:38:59,417 INFO p11.collector: switch connected dpid=0000000000000001 (s1) OpenFlow version=0x04\n2026-11-28 21:38:59,418 INFO p11.collector: port description dpid=0000000000000001 ports={1: 's1-eth1', 2: 's1-eth2', 3: 's1-eth3'}\n2026-11-28 21:38:59,430 INFO p11.collector: switch connected dpid=0000000000000002 (s2) OpenFlow version=0x04\n2026-11-28 21:38:59,431 INFO p11.collector: port description dpid=0000000000000002 ports={1: 's2-eth1', 2: 's2-eth2', 3: 's2-eth3'}\n2026-11-28 21:38:59,443 INFO p11.collector: switch connected dpid=0000000000000003 (s3) OpenFlow version=0x04\n2026-11-28 21:38:59,443 INFO p11.collector: port description dpid=0000000000000003 ports={1: 's3-eth1', 2: 's3-eth2'}\n2026-11-28 21:38:59,453 INFO p11.collector: switch connected dpid=0000000000000004 (s4) OpenFlow version=0x04\n2026-11-28 21:38:59,454 INFO p11.collector: port description dpid=0000000000000004 ports={1: 's4-eth1', 2: 's4-eth2', 3: 's4-eth3', 4: 's4-eth4'}\n2026-11-28 21:38:59,454 INFO p11.collector: inventory {\"run_id\": \"fm02-guide-A\", \"config_hash\": \"sha256:cd731d891fcf6c09\", \"t_monotonic_s\": 0.449, \"ok\": true, \"connected\": [\"s1\", \"s2\", \"s3\", \"s4\"], \"missing_switches\": [], \"unknown_dpids\": [], \"wrong_version\": [], \"awaiting_port_desc\": [], \"missing_ports\": {}, \"unexpected_ports\": {}, \"ports_down\": {}}\n2026-11-28 21:38:59,467 INFO p11.flow_manager: reference plan branch=A sent; waiting for 4 barriers\n2026-11-28 21:38:59,468 INFO p11.flow_manager: reference plan branch=A accepted by all switch barriers\n2026-11-28 21:39:14,085 INFO p11.collector: port status dpid=0000000000000001 port=2 reason=1 down=True\n2026-11-28 21:39:14,085 INFO p11.collector: port status dpid=0000000000000002 port=1 reason=1 down=True\n2026-11-28 21:39:14,095 INFO p11.collector: port status dpid=0000000000000004 port=1 reason=1 down=True\n2026-11-28 21:39:14,096 INFO p11.collector: port status dpid=0000000000000002 port=2 reason=1 down=True\n2026-11-28 21:39:14,109 INFO p11.collector: port status dpid=0000000000000001 port=3 reason=1 down=True\n2026-11-28 21:39:14,109 INFO p11.collector: port status dpid=0000000000000003 port=1 reason=1 down=True\n2026-11-28 21:39:14,129 INFO p11.collector: port status dpid=0000000000000004 port=2 reason=1 down=True\n2026-11-28 21:39:14,129 INFO p11.collector: port status dpid=0000000000000003 port=2 reason=1 down=True\n2026-11-28 21:39:14,130 INFO p11.collector: port status dpid=0000000000000001 port=1 reason=1 down=True\n2026-11-28 21:39:14,151 INFO p11.collector: port status dpid=0000000000000002 port=3 reason=1 down=True\n2026-11-28 21:39:14,151 INFO p11.collector: port status dpid=0000000000000004 port=3 reason=1 down=True\n2026-11-28 21:39:14,151 INFO p11.collector: port status dpid=0000000000000004 port=4 reason=1 down=True\n"
+    },
+    "B": {
+      "collector_inventory": {
+        "run_id": "fm02-guide-B",
+        "config_hash": "sha256:cd731d891fcf6c09",
+        "t_monotonic_s": 0.831,
+        "ok": true,
+        "connected": [
+          "s1",
+          "s2",
+          "s3",
+          "s4"
+        ],
+        "missing_switches": [],
+        "unknown_dpids": [],
+        "wrong_version": [],
+        "awaiting_port_desc": [],
+        "missing_ports": {},
+        "unexpected_ports": {},
+        "ports_down": {}
+      },
+      "branch": "B",
+      "four_barriers_confirmed": true,
+      "checks": [
+        {
+          "service_branch": "B",
+          "service_ping_received_of_3": {
+            "h1→h2": 3,
+            "h2→h1": 3
+          },
+          "transit_tx_packets_delta_service": {
+            "L12:s1>s2": 1,
+            "L12:s2>s1": 1,
+            "L24:s2>s4": 1,
+            "L24:s4>s2": 1,
+            "L13:s1>s3": 7,
+            "L13:s3>s1": 7,
+            "L34:s3>s4": 7,
+            "L34:s4>s3": 7
+          },
+          "service_icmp_rule_packets_by_switch": {
+            "s1": 12,
+            "s2": 0,
+            "s3": 12,
+            "s4": 12
+          },
+          "service_icmp_confirmed_transit_arcs": [
+            "L13:s1>s3",
+            "L13:s3>s1",
+            "L34:s3>s4",
+            "L34:s4>s3"
+          ],
+          "h3_to_h4_iperf3_udp": {
+            "received_packets": 259,
+            "lost_packets": 0,
+            "receiver_bits_per_second": 998568
+          },
+          "transit_tx_packets_delta_fixed": {
+            "L12:s1>s2": 1,
+            "L12:s2>s1": 0,
+            "L24:s2>s4": 270,
+            "L24:s4>s2": 14,
+            "L13:s1>s3": 0,
+            "L13:s3>s1": 0,
+            "L34:s3>s4": 1,
+            "L34:s4>s3": 0
+          },
+          "fixed_udp_rule_packets_delta_by_switch": {
+            "s1": 0,
+            "s2": 261,
+            "s3": 0,
+            "s4": 261
+          },
+          "fixed_udp_confirmed_transit_arcs": [
+            "L24:s2>s4",
+            "L24:s4>s2"
+          ]
+        }
+      ],
+      "cleanup_verified": true,
+      "raw": {
+        "ping_h1_to_h2": "PING 10.11.0.12 (10.11.0.12) 56(84) bytes of data.\n64 bytes from 10.11.0.12: icmp_seq=1 ttl=64 time=21.2 ms\n64 bytes from 10.11.0.12: icmp_seq=2 ttl=64 time=21.0 ms\n64 bytes from 10.11.0.12: icmp_seq=3 ttl=64 time=21.1 ms\n\n--- 10.11.0.12 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1998ms\nrtt min/avg/max/mdev = 20.975/21.084/21.214/0.098 ms",
+        "ping_h2_to_h1": "PING 10.11.0.11 (10.11.0.11) 56(84) bytes of data.\n64 bytes from 10.11.0.11: icmp_seq=1 ttl=64 time=20.9 ms\n64 bytes from 10.11.0.11: icmp_seq=2 ttl=64 time=20.9 ms\n64 bytes from 10.11.0.11: icmp_seq=3 ttl=64 time=21.2 ms\n\n--- 10.11.0.11 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1998ms\nrtt min/avg/max/mdev = 20.875/20.985/21.170/0.131 ms",
+        "iperf3": {
+          "start": {
+            "connected": [
+              {
+                "socket": 7,
+                "local_host": "10.11.0.13",
+                "local_port": 37274,
+                "remote_host": "10.11.0.14",
+                "remote_port": 5201
+              }
+            ],
+            "version": "iperf 3.16",
+            "system_info": "Linux projet11-sdn 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64",
+            "timestamp": {
+              "time": "Sat, 28 Nov 2026 21:39:26 GMT",
+              "timesecs": 1795901966
+            },
+            "connecting_to": {
+              "host": "10.11.0.14",
+              "port": 5201
+            },
+            "cookie": "ps7fpmt2sy6wg4d7fuz6xvozog4w3a33nv4r",
+            "target_bitrate": 1000000,
+            "fq_rate": 0,
+            "sock_bufsize": 0,
+            "sndbuf_actual": 212992,
+            "rcvbuf_actual": 212992,
+            "test_start": {
+              "protocol": "UDP",
+              "num_streams": 1,
+              "blksize": 1448,
+              "omit": 0,
+              "duration": 3,
+              "bytes": 0,
+              "blocks": 0,
+              "reverse": 0,
+              "tos": 0,
+              "target_bitrate": 1000000,
+              "bidir": 0,
+              "fqrate": 0
+            }
+          },
+          "intervals": [
+            {
+              "streams": [
+                {
+                  "socket": 7,
+                  "start": 0,
+                  "end": 1.000127,
+                  "seconds": 1.0001269578933716,
+                  "bytes": 125976,
+                  "bits_per_second": 1007680.0670614933,
+                  "packets": 87,
+                  "omitted": false,
+                  "sender": true
+                }
+              ],
+              "sum": {
+                "start": 0,
+                "end": 1.000127,
+                "seconds": 1.0001269578933716,
+                "bytes": 125976,
+                "bits_per_second": 1007680.0670614933,
+                "packets": 87,
+                "omitted": false,
+                "sender": true
+              }
+            },
+            {
+              "streams": [
+                {
+                  "socket": 7,
+                  "start": 1.000127,
+                  "end": 2.000094,
+                  "seconds": 0.9999669790267944,
+                  "bytes": 124528,
+                  "bits_per_second": 996256.897372314,
+                  "packets": 86,
+                  "omitted": false,
+                  "sender": true
+                }
+              ],
+              "sum": {
+                "start": 1.000127,
+                "end": 2.000094,
+                "seconds": 0.9999669790267944,
+                "bytes": 124528,
+                "bits_per_second": 996256.897372314,
+                "packets": 86,
+                "omitted": false,
+                "sender": true
+              }
+            },
+            {
+              "streams": [
+                {
+                  "socket": 7,
+                  "start": 2.000094,
+                  "end": 3.000228,
+                  "seconds": 1.000133991241455,
+                  "bytes": 124528,
+                  "bits_per_second": 996090.5325929362,
+                  "packets": 86,
+                  "omitted": false,
+                  "sender": true
+                }
+              ],
+              "sum": {
+                "start": 2.000094,
+                "end": 3.000228,
+                "seconds": 1.000133991241455,
+                "bytes": 124528,
+                "bits_per_second": 996090.5325929362,
+                "packets": 86,
+                "omitted": false,
+                "sender": true
+              }
+            }
+          ],
+          "end": {
+            "streams": [
+              {
+                "udp": {
+                  "socket": 7,
+                  "start": 0,
+                  "end": 3.000228,
+                  "seconds": 3.000228,
+                  "bytes": 375032,
+                  "bits_per_second": 1000009.3326240539,
+                  "jitter_ms": 0.00869251625375199,
+                  "lost_packets": 0,
+                  "packets": 259,
+                  "lost_percent": 0,
+                  "out_of_order": 0,
+                  "sender": true
+                }
+              }
+            ],
+            "sum": {
+              "start": 0,
+              "end": 3.004559,
+              "seconds": 3.004559,
+              "bytes": 375032,
+              "bits_per_second": 1000009.3326240539,
+              "jitter_ms": 0.00869251625375199,
+              "lost_packets": 0,
+              "packets": 259,
+              "lost_percent": 0,
+              "sender": true
+            },
+            "sum_sent": {
+              "start": 0,
+              "end": 3.000228,
+              "seconds": 3.000228,
+              "bytes": 375032,
+              "bits_per_second": 1000009.3326240539,
+              "jitter_ms": 0,
+              "lost_packets": 0,
+              "packets": 259,
+              "lost_percent": 0,
+              "sender": true
+            },
+            "sum_received": {
+              "start": 0,
+              "end": 3.004559,
+              "seconds": 3.004559,
+              "bytes": 375032,
+              "bits_per_second": 998567.843067818,
+              "jitter_ms": 0.00869251625375199,
+              "lost_packets": 0,
+              "packets": 259,
+              "lost_percent": 0,
+              "sender": false
+            },
+            "cpu_utilization_percent": {
+              "host_total": 100.821212255917,
+              "host_user": 100.82117908232557,
+              "host_system": 0,
+              "remote_total": 0.38251335202244824,
+              "remote_user": 0,
+              "remote_system": 0.3824800697330527
+            }
+          }
+        },
+        "fixed_flow_dumps": {
+          "s2": "OFPST_FLOW reply (OF1.3) (xid=0x6):\n cookie=0x1102, duration=14.762s, table=0, n_packets=15, n_bytes=1442, priority=250,tcp,in_port=3,nw_src=10.11.0.13,nw_dst=10.11.0.14 actions=output:2\n cookie=0x1102, duration=14.762s, table=0, n_packets=1, n_bytes=46, priority=250,udp,in_port=2,nw_src=10.11.0.14,nw_dst=10.11.0.13 actions=output:3\n cookie=0x1102, duration=14.762s, table=0, n_packets=16, n_bytes=1357, priority=250,tcp,in_port=2,nw_src=10.11.0.14,nw_dst=10.11.0.13 actions=output:3\n cookie=0x1102, duration=14.762s, table=0, n_packets=260, n_bytes=385956, priority=250,udp,in_port=3,nw_src=10.11.0.13,nw_dst=10.11.0.14 actions=output:2\n",
+          "s4": "OFPST_FLOW reply (OF1.3) (xid=0x6):\n cookie=0x1102, duration=14.770s, table=0, n_packets=15, n_bytes=1442, priority=250,tcp,in_port=1,nw_src=10.11.0.13,nw_dst=10.11.0.14 actions=output:4\n cookie=0x1102, duration=14.770s, table=0, n_packets=1, n_bytes=46, priority=250,udp,in_port=4,nw_src=10.11.0.14,nw_dst=10.11.0.13 actions=output:1\n cookie=0x1102, duration=14.770s, table=0, n_packets=16, n_bytes=1357, priority=250,tcp,in_port=4,nw_src=10.11.0.14,nw_dst=10.11.0.13 actions=output:1\n cookie=0x1102, duration=14.770s, table=0, n_packets=260, n_bytes=385956, priority=250,udp,in_port=1,nw_src=10.11.0.13,nw_dst=10.11.0.14 actions=output:4\n"
+        }
+      },
+      "controller_log": "2026-11-28 21:39:14,870 INFO os_ken.base.app_manager: loading app controller.collector.app\n2026-11-28 21:39:14,874 INFO os_ken.base.app_manager: loading app controller.flow_manager.app\n2026-11-28 21:39:14,876 INFO os_ken.base.app_manager: loading app os_ken.controller.ofp_handler\n2026-11-28 21:39:14,877 INFO os_ken.base.app_manager: instantiating app controller.collector.app of CollectorApp\n2026-11-28 21:39:14,877 INFO p11.collector: collector run_id=fm02-guide-B config_hash=sha256:cd731d891fcf6c09\n2026-11-28 21:39:14,877 INFO os_ken.base.app_manager: instantiating app controller.flow_manager.app of FlowManagerApp\n2026-11-28 21:39:14,877 INFO p11.flow_manager: reference branch=B awaiting switches=['s1', 's2', 's3', 's4']\n2026-11-28 21:39:14,877 INFO os_ken.base.app_manager: instantiating app os_ken.controller.ofp_handler of OFPHandler\n2026-11-28 21:39:15,662 INFO p11.collector: switch connected dpid=0000000000000001 (s1) OpenFlow version=0x04\n2026-11-28 21:39:15,662 INFO p11.collector: port description dpid=0000000000000001 ports={1: 's1-eth1', 2: 's1-eth2', 3: 's1-eth3'}\n2026-11-28 21:39:15,676 INFO p11.collector: switch connected dpid=0000000000000002 (s2) OpenFlow version=0x04\n2026-11-28 21:39:15,676 INFO p11.collector: port description dpid=0000000000000002 ports={1: 's2-eth1', 2: 's2-eth2', 3: 's2-eth3'}\n2026-11-28 21:39:15,688 INFO p11.collector: switch connected dpid=0000000000000003 (s3) OpenFlow version=0x04\n2026-11-28 21:39:15,689 INFO p11.collector: port description dpid=0000000000000003 ports={1: 's3-eth1', 2: 's3-eth2'}\n2026-11-28 21:39:15,700 INFO p11.collector: switch connected dpid=0000000000000004 (s4) OpenFlow version=0x04\n2026-11-28 21:39:15,706 INFO p11.flow_manager: reference plan branch=B sent; waiting for 4 barriers\n2026-11-28 21:39:15,707 INFO p11.collector: port description dpid=0000000000000004 ports={1: 's4-eth1', 2: 's4-eth2', 3: 's4-eth3', 4: 's4-eth4'}\n2026-11-28 21:39:15,708 INFO p11.collector: inventory {\"run_id\": \"fm02-guide-B\", \"config_hash\": \"sha256:cd731d891fcf6c09\", \"t_monotonic_s\": 0.831, \"ok\": true, \"connected\": [\"s1\", \"s2\", \"s3\", \"s4\"], \"missing_switches\": [], \"unknown_dpids\": [], \"wrong_version\": [], \"awaiting_port_desc\": [], \"missing_ports\": {}, \"unexpected_ports\": {}, \"ports_down\": {}}\n2026-11-28 21:39:15,708 INFO p11.flow_manager: reference plan branch=B accepted by all switch barriers\n2026-11-28 21:39:30,482 INFO p11.collector: port status dpid=0000000000000002 port=1 reason=2 down=False\n2026-11-28 21:39:30,483 INFO p11.collector: port status dpid=0000000000000001 port=2 reason=2 down=False\n2026-11-28 21:39:30,483 INFO p11.collector: port status dpid=0000000000000002 port=1 reason=1 down=True\n2026-11-28 21:39:30,483 INFO p11.collector: port status dpid=0000000000000001 port=2 reason=1 down=True\n2026-11-28 21:39:30,499 INFO p11.collector: port status dpid=0000000000000004 port=1 reason=1 down=True\n2026-11-28 21:39:30,500 INFO p11.collector: port status dpid=0000000000000002 port=2 reason=1 down=True\n2026-11-28 21:39:30,520 INFO p11.collector: port status dpid=0000000000000004 port=2 reason=1 down=True\n2026-11-28 21:39:30,520 INFO p11.collector: port status dpid=0000000000000001 port=3 reason=1 down=True\n2026-11-28 21:39:30,520 INFO p11.collector: port status dpid=0000000000000003 port=1 reason=1 down=True\n2026-11-28 21:39:30,520 INFO p11.collector: port status dpid=0000000000000003 port=2 reason=1 down=True\n2026-11-28 21:39:30,523 INFO p11.collector: port status dpid=0000000000000001 port=1 reason=2 down=False\n2026-11-28 21:39:30,524 INFO p11.collector: port status dpid=0000000000000001 port=1 reason=1 down=True\n2026-11-28 21:39:30,546 INFO p11.collector: port status dpid=0000000000000004 port=3 reason=1 down=True\n2026-11-28 21:39:30,547 INFO p11.collector: port status dpid=0000000000000002 port=3 reason=1 down=True\n2026-11-28 21:39:30,551 INFO p11.collector: port status dpid=0000000000000004 port=4 reason=2 down=False\n2026-11-28 21:39:30,551 INFO p11.collector: port status dpid=0000000000000004 port=4 reason=1 down=True\n"
+    }
+  }
+}
