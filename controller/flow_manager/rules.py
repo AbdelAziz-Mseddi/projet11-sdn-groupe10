@@ -21,9 +21,27 @@ DEFAULT_PRIORITY = 0
 SERVICE_PROTOCOLS = ("tcp", "udp", "icmp")
 FIXED_PROTOCOLS = ("tcp", "udp")
 
+# These cookies identify a baseline traffic category.  A future transaction
+# layer will add the run and generation components required by FM-03/FM-04.
+REFERENCE_COOKIES = {
+    "default": 0x1100,
+    "service": 0x1101,
+    "fixed": 0x1102,
+    "probe": 0x1103,
+}
+
 
 class FlowPlanError(ValueError):
     """Raised when the catalogue cannot safely produce the expected plan."""
+
+
+def reference_cookie(category: str) -> int:
+    """Return the baseline cookie reserved for one isolated traffic category."""
+
+    try:
+        return REFERENCE_COOKIES[category]
+    except KeyError as exc:
+        raise FlowPlanError(f"Unknown traffic category {category!r}.") from exc
 
 
 @dataclass(frozen=True)
@@ -82,6 +100,8 @@ def build_reference_plan(topology: Mapping[str, object], branch: str) -> FlowPla
         raise FlowPlanError("Flow Manager requires explicit drop and no NORMAL action.")
     if policy.get("reverse_paths_required") is not True:
         raise FlowPlanError("The catalogue must require reverse service paths.")
+    if policy.get("probe_rules_separate") is not True:
+        raise FlowPlanError("The catalogue must reserve a separate probe category.")
 
     host_ports, host_ips = _host_details(topology)
     link_ports = _link_ports(topology)

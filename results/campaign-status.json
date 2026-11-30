@@ -1,0 +1,67 @@
+{
+  "schema_version": "campaign-status-1.1",
+  "status": "planned_not_executed",
+  "source_snapshot": "projet11-sdn-groupe10-main (1).zip, reçu le 2026-11-28; SHA Git absent du ZIP",
+  "config_contract_revision": "collective-1.1",
+  "current_config_hash": "sha256:cd731d891fcf6c09",
+  "campaign_hash": "f899c96001e09a830f8817f24aed2428c36b2e6cdc84a53d8a3aae30fb3322ef",
+  "planned_unique_runs": 150,
+  "completed_runs": 0,
+  "planned_duration_s_per_run": 300,
+  "plan": "evaluation/plan.json",
+  "execution_started": false,
+  "evidence_available": [
+    {
+      "task": "CTL-01",
+      "file": "results/ctl-01/openflow-reel.json",
+      "result": "four OpenFlow 1.3 switches observed; inventory ok; L24 port events recorded",
+      "evidence_config_hash": "sha256:d05ba9bb83908da7",
+      "matches_current_config": false
+    },
+    {
+      "task": "INT-01",
+      "file": "results/int-01/essai-osken.json",
+      "result": "OS-Ken collector connected; test-only rule installer; fixed UDP got 346 packets with 0 loss in the reported A-to-B passage",
+      "evidence_config_hash": "sha256:d05ba9bb83908da7",
+      "matches_current_config": false,
+      "validates_final_installer": false
+    },
+    {
+      "task": "INF-04",
+      "file": "results/inf-04/panne-l24.json",
+      "result": "Repository receipt contains both L24 transitions and the temporary ICMP smoke test; its recorded catalogue hash is sha256:d05ba9bb83908da7 and does not match the current main hash.",
+      "evidence_config_hash": "sha256:d05ba9bb83908da7",
+      "matches_current_config": false
+    },
+    {
+      "task": "INF-04",
+      "file": "external Ameni screenshots from 2026-11-28 (not archived in the repository)",
+      "result": "Screenshots show the VM command completed and display down/up receipts for s2-eth2 and s4-eth1. Both endpoints transition to admin/carrier down with OpenFlow down, then return up; the displayed L24 egress profiles are 10 Mbit/s, 2 ms, MTU 1500, queue 50, offloads off. The screenshots do not show the checked-out Git SHA or current catalogue hash.",
+      "environment": "Ubuntu 25.10 VM",
+      "commit_sha": null,
+      "evidence_config_hash": null,
+      "matches_latest_commit": null
+    },
+    {
+      "task": "INF-05",
+      "file": "results/inf-05/reproductibilite.json",
+      "result": "two matching inventory runs and cleanup evidence"
+    },
+    {
+      "task": "CTL-05",
+      "file": "tests/integration/test_ctl05_synthetic.py",
+      "result": "synthetic tests only; no real CTL-04 trace"
+    }
+  ],
+  "blockers": [
+    "The current topology hash differs from the CTL-01 and INT-01 evidence hashes; rerun those checks against sha256:cd731d891fcf6c09 after the relevant collector and installer integration.",
+    "COM-01 consumer sign-off must be recorded before freezing P0/P5, even though main now contains collective-1.1.",
+    "EVA-02 still needs a persistent adapter that keeps one active Mininet object through prepare/start/inject/recover/stop; the current main collector does not consume P11_T0_MONOTONIC_S.",
+    "The supplied main snapshot has no integrated CTL-04 MetricSnapshot loop and no runtime JSONL writer for AnomalySnapshot or RiskSnapshot.",
+    "Screenshots show an INF-04 replay, but without a Git SHA or configuration hash it cannot be tied to the latest laboratory commits. Archive a fresh receipt/log with the checked-out SHA and current catalogue hash before marking INF-04 complete. CTL-05 still needs a real collector trace and ctl05_check.py on that trace.",
+    "The campaign profiles B, F6, F12 and I still need agreed definitions and validated injectors; do not infer behavior from their names.",
+    "INT-05/P5 depends on INT-04, DET-05, EVA-04, actual model calibration and review of the frozen configuration.",
+    "No completed EVA run, ground-truth dataset, production model, FPR result, performance metric or campaign figure is present."
+  ],
+  "note": "The plan and runner checks are preparation only. Synthetic runner tests do not count as campaign measurements. Raw campaign data remains outside Git."
+}
