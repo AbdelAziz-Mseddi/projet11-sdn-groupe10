@@ -89,13 +89,24 @@ détecteur.
 ## Collecte face à la panne (CTL-05)
 
 `tests/integration/ctl05_check.py` classe une trace enregistrée autour d’une
-coupure : panne attendue (L24 marqué `link_down`, autres arcs valides), collecte
-globalement défaillante (les autres arcs perdent aussi leurs mesures), panne
-non vue ou lien non rétabli. Le test de bout en bout lance le vrai contrôleur
-OS-Ken face à quatre faux commutateurs OpenFlow 1.3 (résultats synthétiques,
-non présentés comme mesures) : la coupure de L24 donne « panne attendue » avec
-100 % des autres arcs valides, et des commutateurs muets donnent « collecte
-globalement défaillante ».
+coupure : panne attendue (les deux sens du lien marqués `link_down`, les six
+autres arcs valides, retour des deux sens après rétablissement), collecte
+globalement défaillante, panne non vue, lien non rétabli, ou trace
+insuffisante. Une fenêtre n’est retenue que si elle contient les deux sens du
+lien coupé et les six autres arcs : une trace tronquée ne peut pas réussir.
+
+Le collecteur reprend l’origine des temps du runner (`P11_T0_MONOTONIC_S`) et
+écrit les événements de port dans `P11_EVENTS_OUT` avec la même base ; le
+vérificateur en déduit la coupure et le rétablissement en suivant l’état de
+chaque port.
+
+Essai réel (`ctl05-reel-01`, [preuve](../../results/ctl-05/README.md)) : L24
+coupé de 41,3 s à 66,1 s. Sur les 10 fenêtres de la coupure, les deux sens de
+L24 sont marqués `link_down` (20/20), les six autres arcs restent valides
+(60/60) et L24 redevient valide dans les deux sens après le rétablissement.
+Verdict : `expected_failure`. Un test de bout en bout avec de faux
+commutateurs couvre aussi le cas des commutateurs muets (« collecte
+globalement défaillante »).
 
 ## Vérification
 
@@ -110,8 +121,6 @@ délai, la calibration et la validation de chaque snapshot contre le schéma JSO
 
 ## Limites et travail restant
 
-- La trace CTL-05 sur le laboratoire réel (coupure INF-04 pendant la collecte)
-  reste à archiver ; la classification est validée en synthétique.
 - Le biais des sondes dépend de la charge du contrôleur : la calibration est à
   refaire si la machine ou le nombre d’applications OS-Ken change.
 - Sous saturation, la file `tc` retarde aussi les sondes : le délai mesuré

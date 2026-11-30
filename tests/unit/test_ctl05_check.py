@@ -74,6 +74,17 @@ class EventsTest(unittest.TestCase):
         ]
         self.assertEqual(times_from_events(events), (20.1, 40.3))
 
+    def test_ovs_up_then_down_pairs_are_not_a_restore(self):
+        # Pattern recorded on the real lab (run ctl05-reel-01) for `link s2 s4 down`
+        arcs = ["L24:s2>s4", "L24:s4>s2"]
+        ev = lambda t, sw, port, down: {"event": "port_status", "t_monotonic_s": t, "switch": sw,  # noqa: E731
+                                         "port_no": port, "down": down, "arcs": arcs}
+        events = [ev(41.2923, "s4", 1, False), ev(41.2929, "s4", 1, True),
+                  ev(41.2931, "s2", 2, False), ev(41.2932, "s2", 2, True),
+                  ev(66.1199, "s4", 1, False), ev(66.1202, "s2", 2, False),
+                  ev(90.3542, "s4", 1, True)]
+        self.assertEqual(times_from_events(events), (41.2929, 66.1202))
+
     def test_missing_restore_is_an_error(self):
         with self.assertRaises(ValueError):
             times_from_events([{"event": "port_status", "t_monotonic_s": 1.0, "down": True, "arcs": ["L24:s2>s4"]}])

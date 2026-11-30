@@ -7,7 +7,7 @@ Usage (from the repository root):
 
 Times are ``t_monotonic_s`` of the run.  With ``--events`` (``P11_EVENTS_OUT``
 of the collector, same time base) the cut is the first ``down`` port event of
-the link and the restore the first ``up`` event after it.  With the EVA-02
+the link and the restore the moment every port of the link is up again.  With the EVA-02
 runner, both files share ``P11_T0_MONOTONIC_S``.
 
 A window counts only if it is **complete**: it contains both directions of the
@@ -53,17 +53,35 @@ def monitored_entities(topology: str | Path = ROOT / "config" / "topology.json")
 
 
 def times_from_events(events: list[dict], link_id: str = "L24") -> tuple[float, float]:
-    """First ``down`` port event of the link, then the first ``up`` after it."""
+    """Cut and restore of a link from its ports' ``port_status`` events.
+
+    The state is kept per port (switch, port): the link is down as soon as one
+    of its ports is down, and restored only when every port seen down is up
+    again.  OVS can send a brief ``up`` then ``down`` on each port when an
+    interface goes down; a per-port state keeps that from looking like a
+    restore.
+    """
 
     prefix = f"{link_id}:"
     on_link = sorted(
         (e for e in events if e.get("event") == "port_status" and any(a.startswith(prefix) for a in e.get("arcs", []))),
         key=lambda e: e["t_monotonic_s"],
     )
-    cut = next((e["t_monotonic_s"] for e in on_link if e["down"]), None)
+    down_ports: set[tuple] = set()
+    cut = restore = None
+    for e in on_link:
+        port = (e.get("switch") or e.get("dpid"), e.get("port_no"))
+        if e["down"]:
+            down_ports.add(port)
+            if cut is None:
+                cut = e["t_monotonic_s"]
+        else:
+            down_ports.discard(port)
+            if cut is not None and not down_ports:
+                restore = e["t_monotonic_s"]
+                break
     if cut is None:
         raise ValueError(f"no down event for {link_id} in the events file")
-    restore = next((e["t_monotonic_s"] for e in on_link if not e["down"] and e["t_monotonic_s"] > cut), None)
     if restore is None:
         raise ValueError(f"no restore event for {link_id} after t={cut}")
     return cut, restore
