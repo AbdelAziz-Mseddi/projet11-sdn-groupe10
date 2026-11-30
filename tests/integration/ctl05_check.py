@@ -95,6 +95,23 @@ def _windows(records: list[dict], lo: float, hi: float) -> dict[float, dict[str,
     return dict(sorted(by_t.items()))
 
 
+def _gaps(windows: dict[float, dict[str, dict]], window_s: float) -> list[list[float]]:
+    instants = list(windows)
+    # Allow scheduling jitter while still detecting a missing publication.
+    return [[left, right] for left, right in zip(instants, instants[1:])
+            if right - left > 1.5 * window_s]
+
+
+def _trace_identity(records: list[dict]) -> tuple[str, str]:
+    identities = {(record.get("run_id"), record.get("config_hash")) for record in records}
+    if len(identities) != 1:
+        raise ValueError("the trace must identify exactly one run and configuration")
+    run_id, config_hash = identities.pop()
+    if not isinstance(run_id, str) or not run_id or not isinstance(config_hash, str) or not config_hash:
+        raise ValueError("the trace is missing its run_id or config_hash")
+    return run_id, config_hash
+
+
 def evaluate(
     records: list[dict],
     cut_at: float,
@@ -124,6 +141,8 @@ def evaluate(
     others_valid = sum(r["valid"] for r in others)
     others_global = sum(bool(GLOBAL_FLAGS & set(r["quality_flags"])) for r in others)
     last_after = list(complete_after.values())[-2:]
+    gaps_inside = _gaps(inside, window_s)
+    gaps_after = _gaps(after, window_s)
 
     summary = {
         "link_id": link_id,
@@ -134,6 +153,8 @@ def evaluate(
         "windows_in_cut": len(inside),
         "complete_windows_in_cut": len(complete_inside),
         "incomplete_windows_in_cut": sorted(t for t in inside if t not in complete_inside),
+        "publication_gaps_in_cut": gaps_inside,
+        "publication_gaps_in_recovery": gaps_after,
         "cut_link_records": len(cut),
         "cut_link_flagged_link_down": cut_flagged,
         "other_records": len(others),
@@ -144,7 +165,7 @@ def evaluate(
         "recovered_valid": sum(r["valid"] for r in recovered),
         "recovery_records": len(recovered),
     }
-    if not complete_inside or len(complete_inside) < len(inside):
+    if not complete_inside or len(complete_inside) < len(inside) or gaps_inside or gaps_after:
         verdict = "insufficient_trace"
     elif summary["other_valid_ratio"] < min_other_valid:
         verdict = "global_collection_failure"
@@ -169,13 +190,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--link", default="L24")
     parser.add_argument("--summary-out", help="write the JSON summary to this file")
     args = parser.parse_args(argv)
+    records = load(args.metrics)
     if args.events:
-        cut_at, restore_at = times_from_events(load(args.events), args.link)
+        events = load(args.events)
+        try:
+            if _trace_identity(records) != _trace_identity(events):
+                raise ValueError("metrics and events come from different runs or configurations")
+            cut_at, restore_at = times_from_events(events, args.link)
+        except ValueError as exc:
+            parser.error(str(exc))
     elif args.cut_at is not None and args.restore_at is not None:
         cut_at, restore_at = args.cut_at, args.restore_at
     else:
         parser.error("give --events, or both --cut-at and --restore-at")
-    summary = evaluate(load(args.metrics), cut_at, restore_at, args.link)
+    summary = evaluate(records, cut_at, restore_at, args.link)
     text = json.dumps(summary, indent=2)
     print(text)
     if args.summary_out:
