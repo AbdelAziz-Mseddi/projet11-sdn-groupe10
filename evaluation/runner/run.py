@@ -117,6 +117,8 @@ def execute(args: argparse.Namespace) -> Path:
     metrics_path = raw / "metrics.jsonl"
     inventory_path = raw / "inventory.json"
     env = os.environ.copy()
+    for key in ("EVAL_PROFILE", "P11_T0_MONOTONIC_S", "EVAL_T0_MONOTONIC_S"):
+        env.pop(key, None)
     env.update({
         "EVAL_RUN_ID": row["run_id"],
         "EVAL_CONFIG_HASH": row["config_hash"],
@@ -127,7 +129,6 @@ def execute(args: argparse.Namespace) -> Path:
         "P11_METRICS_OUT": str(metrics_path.resolve()),
         "P11_INVENTORY_OUT": str(inventory_path.resolve()),
     })
-    injection_env = {**env, "EVAL_PROFILE": row["profile"]}
     metadata = {**row, "status": "running", "started_at_utc": datetime.now(timezone.utc).isoformat(),
                 "host": platform.node(), "python": sys.version,
                 "plan_hash": hashlib.sha256(args.plan.read_bytes()).hexdigest(),
@@ -157,7 +158,7 @@ def execute(args: argparse.Namespace) -> Path:
         event_start = timeline["event"][0]
         event_end = timeline["event"][1]
         time.sleep(max(0, event_start - (time.monotonic() - monotonic_start)))
-        run_command(command_map["inject"], root / "inject.log", injection_env)
+        run_command(command_map["inject"], root / "inject.log", {**env, "EVAL_PROFILE": row["profile"]})
         append_jsonl(journal, {"t_run_s": round(time.monotonic() - monotonic_start, 3),
                                "t_runner_s": round(time.monotonic() - monotonic_start, 3),
                                "t_monotonic_s": time.monotonic(),
