@@ -1,0 +1,47 @@
+{
+  "run_id": "ctl0203-A-01",
+  "config_hash": "sha256:cd731d891fcf6c09",
+  "branch": "A",
+  "iperf3": {
+    "command": "h1 iperf3 -c 10.11.0.12 -t 30 -b 5M",
+    "sender_mbps": 5.03,
+    "receiver_mbps": 4.99,
+    "retransmits": 10
+  },
+  "traffic_windows_t_s": [
+    84,
+    114
+  ],
+  "per_arc": {
+    "s1->s2": {
+      "windows": 15,
+      "median_data_bps": 5210779,
+      "median_flow_bps": 5210600
+    },
+    "s2->s4": {
+      "windows": 15,
+      "median_data_bps": 5222712,
+      "median_flow_bps": 5197815
+    },
+    "s2->s1": {
+      "windows": 15,
+      "median_data_bps": 118944,
+      "median_flow_bps": 119736
+    },
+    "s4->s2": {
+      "windows": 15,
+      "median_data_bps": 119208,
+      "median_flow_bps": 119736
+    },
+    "s1->s3": {
+      "windows": 15,
+      "median_data_bps": 0,
+      "median_flow_bps": 0
+    },
+    "s3->s4": {
+      "windows": 15,
+      "median_data_bps": 0,
+      "median_flow_bps": 0
+    }
+  }
+}
