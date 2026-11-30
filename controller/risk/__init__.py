@@ -9,19 +9,27 @@ from .memory import (
     RiskState,
     crossing_time_s,
 )
+from .service import ArcQos, RiskQosService, RiskQosView
+from .strategy import STRATEGIES, Strategy, strategy
 
 __all__ = [
     "AggregatedRisk",
     "Anomaly",
+    "ArcQos",
     "ContractError",
     "MODE_DECAY",
     "MODE_PERSISTENT",
     "RiskMemory",
+    "RiskQosService",
+    "RiskQosView",
     "RiskState",
+    "STRATEGIES",
+    "Strategy",
     "TRANSIT_NODES",
     "aggregate",
     "check_metric",
     "crossing_time_s",
     "incident_arcs",
     "parse_anomaly",
+    "strategy",
 ]
