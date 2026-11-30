@@ -128,6 +128,8 @@ def execute(args: argparse.Namespace) -> Path:
         "P11_RUN_ID": row["run_id"],
         "P11_METRICS_OUT": str(metrics_path.resolve()),
         "P11_INVENTORY_OUT": str(inventory_path.resolve()),
+        "P11_EVENTS_OUT": str((raw / "events.jsonl").resolve()),
+        "P11_EVAL_OUTPUT_DIR": str(raw.resolve()),
     })
     metadata = {**row, "status": "running", "started_at_utc": datetime.now(timezone.utc).isoformat(),
                 "host": platform.node(), "python": sys.version,
