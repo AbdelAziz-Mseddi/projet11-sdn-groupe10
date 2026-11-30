@@ -1,0 +1,74 @@
+{
+  "run_id": "ctl0203-A-02",
+  "config_hash": "sha256:cd731d891fcf6c09",
+  "git_base": "5226e99",
+  "method": "réseau à vide, 60 s, sondes 4/fenêtre, écho = minimum des 8 derniers RTT ; biais = médiane mesurée − profil tc",
+  "report": {
+    "L12:s1>s2": {
+      "expected_ms": 2.0,
+      "n": 41,
+      "median_ms": 3.049,
+      "p95_ms": 4.157,
+      "bias_ms": 1.049
+    },
+    "L12:s2>s1": {
+      "expected_ms": 2.0,
+      "n": 41,
+      "median_ms": 3.144,
+      "p95_ms": 4.066,
+      "bias_ms": 1.144
+    },
+    "L13:s1>s3": {
+      "expected_ms": 5.0,
+      "n": 41,
+      "median_ms": 5.905,
+      "p95_ms": 6.941,
+      "bias_ms": 0.905
+    },
+    "L13:s3>s1": {
+      "expected_ms": 5.0,
+      "n": 41,
+      "median_ms": 5.887,
+      "p95_ms": 7.038,
+      "bias_ms": 0.887
+    },
+    "L24:s2>s4": {
+      "expected_ms": 2.0,
+      "n": 41,
+      "median_ms": 3.384,
+      "p95_ms": 4.429,
+      "bias_ms": 1.384
+    },
+    "L24:s4>s2": {
+      "expected_ms": 2.0,
+      "n": 41,
+      "median_ms": 3.376,
+      "p95_ms": 4.5,
+      "bias_ms": 1.376
+    },
+    "L34:s3>s4": {
+      "expected_ms": 5.0,
+      "n": 41,
+      "median_ms": 6.133,
+      "p95_ms": 7.282,
+      "bias_ms": 1.133
+    },
+    "L34:s4>s3": {
+      "expected_ms": 5.0,
+      "n": 41,
+      "median_ms": 6.494,
+      "p95_ms": 7.702,
+      "bias_ms": 1.494
+    }
+  },
+  "offsets_ms": {
+    "L12:s1>s2": 1.049,
+    "L12:s2>s1": 1.144,
+    "L13:s1>s3": 0.905,
+    "L13:s3>s1": 0.887,
+    "L24:s2>s4": 1.384,
+    "L24:s4>s2": 1.376,
+    "L34:s3>s4": 1.133,
+    "L34:s4>s3": 1.494
+  }
+}

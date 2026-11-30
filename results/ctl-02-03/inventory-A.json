@@ -1,0 +1,19 @@
+{
+  "run_id": "ctl0203-A-01",
+  "config_hash": "sha256:cd731d891fcf6c09",
+  "t_monotonic_s": 14.846,
+  "ok": true,
+  "connected": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+  ],
+  "missing_switches": [],
+  "unknown_dpids": [],
+  "wrong_version": [],
+  "awaiting_port_desc": [],
+  "missing_ports": {},
+  "unexpected_ports": {},
+  "ports_down": {}
+}

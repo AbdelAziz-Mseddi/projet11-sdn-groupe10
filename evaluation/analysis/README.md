@@ -1,8 +1,5 @@
-# evaluation/analysis
+# EVA-04 · Analyse
 
-Responsable : Ameni. Tâches : EVA-04.
+Exécuter `python -m evaluation.analysis.analyze --results results/raw-runs`. Les métriques sont reconstruites depuis les JSONL par run ; les fenêtres invalides sont exclues et les essais incomplets restent visibles. Les labels doivent venir des intervalles hors ligne par entité, jamais d’une supposition que tous les arcs sont anormaux pendant une injection.
 
-Calculs reproductibles des métriques et figures.
-
-État initial : module à développer. Les instructions et le point de lancement
-seront ajoutés avec la première contribution vérifiée.
+Un dénominateur nul devient `null`. La récupération à 0,15 porte sur `RiskSnapshot.risk` (DEC-04), pas sur `AnomalySnapshot.normalized_score`. Les décisions `active` et `observation` sont calculées séparément, par `detector_id`; elles ne sont jamais agrégées dans une même matrice. `run_metrics.csv` porte les métriques QoS et les comptes du détecteur actif; `classification_metrics.csv` garde une ligne par run, rôle et détecteur. Si le journal d’anomalies ou les annotations manquent, ou si aucune fenêtre ne peut être appariée, les métriques de classification restent `null` et le run est marqué partiel; les métriques CTL valides peuvent être calculées séparément. Les figures présentent les moyennes calculables sans remplacer les données par run. Tous les JSONL doivent porter le `run_id` du manifeste; une trace mélangée est rejetée.

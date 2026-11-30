@@ -1,0 +1,159 @@
+{
+  "classification": "synthetic wiring proof; not production detector evaluation",
+  "config_hash": "sha256:b004185a37607ba7",
+  "proof": "DET-05",
+  "risk_effect": {
+    "active_only": 1.0,
+    "active_output_changes_risk": true,
+    "active_plus_observation": 1.0,
+    "no_anomaly_baseline": 0.0,
+    "observation_output_changes_risk": false,
+    "observations_ignored": 2
+  },
+  "run_id": "synthetic-det05-proof",
+  "same_windows": true,
+  "stage_timing_unit": "ms",
+  "window_count": 2,
+  "windows": [
+    {
+      "active": {
+        "config_hash": "sha256:b004185a37607ba7",
+        "confirmed": false,
+        "detector_id": "threshold",
+        "entity_id": "s2->s4",
+        "model_version": "thr-1",
+        "normalized_score": 1.0,
+        "raw_score": 1.0,
+        "role": "active",
+        "run_id": "synthetic-det05-proof",
+        "schema_version": "collective-1.1",
+        "t_monotonic_s": 2.0,
+        "valid": true
+      },
+      "metric_snapshot": {
+        "config_hash": "sha256:b004185a37607ba7",
+        "data_bps": 3000000.0,
+        "data_pps": 5000.0,
+        "data_valid": true,
+        "delay_ms": 2.0,
+        "direction": "s2>s4",
+        "entity_id": "s2->s4",
+        "flow_bps": 3000000.0,
+        "link_id": "L24",
+        "loss_ratio": 0.0,
+        "mean_packet_bytes": 75.0,
+        "qos_valid": true,
+        "quality_flags": [],
+        "run_id": "synthetic-det05-proof",
+        "schema_version": "collective-1.1",
+        "t_monotonic_s": 2.0,
+        "utilization": 0.3,
+        "valid": true,
+        "window_s": 2.0
+      },
+      "observation": {
+        "config_hash": "sha256:b004185a37607ba7",
+        "confirmed": false,
+        "detector_id": "iforest",
+        "entity_id": "s2->s4",
+        "model_version": "iforest-1",
+        "normalized_score": 0.7414848137193436,
+        "raw_score": 0.643045462093298,
+        "role": "observation",
+        "run_id": "synthetic-det05-proof",
+        "schema_version": "collective-1.1",
+        "t_monotonic_s": 2.0,
+        "valid": true
+      },
+      "observation_role_gate_probe": {
+        "config_hash": "sha256:b004185a37607ba7",
+        "confirmed": true,
+        "detector_id": "iforest",
+        "entity_id": "s2->s4",
+        "model_version": "iforest-1",
+        "normalized_score": 1.0,
+        "raw_score": 1.0,
+        "role": "observation",
+        "run_id": "synthetic-det05-proof",
+        "schema_version": "collective-1.1",
+        "t_monotonic_s": 2.0,
+        "valid": true
+      },
+      "stage_durations_ms": {
+        "feature_build": 0.014699995517730713,
+        "iforest": 6.528999889269471,
+        "threshold": 0.010100193321704865
+      }
+    },
+    {
+      "active": {
+        "config_hash": "sha256:b004185a37607ba7",
+        "confirmed": true,
+        "detector_id": "threshold",
+        "entity_id": "s2->s4",
+        "model_version": "thr-1",
+        "normalized_score": 1.0,
+        "raw_score": 1.0,
+        "role": "active",
+        "run_id": "synthetic-det05-proof",
+        "schema_version": "collective-1.1",
+        "t_monotonic_s": 4.0,
+        "valid": true
+      },
+      "metric_snapshot": {
+        "config_hash": "sha256:b004185a37607ba7",
+        "data_bps": 3000000.0,
+        "data_pps": 5000.0,
+        "data_valid": true,
+        "delay_ms": 2.0,
+        "direction": "s2>s4",
+        "entity_id": "s2->s4",
+        "flow_bps": 3000000.0,
+        "link_id": "L24",
+        "loss_ratio": 0.0,
+        "mean_packet_bytes": 75.0,
+        "qos_valid": true,
+        "quality_flags": [],
+        "run_id": "synthetic-det05-proof",
+        "schema_version": "collective-1.1",
+        "t_monotonic_s": 4.0,
+        "utilization": 0.3,
+        "valid": true,
+        "window_s": 2.0
+      },
+      "observation": {
+        "config_hash": "sha256:b004185a37607ba7",
+        "confirmed": true,
+        "detector_id": "iforest",
+        "entity_id": "s2->s4",
+        "model_version": "iforest-1",
+        "normalized_score": 0.7414848137193436,
+        "raw_score": 0.643045462093298,
+        "role": "observation",
+        "run_id": "synthetic-det05-proof",
+        "schema_version": "collective-1.1",
+        "t_monotonic_s": 4.0,
+        "valid": true
+      },
+      "observation_role_gate_probe": {
+        "config_hash": "sha256:b004185a37607ba7",
+        "confirmed": true,
+        "detector_id": "iforest",
+        "entity_id": "s2->s4",
+        "model_version": "iforest-1",
+        "normalized_score": 1.0,
+        "raw_score": 1.0,
+        "role": "observation",
+        "run_id": "synthetic-det05-proof",
+        "schema_version": "collective-1.1",
+        "t_monotonic_s": 4.0,
+        "valid": true
+      },
+      "stage_durations_ms": {
+        "feature_build": 0.006200047209858894,
+        "iforest": 6.43180008046329,
+        "threshold": 0.004999805241823196
+      }
+    }
+  ]
+}
