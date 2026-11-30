@@ -21,6 +21,7 @@ from os_ken.lib import hub
 from os_ken.ofproto import ofproto_v1_3
 
 from .openflow import encode_rule
+from .events import EventInstallResult
 from .rules import FlowPlanError, RuleSpec, build_reference_plan, load_topology, reference_cookie
 from .transaction import (
     GenerationTransaction,
@@ -44,6 +45,7 @@ class FlowManagerApp(app_manager.OSKenApp):
     """
 
     OFP_VERSIONS = [ofproto_v1_3.OFP_VERSION]
+    _EVENTS = [EventInstallResult]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -54,6 +56,7 @@ class FlowManagerApp(app_manager.OSKenApp):
         self.dpids = {item["id"]: int(item["dpid"], 16) for item in self.topology["switches"]}
         self.datapaths = {}
         self.pending_barriers: set[tuple[int, int]] = set()
+        self.reference_ready = False
         self.generation_transaction: GenerationTransaction | None = None
         self.generation_barriers: set[tuple[int, int]] = set()
         self.rollback_barriers: set[tuple[int, int]] = set()
@@ -77,6 +80,7 @@ class FlowManagerApp(app_manager.OSKenApp):
             self._start_when_ready()
         elif self.datapaths.get(datapath.id) is datapath:
             self.datapaths.pop(datapath.id, None)
+            self.reference_ready = False
             LOG.warning("switch disconnected dpid=%016x", datapath.id)
 
     @set_ev_cls(ofp_event.EventOFPBarrierReply, MAIN_DISPATCHER)
@@ -87,6 +91,7 @@ class FlowManagerApp(app_manager.OSKenApp):
         if key in self.pending_barriers:
             self.pending_barriers.remove(key)
             if not self.pending_barriers:
+                self.reference_ready = True
                 LOG.info("reference plan branch=%s accepted by all switch barriers", self.plan.branch)
             return
         if key in self.generation_barriers:
@@ -177,7 +182,7 @@ class FlowManagerApp(app_manager.OSKenApp):
 
         if self.generation_transaction is not None or self.rollback_context is not None:
             raise FlowPlanError("A generation is already awaiting its barriers.")
-        if self.pending_barriers:
+        if not self.reference_ready or self.pending_barriers:
             raise FlowPlanError("The reference plan must finish before a new generation.")
         if set(self.datapaths) != set(self.dpids.values()):
             raise FlowPlanError("All expected switches must be connected before installation.")
@@ -370,4 +375,5 @@ class FlowManagerApp(app_manager.OSKenApp):
 
         self.install_results.append(result)
         LOG.info("install result=%s", result)
+        self.send_event_to_observers(EventInstallResult(result))
         return result

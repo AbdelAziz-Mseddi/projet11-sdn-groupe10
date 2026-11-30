@@ -18,8 +18,15 @@ Cette préparation est testable dès maintenant :
 python -m unittest tests.test_controller_integration -v
 ```
 
-Le lanceur OS-Ken réel reste volontairement en attente de CTL-04 dans `main`.
-Il écoutera `controller.collector.app.EventMetricSnapshots`, passera les huit
-enregistrements au noyau, appellera `FlowManagerApp.submit_route_decision`, et
-recevra ensuite les résultats d'installation. Il ne doit pas dupliquer la
-collecte, les sondes ni la logique de routage.
+Le lanceur FM-05 est `controller.run`. Il charge le collecteur CTL-04, le Flow
+Manager et l'adaptateur `IntegrationApp` dans le <em>même</em> processus
+OS-Ken :
+
+```bash
+python -m controller.run --strategy Q --run-id pilote-001
+```
+
+L'adaptateur écoute `EventMetricSnapshots`, passe les huit enregistrements au
+noyau, appelle `FlowManagerApp.submit_route_decision`, puis rend chaque
+`InstallResult` au routeur. Il ne duplique ni collecte, ni sondes, ni logique
+de routage.
