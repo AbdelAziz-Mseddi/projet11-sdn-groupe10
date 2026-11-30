@@ -92,6 +92,25 @@ python -m unittest discover -s tests/unit -p 'test_detector*.py' -v
 make check
 ```
 
+## Preuve DET-05 (synthétique)
+
+La preuve d'intégration exécutable compare les deux détecteurs sur deux
+snapshots strictement identiques, journalise `feature_build`, `threshold` et
+`iforest` en millisecondes, puis compare trois mémoires du risque. Elle inclut
+un contrôle contrefactuel où l'alerte active est neutralisée et un snapshot
+`observation` artificiellement confirmé pour éprouver le garde de rôle. Les
+données et le modèle sont synthétiques : ce résultat vérifie le câblage, pas
+les performances d'un modèle de production.
+
+```bash
+python -m controller.detector.det05_proof \
+  --output results/det-05/preuve-synthetique.json
+```
+
+Le relevé archivé est [preuve-synthetique.json](../../results/det-05/preuve-synthetique.json).
+Il montre un risque de `1.0` avec la sortie active, `1.0` avec actif plus
+observation, et `0.0` dans le contrôle sans alerte active.
+
 ## Train from EVA-03 partitions
 
 After the EVA-03 split and preparation tools are available, build the run-level
