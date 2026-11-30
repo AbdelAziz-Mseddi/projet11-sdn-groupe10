@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from pathlib import Path
+from typing import Mapping
 
 from os_ken.base import app_manager
 from os_ken.controller import ofp_event
@@ -20,6 +22,7 @@ from os_ken.ofproto import ofproto_v1_3
 
 from .openflow import encode_rule
 from .rules import FlowPlanError, build_reference_plan, load_topology
+from .transaction import GenerationTransaction, TransactionPhase, unavailable_result
 
 
 LOG = logging.getLogger("p11.flow_manager")
@@ -45,6 +48,9 @@ class FlowManagerApp(app_manager.OSKenApp):
         self.dpids = {item["id"]: int(item["dpid"], 16) for item in self.topology["switches"]}
         self.datapaths = {}
         self.pending_barriers: set[tuple[int, int]] = set()
+        self.generation_transaction: GenerationTransaction | None = None
+        self.generation_barriers: set[tuple[int, int]] = set()
+        self.install_results: list[dict[str, object]] = []
         self.started = False
         LOG.info("reference branch=%s awaiting switches=%s", branch, sorted(self.dpids))
 
@@ -62,10 +68,15 @@ class FlowManagerApp(app_manager.OSKenApp):
 
     @set_ev_cls(ofp_event.EventOFPBarrierReply, MAIN_DISPATCHER)
     def barrier_reply(self, event):
-        """Record processing of the baseline FlowMods on one switch."""
+        """Advance either the baseline or the current FM-03 transaction."""
 
         key = (event.msg.datapath.id, event.msg.xid)
         if key not in self.pending_barriers:
+            if key not in self.generation_barriers:
+                return
+            self.generation_barriers.remove(key)
+            if not self.generation_barriers:
+                self._advance_generation_transaction()
             return
         self.pending_barriers.remove(key)
         if not self.pending_barriers:
@@ -128,3 +139,92 @@ class FlowManagerApp(app_manager.OSKenApp):
             self.plan.branch,
             len(self.pending_barriers),
         )
+
+    def submit_route_decision(self, decision: Mapping[str, object]) -> dict[str, object] | None:
+        """Accept one RTE-04 decision once the reference installation is ready.
+
+        FM-05 will supply decisions from the shared controller loop.  Keeping
+        this entry point explicit prevents the OS-Ken app from inventing a
+        router or claiming that an unobserved decision was installed.
+        """
+
+        if self.generation_transaction is not None:
+            raise FlowPlanError("A generation is already awaiting its barriers.")
+        if self.pending_barriers:
+            raise FlowPlanError("The reference plan must finish before a new generation.")
+        if set(self.datapaths) != set(self.dpids.values()):
+            raise FlowPlanError("All expected switches must be connected before installation.")
+
+        started = time.monotonic()
+        if decision.get("reason") == "NO_PATH":
+            return self._record_install_result(unavailable_result(decision, started, time.monotonic()))
+
+        self.generation_transaction = GenerationTransaction.from_decision(
+            decision, self.topology, started
+        )
+        self._send_generation_phase()
+        return None
+
+    def _send_generation_phase(self) -> None:
+        transaction = self.generation_transaction
+        if transaction is None:
+            raise FlowPlanError("No generation transaction is active.")
+        operations = transaction.operations()
+        if not operations:
+            raise FlowPlanError("The active generation phase has no FlowMods.")
+
+        affected = transaction.affected_switches()
+        for switch in affected:
+            datapath = self.datapaths[self.dpids[switch]]
+            ofproto, parser = datapath.ofproto, datapath.ofproto_parser
+            for operation in (item for item in operations if item.switch == switch):
+                instructions = [
+                    parser.OFPInstructionActions(
+                        ofproto.OFPIT_APPLY_ACTIONS,
+                        [parser.OFPActionOutput(operation.rule.out_port)],
+                    )
+                ]
+                command = (
+                    ofproto.OFPFC_MODIFY_STRICT
+                    if operation.command == "modify_strict"
+                    else ofproto.OFPFC_ADD
+                )
+                datapath.send_msg(
+                    parser.OFPFlowMod(
+                        datapath,
+                        command=command,
+                        cookie=operation.rule.cookie,
+                        priority=operation.rule.priority,
+                        match=parser.OFPMatch(**operation.rule.match),
+                        instructions=instructions,
+                    )
+                )
+            barrier = parser.OFPBarrierRequest(datapath)
+            datapath.set_xid(barrier)
+            self.generation_barriers.add((datapath.id, barrier.xid))
+            datapath.send_msg(barrier)
+        LOG.info(
+            "generation=%d phase=%s sent; waiting for %d barriers",
+            transaction.plan.generation,
+            transaction.phase.value,
+            len(self.generation_barriers),
+        )
+
+    def _advance_generation_transaction(self) -> None:
+        transaction = self.generation_transaction
+        if transaction is None:
+            return
+        phase = transaction.barriers_confirmed()
+        if phase is TransactionPhase.ACTIVATE:
+            self._send_generation_phase()
+            return
+        result = transaction.success_result(time.monotonic())
+        self.generation_transaction = None
+        self._record_install_result(result)
+
+    def _record_install_result(self, result: dict[str, object]) -> dict[str, object]:
+        """Keep a contract result for the FM-05 router-to-manager adapter."""
+
+        self.install_results.append(result)
+        LOG.info("install result=%s", result)
+        return result

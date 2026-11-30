@@ -16,9 +16,15 @@ couvrent FM-01 et FM-02 :
 - des cookies distincts pour `service`, `fixed`, `probe` et `default` ;
 - la validation des ports à partir du catalogue partagé.
 
-Le contrôleur n'annonce pas un résultat d'installation vérifié : cette partie
-attend FM-03 et FM-04. Le collecteur CTL-01 reste responsable de comparer les
-ports attendus et observés avant l'essai réseau.
+`transaction.py` couvre le coeur testable de FM-03 : une `RouteDecision`
+valide prépare les règles aval, attend les barrières, puis active les deux
+entrées du service. Un `InstallResult SUCCESS` ne peut être créé qu'après les
+barrières d'activation. Les erreurs, rollback et réconciliation restent FM-04.
+
+FM-03 ne modifie que la catégorie `service`. Les règles `fixed`, `probe` et
+`default` sont préservées. Le cookie de génération conserve la catégorie dans
+ses 16 bits bas et place la génération dans les 48 bits hauts, afin que FM-04
+puisse nettoyer une génération sans supprimer les autres catégories.
 
 ## Vérifier le socle
 
@@ -46,8 +52,11 @@ sudo /usr/bin/python3 -m lab run --controller
 
 Le Flow Manager attend les quatre switches OpenFlow 1.3, installe les règles
 de référence A (ou B) et attend une barrière de chaque switch. Pour passer de
-A à B en cours d'essai, attendre FM-03 : la réinstallation directe n'est pas
-une bascule coordonnée.
+A à B en cours d'essai, `FlowManagerApp.submit_route_decision(decision)`
+accepte la décision RTE-04 et réalise les phases FM-03. Le point de lancement
+FM-05 devra appeler cette méthode puis transmettre son `InstallResult` au
+routeur ; la réinstallation directe de référence n'est pas une bascule
+coordonnée.
 
 ## Dépendances avant l'intégration réseau
 

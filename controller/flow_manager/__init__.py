@@ -16,6 +16,15 @@ from .rules import (
     load_topology,
     reference_cookie,
 )
+from .transaction import (
+    GenerationOperation,
+    GenerationPlan,
+    GenerationTransaction,
+    TransactionPhase,
+    compile_generation,
+    generation_cookie,
+    unavailable_result,
+)
 
 __all__ = [
     "FlowPlan",
@@ -27,4 +36,11 @@ __all__ = [
     "encode_rule",
     "load_topology",
     "reference_cookie",
+    "GenerationOperation",
+    "GenerationPlan",
+    "GenerationTransaction",
+    "TransactionPhase",
+    "compile_generation",
+    "generation_cookie",
+    "unavailable_result",
 ]
