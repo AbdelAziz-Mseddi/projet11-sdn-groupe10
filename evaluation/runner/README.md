@@ -1,7 +1,17 @@
-# EVA-02 · Runner
+# evaluation/runner
 
-Lancer `python -m evaluation.runner.run --run-id <run_id>` et fournir les cinq options `--prepare-command`, `--start-command`, `--inject-command`, `--recover-command` et `--stop-command`. Le pilote doit vérifier ces options depuis la CLI; leurs noms ne sont pas les attributs sans suffixe utilisés pour lire les arguments. INF-05 ajoute `lab.runtime.active_lab` et des opérations `set_l24_state`; ces API demandent un réseau Mininet actif et partagé, donc les hooks doivent utiliser le même cycle de vie, et non relancer la commande d’exercice autonome. Le runner crée un dossier par essai, consigne l’empreinte du plan, la révision Git (si disponible), le hash de topologie, les hooks et le statut, et conserve stdout/stderr. Un hook absent bloque explicitement l’essai. Un run n’est `completed` que si, après nettoyage, l’inventaire JSON est présent et conforme (`ok: true`, même `run_id`) et que `metrics.jsonl` contient des MetricSnapshot JSONL valides pour ce run; sinon le manifeste archive `failed_validation` et les anomalies.
+Responsable : Ameni. Tâche : EVA-02.
 
-Le hook `prepare` doit laisser l’environnement propre. Juste avant `start`, EVA fixe `P11_T0_MONOTONIC_S`; le `main` fourni n’a pas encore de collecteur qui consomme ce zéro partagé. `runner-events.jsonl` conserve secondes relatives et monotoniques absolues, hors de `raw/`; avant l’analyse, les snapshots, annotations et événements doivent utiliser la même origine de run. Seul `inject` reçoit le profil. À D, l’adaptateur doit couper L24 à 60 s puis la restaurer à 120 s avec `lab.link_events.set_l24_state` dans le réseau actif, et conserver les deux reçus INF-04. L’API `lab.runtime.active_lab` fournit le réseau partagé, mais l’adaptateur persistant qui garde cet objet `net` entre `start`, `inject`, `recover` et `stop` reste à développer et vérifier.
+`evaluation.runner.run` orchestre les hooks, garde les échecs archivés et valide l’inventaire et les `MetricSnapshot`. La validation compare désormais le `config_hash` du plan avec l’inventaire CTL et chaque snapshot; une sortie UTF-8 illisible devient `failed_validation`. Les six tests CLI ciblés couvrent les chemins valides, absents, mauvais hashes et UTF-8 invalide.
 
-Ne pas présenter `P11_T0_MONOTONIC_S` comme pris en charge par le collecteur actuel. Toute modification de l’horloge CTL doit être convenue avec Oussema avant fusion.
+`evaluation.runner.mininet_d` garde un seul objet Mininet actif pendant le smoke D de 300 s, applique L24 down à 60 s et up à 120 s, vérifie les deux extrémités, les autres liens et le nettoyage. Le smoke réel VM du 2026-11-29 est archivé dans `results/eva-02/mininet-d-adapter-smoke.json`.
+
+Limite actuelle : l’adaptateur Mininet D est un point d’entrée de smoke indépendant; le pipeline n’est pas encore connecté au collecteur CTL-04 et ne produit donc pas de mesure EVA ni de MetricSnapshot pour ce run. L’essai réel ne valide pas la campagne de 150 runs.
+
+```bash
+sudo /usr/bin/python3 -m evaluation.runner.mininet_d \
+  --run-id eva02-D-adapter-smoke-fix1 \
+  --results "$HOME/eva02-lab-smokes"
+```
+
+Exécuter cette commande dans la VM Ubuntu où Mininet et les dépendances du laboratoire sont installés.

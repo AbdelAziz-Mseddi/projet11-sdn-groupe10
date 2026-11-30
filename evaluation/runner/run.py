@@ -31,18 +31,22 @@ def run_command(command: str, log: Path, env: dict[str, str]) -> None:
                        check=True, env=env)
 
 
-def validate_collected_outputs(metrics_path: Path, inventory_path: Path, run_id: str) -> list[str]:
+def validate_collected_outputs(
+    metrics_path: Path, inventory_path: Path, run_id: str, expected_config_hash: str
+) -> list[str]:
     """Return collection defects that prevent a run from being marked complete."""
     errors: list[str] = []
     try:
         inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         errors.append(f"inventaire absent ou JSON invalide ({exc})")
     else:
         if not isinstance(inventory, dict) or inventory.get("ok") is not True:
             errors.append("inventaire incomplet ou non conforme (ok != true)")
         elif inventory.get("run_id") != run_id:
             errors.append("run_id de l’inventaire différent du run courant")
+        if isinstance(inventory, dict) and inventory.get("config_hash") != expected_config_hash:
+            errors.append("config_hash de l’inventaire absent ou différent du plan")
 
     records = []
     try:
@@ -59,7 +63,7 @@ def validate_collected_outputs(metrics_path: Path, inventory_path: Path, run_id:
                     errors.append(f"metrics ligne {line_number} n’est pas un objet JSON")
                     continue
                 records.append(record)
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         errors.append(f"traces métriques absentes ou illisibles ({exc})")
 
     if not records:
@@ -67,12 +71,15 @@ def validate_collected_outputs(metrics_path: Path, inventory_path: Path, run_id:
     schema_path = Path(__file__).resolve().parents[2] / "contracts" / "MetricSnapshot.schema.json"
     try:
         validator = Draft202012Validator(json.loads(schema_path.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         errors.append(f"schéma MetricSnapshot illisible ({exc})")
         validator = None
     for index, record in enumerate(records, 1):
         if record.get("run_id") != run_id:
             errors.append(f"MetricSnapshot {index}: run_id absent ou différent")
+            break
+        if record.get("config_hash") != expected_config_hash:
+            errors.append(f"MetricSnapshot {index}: config_hash absent ou différent du plan")
             break
         if validator is not None:
             violations = sorted(validator.iter_errors(record), key=lambda item: list(item.path))
@@ -175,7 +182,9 @@ def execute(args: argparse.Namespace) -> Path:
                 metadata["cleanup_error"] = f"{type(exc).__name__}: {exc}"
                 metadata["status"] = "failed_cleanup"
         if metadata["status"] == "completed":
-            output_errors = validate_collected_outputs(metrics_path, inventory_path, row["run_id"])
+            output_errors = validate_collected_outputs(
+                metrics_path, inventory_path, row["run_id"], row["config_hash"]
+            )
             if output_errors:
                 metadata["status"] = "failed_validation"
                 metadata["validation_errors"] = output_errors
