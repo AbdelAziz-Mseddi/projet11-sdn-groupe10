@@ -46,18 +46,26 @@ class EvaluationRunnerTests(unittest.TestCase):
             )
             start_code = "import json, os, pathlib; p=pathlib.Path(os.environ['P11_INVENTORY_OUT']); " \
                 + "m=pathlib.Path(os.environ['P11_METRICS_OUT']); " + inventory_write + "; " + metrics_write
+            clean_profile = "import os; assert 'EVAL_PROFILE' not in os.environ; "
+            shared_clock = (
+                "assert float(os.environ['P11_T0_MONOTONIC_S']) > 0; "
+                "assert os.environ['P11_T0_MONOTONIC_S'] == os.environ['EVAL_T0_MONOTONIC_S']"
+            )
             hooks = {
-                "prepare": "pass",
-                "start": start_code,
-                "inject": "pass",
-                "recover": "pass",
-                "stop": "pass",
+                "prepare": clean_profile + "assert 'P11_T0_MONOTONIC_S' not in os.environ",
+                "start": clean_profile + shared_clock + "; " + start_code,
+                "inject": "import os; assert os.environ['EVAL_PROFILE'] == 'N'; " + shared_clock,
+                "recover": clean_profile + shared_clock,
+                "stop": clean_profile + shared_clock,
             }
             command = [sys.executable, "-m", "evaluation.runner.run",
                        "--plan", str(plan), "--results", str(results), "--run-id", "pilot"]
             for name, code in hooks.items():
                 command.extend([f"--{name}-command", shlex.join([sys.executable, "-c", code])])
-            completed = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
+            completed = subprocess.run(
+                command, cwd=ROOT, text=True, capture_output=True,
+                env={**os.environ, "EVAL_PROFILE": "ambient", "P11_T0_MONOTONIC_S": "-1"},
+            )
             self.assertEqual(completed.returncode, 0 if mode == "valid" else 1, completed.stderr)
             return json.loads((results / "pilot" / "manifest.json").read_text(encoding="utf-8"))
 
