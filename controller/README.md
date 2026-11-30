@@ -30,3 +30,14 @@ L'adaptateur écoute `EventMetricSnapshots`, passe les huit enregistrements au
 noyau, appelle `FlowManagerApp.submit_route_decision`, puis rend chaque
 `InstallResult` au routeur. Il ne duplique ni collecte, ni sondes, ni logique
 de routage.
+
+Pour enregistrer un essai destiné à l'analyse, définir `P11_EVAL_OUTPUT_DIR`
+sur le dossier brut propre à cet essai. Le contrôleur y ajoute les anomalies,
+les snapshots de risque, les décisions et les résultats d'installation au
+format JSONL. Le collecteur continue d'écrire les mesures à l'emplacement
+`P11_METRICS_OUT`.
+
+La stratégie `RDML30` exige un modèle Isolation Forest déjà entraîné et calibré
+par EVA-03. Passer son fichier de confiance par `--iforest-model` ou
+`P11_IFOREST_MODEL`. Le détecteur actif suit la stratégie et seul son score
+alimente le risque.

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import os
+from pathlib import Path
 
 from controller.risk.strategy import STRATEGIES
 
@@ -21,7 +22,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=6653)
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--iforest-model", type=Path, help="trusted, trained Isolation Forest artifact")
     args = parser.parse_args(argv)
+    model = args.iforest_model
+    if model is None and os.environ.get("P11_IFOREST_MODEL"):
+        model = Path(os.environ["P11_IFOREST_MODEL"])
+    if model is not None and not model.is_file():
+        parser.error(f"Isolation Forest artifact does not exist: {model}")
+    if STRATEGIES[args.strategy].detector == "iforest" and model is None:
+        parser.error("RDML30 requires --iforest-model or P11_IFOREST_MODEL")
+    if model is not None:
+        os.environ["P11_IFOREST_MODEL"] = str(model.resolve())
 
     run_id = args.run_id or os.environ.get("P11_RUN_ID")
     if not run_id:

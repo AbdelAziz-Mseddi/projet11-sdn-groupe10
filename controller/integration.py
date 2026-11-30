@@ -28,6 +28,7 @@ class IntegrationStep:
     anomalies: tuple[dict[str, object], ...]
     decisions: tuple[dict[str, object], ...]
     install_logs: tuple[dict[str, object], ...]
+    risk_snapshots: tuple[dict[str, object], ...]
 
 
 class ControllerLoop:
@@ -71,6 +72,8 @@ class ControllerLoop:
             self.risk.on_metric(record, timestamp)
             batch = self.detector.process(record, timestamp)
             anomalies.append(batch.active)
+            if batch.observation is not None:
+                anomalies.append(batch.observation)
             self.risk.on_anomaly(batch.active, timestamp)
 
         view = self.risk.tick(timestamp)
@@ -86,7 +89,8 @@ class ControllerLoop:
             decisions,
             logs,
         )
-        return IntegrationStep(timestamp, tuple(anomalies), tuple(decisions), tuple(logs))
+        return IntegrationStep(timestamp, tuple(anomalies), tuple(decisions), tuple(logs),
+                               tuple(view.risk.records()))
 
     def on_install_result(self, result: Mapping[str, object], timestamp_s: float) -> dict:
         """Forward the asynchronous FM-03/FM-04 result to RTE-05."""
