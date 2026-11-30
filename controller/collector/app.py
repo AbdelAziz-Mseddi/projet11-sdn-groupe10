@@ -30,6 +30,7 @@ from os_ken.lib import hub
 from os_ken.ofproto import ofproto_v1_3
 
 from .catalog import load_catalog
+from .clock import ENV_T0, resolve_t0
 from .counters import FlowSample, PortSample, entries_for_arc, is_service_flow
 from .inventory import SwitchSeen, compare_inventory
 from .probes import (
@@ -97,7 +98,8 @@ class CollectorApp(app_manager.OSKenApp):
         self.inventory_out = os.environ.get("P11_INVENTORY_OUT")
         offsets = os.environ.get("P11_PROBE_OFFSETS_MS")  # JSON {"L12:s1>s2": 0.3, ...}
 
-        self.t0 = time.monotonic()
+        # Shared origin with the EVA-02 runner (see clock.py); own start otherwise.
+        self.t0, self.t0_origin = resolve_t0(os.environ.get(ENV_T0), time.monotonic())
         self.datapaths: dict[int, object] = {}
         self.seen: dict[int, SwitchSeen] = {}
         self.echo = EchoTracker()
@@ -118,9 +120,16 @@ class CollectorApp(app_manager.OSKenApp):
             Path(out).parent.mkdir(parents=True, exist_ok=True)
             self.publishers.append(JsonlSink(out))
 
+        self.events_out = None
+        events = os.environ.get("P11_EVENTS_OUT")
+        if events:
+            Path(events).parent.mkdir(parents=True, exist_ok=True)
+            self.events_out = open(events, "a", encoding="utf-8")
+
         LOG.info(
-            "collector run_id=%s config_hash=%s arcs=%d window=%.1fs probes=%s",
+            "collector run_id=%s config_hash=%s arcs=%d window=%.1fs probes=%s t0=%.6f (%s)",
             self.run_id, self.catalog.config_hash, len(self.catalog.arcs), self.window_s, self.probes_enabled,
+            self.t0, self.t0_origin,
         )
         if self.collect_enabled:
             self._thread = hub.spawn(self._loop)
@@ -190,9 +199,32 @@ class CollectorApp(app_manager.OSKenApp):
         down = msg.reason == ofp.OFPPR_DELETE or bool(desc.state & ofp.OFPPS_LINK_DOWN) or bool(desc.config & ofp.OFPPC_PORT_DOWN)
         LOG.info("port status dpid=%016x port=%d reason=%d down=%s", dp.id, desc.port_no, msg.reason, down)
         self.builder.port_status(dp.id, desc.port_no, down)
+        self._record_event({
+            "event": "port_status",
+            "switch": self.catalog.switch_name(dp.id),
+            "dpid": f"{dp.id:016x}",
+            "port_no": desc.port_no,
+            "down": down,
+            "reason": msg.reason,
+            "arcs": [arc.arc_id for arc in self.catalog.arcs_on_port(dp.id, desc.port_no)],
+        })
         sw = self.seen.get(dp.id)
         if sw is not None and desc.port_no in sw.ports:
             sw.ports[desc.port_no]["link_down"] = down
+
+    def _record_event(self, fields: dict) -> None:
+        """Append one event to ``P11_EVENTS_OUT`` with the snapshots' time base."""
+
+        if self.events_out is None:
+            return
+        record = {
+            "run_id": self.run_id,
+            "config_hash": self.catalog.config_hash,
+            "t_monotonic_s": round(max(time.monotonic() - self.t0, 0.0), 6),
+            **fields,
+        }
+        self.events_out.write(json.dumps(record, separators=(",", ":")) + "\n")
+        self.events_out.flush()
 
     # ------------------------------------------------------------------ CTL-03
     def _install_probe_rules(self, dp):

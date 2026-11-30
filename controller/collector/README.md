@@ -29,10 +29,25 @@ python -m controller.collector.run --port 6653
 ```
 
 Puis démarrer la topologie (INF-02) avec le contrôleur distant `127.0.0.1:6653`.
-Variables : `P11_TOPOLOGY`, `P11_RUN_ID`, `P11_METRICS_OUT`,
+Variables : `P11_TOPOLOGY`, `P11_RUN_ID`, `P11_METRICS_OUT`, `P11_EVENTS_OUT`,
+`P11_T0_MONOTONIC_S` (voir plus bas),
 `P11_INVENTORY_OUT`, `P11_WINDOW_S` (2), `P11_PROBES_PER_WINDOW` (4),
 `P11_PROBES` (1), `P11_COLLECT` (1), `P11_PROBE_OFFSETS_MS` (JSON par arc ou chemin
 d’un fichier de calibration, p. ex. `results/ctl-02-03/calibration.json`).
+
+## Horloge commune et événements (contrat avec le runner EVA-02)
+
+- `P11_T0_MONOTONIC_S` : origine des temps du run, fournie par le runner
+  (`repr(time.monotonic())`). Le collecteur la reprend telle quelle : sous Linux
+  `CLOCK_MONOTONIC` est commun à tous les processus de la machine. Tous les
+  `t_monotonic_s` (snapshots et événements) valent alors `time.monotonic() − t0`,
+  dans la même base que les `t_run_s` du runner.
+- Sans cette variable, l’origine est le démarrage du collecteur (usage seul).
+- Une valeur non numérique, négative, infinie ou dans le futur arrête le
+  collecteur (`ClockError`) : on ne mélange jamais deux bases de temps.
+- `P11_EVENTS_OUT` : fichier JSONL des événements `port_status` (commutateur,
+  port, `down`, arcs concernés), horodatés dans la même base. `ctl05_check.py
+  --events` en déduit l’instant de coupure et de rétablissement.
 
 ## Choix de mesure
 
