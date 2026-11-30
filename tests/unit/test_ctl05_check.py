@@ -3,10 +3,11 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integration"))
 
-from ctl05_check import evaluate, monitored_entities, times_from_events  # noqa: E402
+from ctl05_check import evaluate, main, monitored_entities, times_from_events  # noqa: E402
 
 ENTITIES = monitored_entities()
 L24 = {e for e, link in ENTITIES.items() if link == "L24"}
@@ -46,6 +47,21 @@ class EvaluateTest(unittest.TestCase):
         keep = {"s2->s4", "s1->s2"}
         s = evaluate(trace(drop=set(ENTITIES) - keep), 20.0, 40.0)
         self.assertEqual(s["verdict"], "insufficient_trace", s)
+
+    def test_missing_entire_window_is_rejected(self):
+        records = [record for record in trace() if record["t_monotonic_s"] != 32]
+        summary = evaluate(records, 20.0, 40.0)
+        self.assertEqual(summary["verdict"], "insufficient_trace")
+        self.assertEqual(summary["publication_gaps_in_cut"], [[30.0, 34.0]])
+
+    def test_cli_rejects_events_from_another_run(self):
+        records = [{"run_id": "metrics-run", "config_hash": "same"}]
+        events = [{"run_id": "events-run", "config_hash": "same"}]
+        with patch("ctl05_check.load", side_effect=[records, events]):
+            with patch("sys.stderr") as stderr, self.assertRaises(SystemExit) as error:
+                main(["metrics.jsonl", "--events", "events.jsonl"])
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("different runs", str(stderr.write.call_args_list))
 
     def test_missing_one_l24_direction_is_rejected(self):
         s = evaluate(trace(drop={"s4->s2"}), 20.0, 40.0)
