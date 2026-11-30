@@ -26,6 +26,12 @@ FM-03 ne modifie que la catégorie `service`. Les règles `fixed`, `probe` et
 ses 16 bits bas et place la génération dans les 48 bits hauts, afin que FM-04
 puisse nettoyer une génération sans supprimer les autres catégories.
 
+FM-04 intercepte les erreurs OpenFlow et un délai de 2 s sur les barrières.
+Lors d'un échec de préparation, seul le cookie de la nouvelle génération est
+supprimé. Lors d'un échec d'activation, les deux entrées de la génération
+précédente sont rétablies avant ce nettoyage. Le résultat est alors
+`ROLLED_BACK`, avec le chemin et la génération qui restent réellement actifs.
+
 ## Vérifier le socle
 
 Depuis la racine du dépôt :

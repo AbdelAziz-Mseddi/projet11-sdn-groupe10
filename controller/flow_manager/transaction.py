@@ -151,6 +151,43 @@ def unavailable_result(decision: Mapping[str, object], start_time: float, end_ti
     )
 
 
+def rolled_back_result(
+    decision: Mapping[str, object],
+    start_time: float,
+    end_time: float,
+    *,
+    active_generation: int,
+    active_paths: Mapping[str, object],
+    error_code: str,
+    error_message: str,
+) -> dict[str, object]:
+    """Report a failed generation only after its previous entries were restored.
+
+    ``installed_switches`` is empty because the requested generation never
+    became active.  The explicitly reported active path is the generation
+    that rollback preserved for the routing engine to reconcile.
+    """
+
+    _validate_decision(decision)
+    if not error_code or not error_message:
+        raise FlowPlanError("A rollback result needs an error code and message.")
+    return {
+        **_result(
+            decision,
+            status="ROLLED_BACK",
+            start_time=start_time,
+            end_time=end_time,
+            active_generation=active_generation,
+            active_paths=active_paths,
+            installed_switches=(),
+            verification_status="FAILED",
+        ),
+        "error_code": error_code,
+        "error_message": error_message,
+        "rollback_performed": True,
+    }
+
+
 def generation_cookie(category_cookie: int, generation: int) -> int:
     """Use 48 high bits for a generation and keep the category in 16 low bits."""
 

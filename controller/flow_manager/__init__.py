@@ -23,6 +23,7 @@ from .transaction import (
     TransactionPhase,
     compile_generation,
     generation_cookie,
+    rolled_back_result,
     unavailable_result,
 )
 
@@ -42,5 +43,6 @@ __all__ = [
     "TransactionPhase",
     "compile_generation",
     "generation_cookie",
+    "rolled_back_result",
     "unavailable_result",
 ]

@@ -14,6 +14,7 @@ from controller.flow_manager.transaction import (
     TransactionPhase,
     compile_generation,
     generation_cookie,
+    rolled_back_result,
     unavailable_result,
 )
 
@@ -67,6 +68,25 @@ class GenerationPlanTests(unittest.TestCase):
         self.assertEqual(result["status"], "UNAVAILABLE")
         self.assertEqual(result["verification_status"], "PASSED")
         self.assertIsNone(result["active_paths"])
+        self.assertEqual(result["installed_switches"], [])
+        INSTALL_RESULT_SCHEMA.validate(result)
+
+    def test_rollback_reports_only_the_previous_generation_as_active(self) -> None:
+        previous_paths = {"aller": topology()["paths"]["A"], "retour": list(reversed(topology()["paths"]["A"]))}
+        result = rolled_back_result(
+            decision(),
+            10.0,
+            10.2,
+            active_generation=4,
+            active_paths=previous_paths,
+            error_code="BARRIER_TIMEOUT",
+            error_message="Timed out waiting for OpenFlow barriers",
+        )
+
+        self.assertEqual(result["status"], "ROLLED_BACK")
+        self.assertTrue(result["rollback_performed"])
+        self.assertEqual(result["active_generation"], 4)
+        self.assertEqual(result["active_paths"], previous_paths)
         self.assertEqual(result["installed_switches"], [])
         INSTALL_RESULT_SCHEMA.validate(result)
 
