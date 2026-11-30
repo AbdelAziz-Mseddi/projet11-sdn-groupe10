@@ -103,7 +103,7 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with args.output.with_suffix(".csv").open("w", newline="", encoding="utf-8-sig") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(plan["runs"][0]))
+        writer = csv.DictWriter(stream, fieldnames=list(plan["runs"][0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(plan["runs"])
     print(f"Plan écrit : {args.output} ({len(plan['runs'])} essais planifiés, aucune exécution).")

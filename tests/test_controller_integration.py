@@ -80,6 +80,7 @@ class ControllerLoopTests(unittest.TestCase):
         self.assertEqual(self.loop.router.active, "A")
         self.assertEqual(self.loop.router.active_generation, 1)
         self.assertEqual(len(step.anomalies), 8)
+        self.assertEqual(len(step.risk_snapshots), 10)
         self.assertEqual(step.install_logs[-1]["action"], "install_confirmed")
 
     def test_l24_down_emits_failover_and_submits_it_once(self) -> None:

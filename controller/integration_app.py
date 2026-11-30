@@ -7,6 +7,7 @@ tests and no OS-Ken dependency.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 from pathlib import Path
@@ -15,7 +16,7 @@ from os_ken.base import app_manager
 from os_ken.controller.handler import set_ev_cls
 
 from controller.collector.app import EventMetricSnapshots
-from controller.detector import DetectionService, ThresholdDetector
+from controller.detector import DetectionService, IsolationForestDetector
 from controller.flow_manager.app import FlowManagerApp
 from controller.flow_manager.events import EventInstallResult
 from controller.integration import ControllerLoop
@@ -40,6 +41,12 @@ class IntegrationApp(app_manager.OSKenApp):
         strategy = os.environ.get("P11_STRATEGY", "Q")
         config_hash = _config_hash(topology_path)
         self.risk = RiskQosService(strategy, run_id=run_id, config_hash=config_hash, topology_path=topology_path)
+        model_path = os.environ.get("P11_IFOREST_MODEL")
+        model = IsolationForestDetector.load(model_path) if model_path else None
+        output = os.environ.get("P11_EVAL_OUTPUT_DIR")
+        self.output = Path(output) if output else None
+        if self.output is not None:
+            self.output.mkdir(parents=True, exist_ok=True)
         self.router = RoutingEngine(
             build_branches(topology),
             RoutingConfig.from_topology(topology, lam=self.risk.strategy.lam),
@@ -47,7 +54,7 @@ class IntegrationApp(app_manager.OSKenApp):
             config_hash,
         )
         self.loop = ControllerLoop(
-            DetectionService(threshold=ThresholdDetector()),
+            DetectionService(iforest=model, active_detector=self.risk.strategy.detector),
             self.risk,
             self.router,
             topology,
@@ -66,6 +73,9 @@ class IntegrationApp(app_manager.OSKenApp):
         except (ValueError, RuntimeError) as exc:
             LOG.error("integration rejected metric window: %s", exc)
             return
+        self._record("anomalies.jsonl", step.anomalies)
+        self._record("risk.jsonl", step.risk_snapshots)
+        self._record("route-decisions.jsonl", step.decisions)
         LOG.info(
             "integration window=%.3f anomalies=%d decisions=%s",
             step.timestamp_s,
@@ -78,7 +88,15 @@ class IntegrationApp(app_manager.OSKenApp):
         result = event.result
         timestamp = float(result["end_time"])
         log = self.loop.on_install_result(result, timestamp)
+        self._record("install-results.jsonl", (result,))
         LOG.info("integration install result generation=%s action=%s", result["generation"], log["action"])
+
+    def _record(self, name: str, records: tuple[dict[str, object], ...]) -> None:
+        if self.output is None or not records:
+            return
+        with (self.output / name).open("a", encoding="utf-8") as stream:
+            for record in records:
+                stream.write(json.dumps(record, allow_nan=False) + "\n")
 
     def _submit_decision(self, decision: dict[str, object]) -> None:
         manager = self._flow_manager()
