@@ -61,9 +61,14 @@ def decode_payload(payload: bytes) -> tuple[int, int, int]:
 
 @dataclass
 class EchoTracker:
-    """OpenFlow echo RTT per switch (median of the last ``keep`` samples)."""
+    """OpenFlow echo RTT per switch: minimum of the last ``keep`` samples.
 
-    keep: int = 5
+    The minimum is the leg least delayed by the switch's own work (stats
+    replies, flow mods).  A median over-estimates the controller legs and makes
+    the corrected one-way delay too small (observed: about -2 ms on the lab).
+    """
+
+    keep: int = 8
     max_age_s: float = 6.0
     _pending: dict[tuple[int, int], float] = field(default_factory=dict)
     _rtts: dict[int, deque] = field(default_factory=dict)
@@ -81,7 +86,7 @@ class EchoTracker:
 
     def rtt(self, dpid: int, now: float) -> float | None:
         values = [r for (t, r) in self._rtts.get(dpid, ()) if now - t <= self.max_age_s]
-        return statistics.median(values) if values else None
+        return min(values) if values else None
 
 
 @dataclass(frozen=True)

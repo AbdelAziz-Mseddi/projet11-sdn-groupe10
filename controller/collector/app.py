@@ -66,6 +66,17 @@ def _env_bool(name: str, default: bool) -> bool:
     return default if value is None else value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _load_offsets(value: str | None) -> dict[str, float]:
+    """``P11_PROBE_OFFSETS_MS``: a JSON object, or the path of a calibration
+    file (CTL-03) whose ``offsets_ms`` key holds the per-arc residuals."""
+
+    if not value:
+        return {}
+    path = Path(value)
+    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else json.loads(value)
+    return {str(k): float(v) for k, v in data.get("offsets_ms", data).items()}
+
+
 def _mac(text: str) -> bytes:
     return bytes(int(x, 16) for x in text.split(":"))
 
@@ -94,7 +105,7 @@ class CollectorApp(app_manager.OSKenApp):
         self.probes = ProbeTracker(
             arc_ids=tuple(a.arc_id for a in self.catalog.arcs),
             nonce=random.getrandbits(32),
-            offsets_ms=json.loads(offsets) if offsets else {},
+            offsets_ms=_load_offsets(offsets),
         )
         self.builder = SnapshotBuilder(self.catalog, self.probes, self.run_id, self.t0, window_s=self.window_s)
         self.is_service = is_service_flow(self.catalog.service_ips)
@@ -271,12 +282,18 @@ class CollectorApp(app_manager.OSKenApp):
                 self.builder.flow_samples(arc.arc_id, entries_for_arc(flows, arc.src_port, self.is_service))
 
     # ------------------------------------------------------------------ loop / CTL-04
+    def _send_echoes(self):
+        """Echo requests sent with the probes, away from the stats requests,
+        so the measured controller legs are not inflated by stats replies."""
+
+        for dp in list(self.datapaths.values()):
+            token = next(self._echo_token)
+            self.echo.sent(dp.id, token, time.monotonic())
+            dp.send_msg(dp.ofproto_parser.OFPEchoRequest(dp, data=token.to_bytes(8, "big")))
+
     def _request_stats(self):
         for dp in list(self.datapaths.values()):
             parser, ofp = dp.ofproto_parser, dp.ofproto
-            token = next(self._echo_token)
-            self.echo.sent(dp.id, token, time.monotonic())
-            dp.send_msg(parser.OFPEchoRequest(dp, data=token.to_bytes(8, "big")))
             dp.send_msg(parser.OFPPortStatsRequest(dp, 0, ofp.OFPP_ANY))
             dp.send_msg(parser.OFPFlowStatsRequest(dp, 0, ofp.OFPTT_ALL, ofp.OFPP_ANY, ofp.OFPG_ANY))
 
@@ -292,6 +309,7 @@ class CollectorApp(app_manager.OSKenApp):
         while True:
             for i in range(n):
                 if self.probes_enabled:
+                    self._send_echoes()
                     self._send_probes()
                 hub.sleep(max(window_start + step * (i + 1) - time.monotonic(), 0))
             self._request_stats()

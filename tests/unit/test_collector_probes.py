@@ -82,12 +82,12 @@ class TrackerTest(unittest.TestCase):
 
 
 class EchoTest(unittest.TestCase):
-    def test_median_and_expiry(self):
+    def test_minimum_and_expiry(self):
         echo = EchoTracker(max_age_s=5.0)
         for token, (t, rtt) in enumerate([(0.0, 0.001), (1.0, 0.003), (2.0, 0.002)]):
             echo.sent(1, token, t)
             echo.received(1, token, t + rtt)
-        self.assertAlmostEqual(echo.rtt(1, 3.0), 0.002)
+        self.assertAlmostEqual(echo.rtt(1, 3.0), 0.001)  # least delayed leg
         self.assertIsNone(echo.rtt(1, 20.0))
         self.assertIsNone(echo.received(1, 99, 1.0))
 
