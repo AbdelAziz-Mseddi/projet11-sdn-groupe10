@@ -31,7 +31,8 @@ python -m controller.collector.run --port 6653
 Puis démarrer la topologie (INF-02) avec le contrôleur distant `127.0.0.1:6653`.
 Variables : `P11_TOPOLOGY`, `P11_RUN_ID`, `P11_METRICS_OUT`,
 `P11_INVENTORY_OUT`, `P11_WINDOW_S` (2), `P11_PROBES_PER_WINDOW` (4),
-`P11_PROBES` (1), `P11_COLLECT` (1), `P11_PROBE_OFFSETS_MS` (JSON par arc).
+`P11_PROBES` (1), `P11_COLLECT` (1), `P11_PROBE_OFFSETS_MS` (JSON par arc ou chemin
+d’un fichier de calibration, p. ex. `results/ctl-02-03/calibration.json`).
 
 ## Choix de mesure
 
@@ -81,10 +82,9 @@ chaîne logicielle, pas le réseau : ses chiffres ne sont pas des mesures.
 ## Reste à valider sur le laboratoire réel
 
 - CTL-01 : connexion des 4 OVS de INF-02 + `inventory.json` avec `"ok": true`.
-- CTL-02 : avec FM-02, `flow_bps` ≈ débit iperf3 du service ; vérifier que les
-  pertes de file `tc` ne rendent pas `flow_bps` > `data_bps` (comptage au match).
-- CTL-03 : calibration à vide (`probes.calibration_report`) contre les profils
-  2 ms / 5 ms ; enregistrer les biais dans `P11_PROBE_OFFSETS_MS` si besoin.
+- CTL-02 et CTL-03 : validés sur le laboratoire réel le 30/11, voir
+  [`results/ctl-02-03`](../../results/ctl-02-03/README.md). Lancer les essais
+  avec `P11_PROBE_OFFSETS_MS=results/ctl-02-03/calibration.json`.
 - CTL-05 : run avec coupure INF-04, puis
   `python tests/integration/ctl05_check.py metrics.jsonl --cut-at T1 --restore-at T2`.
 - À confirmer en COM-01 : `direction` = `s2>s4`, cookie des sondes avec FM-02.
