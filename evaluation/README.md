@@ -18,16 +18,11 @@ Le laboratoire fournit les profils de référence Netem et l’exercice D de cou
 
 ## EVA-02 · Runner
 
-`evaluation.runner.run` orchestre et archive un essai, y compris en cas d’échec. Les hooks d’essai doivent partager le même objet Mininet actif pour appliquer INF-05; le runner actuel ne fournit pas encore cet adaptateur persistant. Il transmet `P11_RUN_ID`, `P11_METRICS_OUT`, `P11_INVENTORY_OUT` et `P11_T0_MONOTONIC_S`, mais le collecteur du `main` fourni ne lit pas encore `P11_T0_MONOTONIC_S`. La convention de temps partagé doit donc être convenue et intégrée avec le propriétaire CTL avant de comparer annotations et snapshots. Seul le hook d’injection reçoit `EVAL_PROFILE`. Les étiquettes restent hors des entrées du détecteur.
+`evaluation.runner.run` orchestre et archive un essai, y compris en cas d’échec. `evaluation.runner.mininet_d_adapter` conserve Mininet, le contrôleur intégré et le flux h1→h2 dans un processus propriétaire pendant tous les hooks; `inject` et `recover` coupent/rétablissent L24 sur ce même réseau. Le runner transmet au collecteur `P11_RUN_ID`, `P11_METRICS_OUT`, `P11_INVENTORY_OUT`, `P11_EVENTS_OUT` et `P11_T0_MONOTONIC_S`. Seul le hook d’injection reçoit `EVAL_PROFILE`; les étiquettes restent hors des entrées du détecteur. L’adaptateur couvre le profil D, pas encore B, F6, F12 ou I.
 
-```bash
-python -m evaluation.runner.run --run-id B1-Q-N-r01 \
-  --prepare-command 'lab-prepare' --start-command 'lab-start' \
-  --inject-command 'lab-inject' --recover-command 'lab-recover' \
-  --stop-command 'lab-clean'
-```
+La commande complète du pilote D et les fichiers générés sont documentés dans [`runner/README.md`](runner/README.md).
 
-Sans ces hooks, le runner archive `blocked_missing_lab_hooks` et termine avec un code non nul. Les mesures capteurs sont écrites par le contrôleur sous `raw/`.
+Sans ces hooks, le runner archive `blocked_missing_lab_hooks` et termine avec un code non nul. Les mesures CTL et les fichiers de preuve Mininet sont écrits sous `raw/`.
 
 ## EVA-03 · Jeux de données
 
@@ -40,7 +35,7 @@ python -m evaluation.datasets.prepare --results results/raw-runs
 
 ## EVA-04 · Analyse
 
-L’analyse lit `raw/metrics.jsonl`, `raw/anomalies.jsonl`, les annotations hors ligne, et `raw/risk.jsonl` lorsqu’il existe. Les snapshots CTL produisent les métriques délai, pertes et débit service. Les métriques de classification ne sont calculées que pour les fenêtres valides annotées; les labels ne sont jamais déduits de toute la durée d’injection. Le retour à 0,15 est calculé sur le `RiskSnapshot.risk`, conformément à DEC-04, jamais sur le score AnomalySnapshot. Le `main` fourni ne contient pas encore de boucle CTL-04 ni d’écrivain intégré des anomalies/risques JSONL; ces mesures restent absentes jusqu’à leur intégration et INT-02/INT-05. Les horodatages des snapshots, labels et événements doivent partager l’origine run du collecteur avant de calculer classification et récupération. Tout dénominateur nul, fichier manquant ou seuil non atteint donne `null`, jamais zéro.
+L’analyse lit `raw/metrics.jsonl`, `raw/anomalies.jsonl`, les annotations hors ligne, et `raw/risk.jsonl` lorsqu’il existe. Les snapshots CTL produisent les métriques délai, pertes et débit service. Les métriques de classification ne sont calculées que pour les fenêtres valides annotées; les labels ne sont jamais déduits de toute la durée d’injection. Le retour à 0,15 est calculé sur le `RiskSnapshot.risk`, conformément à DEC-04, jamais sur le score AnomalySnapshot. Le `main` fournit l’intégration CTL-04/Flow Manager et peut écrire anomalies, risques, décisions et résultats d’installation lorsque `P11_EVAL_OUTPUT_DIR` est défini. Le runner configure ce dossier par run. Les horodatages des snapshots, labels et événements doivent partager l’origine run du collecteur avant de calculer classification et récupération. Tout dénominateur nul, fichier manquant ou seuil non atteint donne `null`, jamais zéro.
 
 ```bash
 python -m evaluation.analysis.analyze --results results/raw-runs
@@ -55,4 +50,4 @@ python -m evaluation.analysis.analyze --results results/raw-runs
 
 ## EVA-05 · Campagne
 
-La campagne des 150 essais attend les accords producteurs/consommateurs COM-01, les relectures et prérequis d’intégration, un adaptateur EVA-02 vérifié, les journaux et injecteurs convenus, INT-05 et une configuration gelée. Le `main` fourni contient des preuves CTL-01 et INT-01 préparatoires, mais leurs reçus portent `config_hash = sha256:d05ba9bb83908da7`, différent du hash actuel `sha256:cd731d891fcf6c09`; elles ne valident donc pas le catalogue courant. INT-01 utilise un installateur de test, pas l’installateur final. CTL-05 reste synthétique sans trace réelle. Garder les données complètes hors Git ; déposer manifestes, synthèses, exclusions, captures légères et empreintes.
+La campagne des 150 essais attend les accords producteurs/consommateurs COM-01, les prérequis de gel INT-05, un pilote intégré EVA-02 vérifié et un modèle entraîné/calibré. Les preuves CTL-05 réelles sont archivées, mais elles ne remplacent pas le pilote EVA. Les reçus CTL-01/INT-01 portant un ancien `config_hash` ne valident pas le catalogue courant. Garder les données complètes hors Git ; déposer manifestes, synthèses, exclusions, captures légères et empreintes.

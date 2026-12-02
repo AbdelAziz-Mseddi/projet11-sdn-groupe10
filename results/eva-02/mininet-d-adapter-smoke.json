@@ -1,0 +1,105 @@
+{
+  "schema_version": "eva02-mininet-smoke-1.0",
+  "run_id": "eva02-D-adapter-smoke-fix1",
+  "status": "lab_event_smoke_completed",
+  "kind": "real_mininet_l24_event_smoke_not_eva_measurement",
+  "environment": "Ubuntu Oracle VirtualBox VM",
+  "duration_s": 300,
+  "repository_revision": "21f46a5ef700f2a4c60bf51501de6ff5768504b0",
+  "adapter_path": "evaluation/runner/mininet_d.py",
+  "adapter_sha256": "af11e9c330a65cee64f3f48af4e48f1b9bd70c96ebdb8d67df21800fd4505b99",
+  "event_receipts": [
+    {
+      "event": "l24_down",
+      "t_run_s": 60.509249,
+      "endpoints": [
+        {
+          "switch": "s2",
+          "interface": "s2-eth2",
+          "linux_admin_up": false,
+          "linux_carrier_up": false,
+          "openflow_port_down": true,
+          "openflow_link_down": true
+        },
+        {
+          "switch": "s4",
+          "interface": "s4-eth1",
+          "linux_admin_up": false,
+          "linux_carrier_up": false,
+          "openflow_port_down": true,
+          "openflow_link_down": true
+        }
+      ],
+      "egress_profile": {
+        "mtu_bytes": 1500,
+        "capacity_bps": 10000000,
+        "delay_ms": 2.0,
+        "jitter_ms": 0,
+        "loss_percent": 0,
+        "queue_limit_packets": 50,
+        "offloads": {
+          "gro": "off",
+          "gso": "off",
+          "tso": "off"
+        }
+      },
+      "other_links_active": [
+        "L12",
+        "L13",
+        "L34"
+      ]
+    },
+    {
+      "event": "l24_up",
+      "t_run_s": 120.368009,
+      "endpoints": [
+        {
+          "switch": "s2",
+          "interface": "s2-eth2",
+          "linux_admin_up": true,
+          "linux_carrier_up": true,
+          "openflow_port_down": false,
+          "openflow_link_down": false
+        },
+        {
+          "switch": "s4",
+          "interface": "s4-eth1",
+          "linux_admin_up": true,
+          "linux_carrier_up": true,
+          "openflow_port_down": false,
+          "openflow_link_down": false
+        }
+      ],
+      "egress_profile": {
+        "mtu_bytes": 1500,
+        "capacity_bps": 10000000,
+        "delay_ms": 2.0,
+        "jitter_ms": 0,
+        "loss_percent": 0,
+        "queue_limit_packets": 50,
+        "offloads": {
+          "gro": "off",
+          "gso": "off",
+          "tso": "off"
+        }
+      },
+      "other_links_active": [
+        "L12",
+        "L13",
+        "L34"
+      ]
+    }
+  ],
+  "inventory_ok": true,
+  "other_links_verified_up_before_and_after": [
+    "L12",
+    "L13",
+    "L34"
+  ],
+  "cleanup_clean": true,
+  "ctl04_metrics_collected": false,
+  "flow_manager_integrated": false,
+  "config_hash": null,
+  "evidence_source": "Ameni-provided VM terminal output and screenshots from 2026-11-29. The run manifest/raw JSON outputs were not included in the files available for this update; config_hash is therefore left null.",
+  "interpretation": "This proves a real Mininet L24 down/up smoke on the recorded older revision. It does not prove the EVA-02 runner/collector integration, and it is not one of the 150 campaign runs."
+}
