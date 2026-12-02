@@ -51,9 +51,10 @@ class EvaluationRunnerTests(unittest.TestCase):
                 "assert float(os.environ['P11_T0_MONOTONIC_S']) > 0; "
                 "assert os.environ['P11_T0_MONOTONIC_S'] == os.environ['EVAL_T0_MONOTONIC_S']"
             )
+            shared_duration = "assert os.environ['EVAL_DURATION_S'] == '0.04'"
             hooks = {
                 "prepare": clean_profile + "assert 'P11_T0_MONOTONIC_S' not in os.environ",
-                "start": clean_profile + shared_clock + "; " + start_code,
+                "start": clean_profile + shared_clock + "; " + shared_duration + "; " + start_code,
                 "inject": "import os; assert os.environ['EVAL_PROFILE'] == 'N'; " + shared_clock,
                 "recover": clean_profile + shared_clock,
                 "stop": clean_profile + shared_clock,

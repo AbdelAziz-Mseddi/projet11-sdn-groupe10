@@ -6,12 +6,20 @@ Responsable : Ameni. Tâche : EVA-02.
 
 `evaluation.runner.mininet_d` garde un seul objet Mininet actif pendant le smoke D de 300 s, applique L24 down à 60 s et up à 120 s, vérifie les deux extrémités, les autres liens et le nettoyage. Le smoke réel VM du 2026-11-29 est archivé dans `results/eva-02/mininet-d-adapter-smoke.json`.
 
-Limite actuelle : l’adaptateur Mininet D est un point d’entrée de smoke indépendant; le pipeline n’est pas encore connecté au collecteur CTL-04 et ne produit donc pas de mesure EVA ni de MetricSnapshot pour ce run. L’essai réel ne valide pas la campagne de 150 runs.
+`evaluation.runner.mininet_d_adapter` relie maintenant les cinq hooks EVA-02 au même processus propriétaire Mininet. `start` lance le contrôleur intégré OS-Ken (collecteur CTL-04, Flow Manager et intégration FM-05), construit le labo et génère le flux TCP h1→h2 à 5 Mbit/s. `inject` coupe L24, `recover` le rétablit et `stop` vérifie l’arrêt du contrôleur et le nettoyage Mininet. Les mesures CTL sont écrites dans `raw/metrics.jsonl`, l’inventaire CTL dans `raw/inventory.json`, les événements du collecteur dans `raw/events.jsonl`, et les reçus/l’inventaire du labo dans les fichiers `raw/lab-*`.
+
+Cette intégration est spécifique au profil D. Elle utilise le plan et le hash de topologie courants; elle échoue si les hashes divergent. Elle ne valide pas la campagne complète de 150 runs ni le modèle Isolation Forest de RDML30.
 
 ```bash
-sudo /usr/bin/python3 -m evaluation.runner.mininet_d \
-  --run-id eva02-D-adapter-smoke-fix1 \
-  --results "$HOME/eva02-lab-smokes"
+sudo /usr/bin/python3 -m evaluation.runner.run \
+  --plan evaluation/plan.json \
+  --run-id B1-Q-D-r01 \
+  --results "$HOME/eva02-real-runs" \
+  --prepare-command '/usr/bin/python3 -m evaluation.runner.mininet_d_adapter prepare' \
+  --start-command '/usr/bin/python3 -m evaluation.runner.mininet_d_adapter start' \
+  --inject-command '/usr/bin/python3 -m evaluation.runner.mininet_d_adapter inject' \
+  --recover-command '/usr/bin/python3 -m evaluation.runner.mininet_d_adapter recover' \
+  --stop-command '/usr/bin/python3 -m evaluation.runner.mininet_d_adapter stop'
 ```
 
-Exécuter cette commande dans la VM Ubuntu où Mininet et les dépendances du laboratoire sont installés.
+Exécuter la commande depuis la racine du dépôt dans la VM Ubuntu avec Mininet, Open vSwitch, `iperf3` et `os-ken` installés. Le pilote dure 300 s, avec coupure L24 de 60 à 120 s. Les hooks reçoivent l’origine `P11_T0_MONOTONIC_S`; seul `inject` reçoit `EVAL_PROFILE=D`.

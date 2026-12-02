@@ -124,6 +124,7 @@ def execute(args: argparse.Namespace) -> Path:
         "EVAL_CONFIG_HASH": row["config_hash"],
         "EVAL_RAW_DIR": str(raw.resolve()),
         "EVAL_STRATEGY": row["strategy"],
+        "EVAL_DURATION_S": str(row["duration_s"]),
         # Names consumed by the submitted CTL-01..04 collector.
         "P11_RUN_ID": row["run_id"],
         "P11_METRICS_OUT": str(metrics_path.resolve()),
