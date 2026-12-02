@@ -266,6 +266,7 @@ def _serve() -> None:
                 json.dumps(lab_inventory, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
             baseline_links = verify_other_arcs(net, catalogue)
+            _wait_for_initial_route(raw_dir, run_id, config_hash)
             _start_service_traffic(net, catalogue, raw_dir)
             server.bind(str(path))
             os.chmod(path, 0o600)
@@ -362,6 +363,48 @@ def _wait_for_controller(process: subprocess.Popen, host: str, port: int, log_pa
 def _request_termination(_signum, _frame) -> None:
     global TERMINATE_REQUESTED
     TERMINATE_REQUESTED = True
+
+
+def _wait_for_initial_route(
+    raw_dir: Path,
+    run_id: str,
+    config_hash: str,
+    timeout_s: float = STARTUP_TIMEOUT_S,
+) -> dict:
+    """Wait until the controller has installed the initial h1-h2 service path."""
+    results_path = raw_dir / "install-results.jsonl"
+    deadline = time.monotonic() + timeout_s
+    while True:
+        try:
+            lines = results_path.read_text(encoding="utf-8").splitlines()
+        except FileNotFoundError:
+            lines = []
+        for line in lines:
+            try:
+                result = json.loads(line)
+            except json.JSONDecodeError:
+                # The controller may be in the middle of appending this record.
+                continue
+            paths = result.get("active_paths")
+            if (
+                result.get("run_id") == run_id
+                and result.get("config_hash") == config_hash
+                and result.get("flow_id") == "h1-h2"
+                and result.get("status") == "SUCCESS"
+                and isinstance(result.get("active_generation"), int)
+                and result["active_generation"] > 0
+                and isinstance(paths, dict)
+                and all(isinstance(paths.get(direction), list) and paths[direction]
+                        for direction in ("aller", "retour"))
+            ):
+                return result
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError(
+                f"controller did not install an initial h1-h2 route within {timeout_s:g}s; "
+                f"inspect {results_path} and {raw_dir / CONTROLLER_LOG}"
+            )
+        time.sleep(min(0.1, remaining))
 
 
 def _start_service_traffic(net, catalogue: dict, raw_dir: Path) -> None:

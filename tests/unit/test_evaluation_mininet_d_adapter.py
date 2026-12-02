@@ -40,6 +40,45 @@ class MininetDAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "does not match topology"):
                 adapter._run_context(env)
 
+    def test_wait_for_initial_route_requires_success_for_this_run_and_config(self):
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Path(directory)
+            env = self.context(raw)
+            wrong_run = {
+                "run_id": "another-run", "config_hash": env["EVAL_CONFIG_HASH"],
+                "flow_id": "h1-h2", "status": "SUCCESS",
+                "active_paths": {"aller": ["h1", "h2"], "retour": ["h2", "h1"]},
+            }
+            failed = {
+                **wrong_run, "run_id": env["EVAL_RUN_ID"], "status": "UNAVAILABLE",
+            }
+            wrong_config = {
+                **failed, "config_hash": "sha256:other",
+                "status": "SUCCESS", "active_generation": 2,
+            }
+            ready = {
+                **failed, "status": "SUCCESS", "active_generation": 1,
+            }
+            (raw / "install-results.jsonl").write_text(
+                "\n".join(
+                    json.dumps(record) for record in (wrong_run, wrong_config, failed, ready)
+                ) + "\n",
+                encoding="utf-8",
+            )
+
+            result = adapter._wait_for_initial_route(
+                raw, env["EVAL_RUN_ID"], env["EVAL_CONFIG_HASH"], timeout_s=0.1
+            )
+
+        self.assertEqual(result, ready)
+
+    def test_wait_for_initial_route_times_out_without_an_active_path(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(adapter.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "did not install an initial h1-h2 route"):
+                adapter._wait_for_initial_route(
+                    Path(directory), "adapter-unit-run", "sha256:expected", timeout_s=0
+                )
+
     def test_socket_path_is_short_and_keyed_by_run_id(self):
         first = adapter._socket_path("a" * 1000)
         if os.name == "posix":
