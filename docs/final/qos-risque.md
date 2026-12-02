@@ -51,11 +51,24 @@ sans le mettre à zéro. Sans aucune estimation, le risque reste `null`.
 
 `RiskQosService` contrôle les contrats avant toute mutation. Seul le rôle
 `active` alimente la mémoire. Le détecteur actif doit correspondre à la
-stratégie (seuils pour Q/R/RD, Isolation Forest pour RD-ML). La chaîne a été
-exécutée avec le vrai `DetectionService` et le `SnapshotBuilder` de CTL-04, sur
-des entrées synthétiques. Toutes les sorties respectent `RiskSnapshot`.
-`python -m controller.risk.replay` rejouera les fichiers du laboratoire dès
-qu’ils seront disponibles.
+stratégie (seuils pour Q/R/RD, Isolation Forest pour RD-ML). Le contrôleur
+intégré (`controller/integration.py`) appelle ce service entre le détecteur et
+le routeur.
+
+Les [mesures réelles du laboratoire](../../results/rsk-04/README.md) ont été
+rejouées dans le même enchaînement. Le jeu comprend 1 048 `MetricSnapshot` de
+trois essais : à vide, iperf3 5 Mbit/s, et coupure de L24. On obtient 0 erreur
+de contrat et 1 310 `RiskSnapshot` conformes. À vide, avec les sondes
+calibrées, le coût médian vaut 0,034 à 0,045 sur A et 0,094 à 0,097 sur B, pour
+0,041 et 0,101 dans les exemples. Sous iperf3, les arcs du service sont
+utilisés à 52 %, mais leur charge extérieure reste de 0,0004 : le service ne se
+pénalise pas. Pendant la coupure, L24 est `DOWN` dans 22 cas sur 22. Les six
+autres arcs restent utilisables par le routeur dans 66 cas sur 66, et le risque
+de L24 est gelé sans être effacé.
+
+Deux réglages viennent de ces données. La tolérance `flow_bps > data_bps` passe
+de 5 % à 10 %, parce que la gigue réelle atteint 6,8 %. Le `config_hash` ne
+dépend plus des fins de ligne de la copie du dépôt.
 
 ## Risque et retour (RSK-05)
 
@@ -78,10 +91,15 @@ risque. La décision applique les garde-fous de RTE-02 : 10 %, deux fenêtres et
 
 - Les traces RSK-05 sont analytiques. Elles valident la logique, pas les
   performances du réseau émulé. La campagne EVA-05 fournira les mesures.
-- Le routeur de référence sera remplacé par `controller/routing` (RTE-02) lorsque
-  celui-ci sera intégré. L’installation est supposée immédiate.
+- Les traces RSK-05 utilisent un routeur de référence. INT-03 obtient les mêmes
+  instants de bascule et de retour avec `controller/routing`.
+- Les essais réels disponibles sont bénins : aucune alerte réelle n’a encore
+  traversé la mémoire. Un essai F6, F12 ou I au laboratoire reste à faire.
 - Le détecteur exige `valid` (données et qualité) au lieu de `data_valid`. Une
   fenêtre dont toutes les sondes sont perdues gèle donc le risque au lieu de
-  transmettre l’alerte. Cette divergence avec la conception est à corriger dans
-  DET-03.
-- La tolérance de 5 % pour `flow_bps > data_bps` est à confirmer au pilote.
+  transmettre l’alerte. Le cas a été observé sur des données réelles à la fin de
+  la coupure de L24. La correction relève de DET-03.
+- `flow_bps` et `data_bps` ne couvrent pas exactement la même fenêtre (CTL-02).
+  Une sous-estimation de `flow_bps` apparaît comme une charge extérieure fictive
+  (`u_ext` jusqu’à 0,127 sous iperf3). Le coût ne peut pas la détecter ; elle se
+  corrige dans le collecteur.

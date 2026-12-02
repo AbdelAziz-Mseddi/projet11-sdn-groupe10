@@ -31,10 +31,15 @@ Coûts arrondis à 10⁻⁶ ; comparaison à 10⁻⁹ près (`costs_equal`).
 `link_down` : arc à retirer du graphe). Une valeur absente n’est **jamais**
 remplacée par zéro : le coût devient `None` et `missing` dit pourquoi.
 
-`flow_bps > data_bps` : jusqu’à 5 % d’écart (compteurs lus à des instants
-voisins), la différence est bornée à 0 (`flow_above_data_clipped`) ; au-delà, les
-compteurs sont incohérents et le coût est `None` (`flow_exceeds_data`). Tolérance
-à confirmer au pilote avec Oussema (CTL-02).
+`flow_bps > data_bps` : jusqu’à 10 % d’écart (compteurs lus à des instants
+voisins), la différence est bornée à 0 (`flow_above_data_clipped`). Au-delà, les
+compteurs sont incohérents et le coût est `None` (`flow_exceeds_data`). La valeur
+de 10 % vient du run réel `ctl0203-A-01` (iperf3 5 Mbit/s seul sur A) : la gigue
+atteint 6,8 % en régime établi et 35 % dans la fenêtre d’arrêt. Voir
+[results/rsk-04](../../results/rsk-04/README.md).
+
+`config_hash` (`catalogue_hash`) est calculé sur les octets LF stockés dans Git.
+Une copie Windows du dépôt donne donc la même empreinte que le laboratoire.
 
 ## Vérifier
 

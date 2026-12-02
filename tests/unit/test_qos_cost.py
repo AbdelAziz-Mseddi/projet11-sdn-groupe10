@@ -7,6 +7,7 @@ from controller.qos import (
     STATUS_INCOMPLETE,
     STATUS_OK,
     arc_weight,
+    catalogue_hash,
     cost_from_metric,
     costs_equal,
     load_transit_arcs,
@@ -130,6 +131,12 @@ class MissingValues(unittest.TestCase):
         large = qos_cost(data_bps=1_000_000, flow_bps=2_000_000, capacity_bps=CAP, delay_ms=2, loss_ratio=0)
         self.assertIsNone(large.q)
         self.assertIn("flow_exceeds_data", large.flags)
+        # Real steady-state jitter (ctl0203-A-01) reaches 6.8 %: still clipped.
+        jitter = qos_cost(data_bps=112_784, flow_bps=120_972, capacity_bps=CAP, delay_ms=2, loss_ratio=0)
+        self.assertEqual((jitter.status, jitter.u_ext), (STATUS_OK, 0.0))
+        # The window where iperf3 stops (35 %) is inconsistent.
+        stop = qos_cost(data_bps=2_103_872, flow_bps=3_206_552, capacity_bps=CAP, delay_ms=2, loss_ratio=0)
+        self.assertEqual(stop.status, STATUS_INCOMPLETE)
 
     def test_bounds_and_errors(self):
         r = qos_cost(data_bps=50e6, flow_bps=0, capacity_bps=CAP, delay_ms=500, loss_ratio=1.0)
@@ -150,6 +157,14 @@ class Helpers(unittest.TestCase):
         self.assertEqual(path_arcs(["h1", "s1", "s2", "s4", "h2"]), A_ALLER)
         self.assertIsNone(path_cost(A_ALLER, {"s1->s2": 0.041}))
         self.assertTrue(costs_equal(0.1640000001, 0.164))
+
+    def test_config_hash_ignores_checkout_line_endings(self):
+        lf = b'{\n  "a": 1\n}\n'
+        crlf = lf.replace(b"\n", b"\r\n")
+        self.assertNotEqual(lf, crlf)
+        self.assertEqual(catalogue_hash(lf), catalogue_hash(crlf))
+        self.assertTrue(catalogue_hash(lf).startswith("sha256:"))
+        self.assertEqual(len(catalogue_hash(lf)), len("sha256:") + 16)
 
     def test_catalogue_arcs(self):
         arcs = load_transit_arcs()
