@@ -91,6 +91,24 @@ class FlowRateTest(unittest.TestCase):
         self.assertAlmostEqual(fr.flow_bps, 125_000.0)  # not 8.3 Mbit/s
         self.assertLess(fr.flow_bps, 5_000_000)
 
+    def test_readded_rule_keeps_counter_and_restarts_age(self):
+        # INT-02 lab run: at 288 s the re-added rule still carries ~181 MB of the
+        # whole run; only the 2 s difference is service traffic.
+        key = ("table0", 400, "match")
+        prev = {key: FlowSample(key, 180_000_000, 0, 286.0)}
+        cur = {key: FlowSample(key, 181_250_000, 0, 0.05)}  # age restarted, bytes kept
+        fr = flow_rate(prev, cur, 2.0)
+        self.assertAlmostEqual(fr.flow_bps, 5_000_000.0)
+        self.assertIn("flow_entry_readded", fr.flags)
+
+    def test_really_new_rule_with_same_match_resets_counter(self):
+        key = ("table0", 400, "match")
+        prev = {key: FlowSample(key, 9_000_000, 0, 100.0)}
+        cur = {key: FlowSample(key, 500_000, 0, 0.8)}
+        fr = flow_rate(prev, cur, 2.0)
+        self.assertAlmostEqual(fr.flow_bps, 2_000_000.0)
+        self.assertIn("flow_entry_new", fr.flags)
+
     def test_same_entry_sample_twice_is_unknown(self):
         key = self.key_tcp
         same = {key: FlowSample(key, 10, 1, 5.0)}

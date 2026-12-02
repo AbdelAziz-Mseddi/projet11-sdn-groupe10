@@ -128,8 +128,11 @@ def flow_rate(
     * an entry that appeared since the previous sample (``duration <=
       interval``) contributes ``bytes / interval``: all its bytes fall in this
       window, and its own lifetime is too short to divide by reliably;
-    * an entry whose counter went backwards or that appeared without being new
-      makes the value unknown (``None``) instead of a wrong number.
+    * a rule re-added with the same match (new generation cookie) keeps its
+      byte counter in OVS but restarts its age: only the byte difference is
+      counted, over the window (``flow_entry_readded``);
+    * an entry whose counter went backwards while it is old, or that appeared
+      without being new, makes the value unknown (``None``).
     """
 
     if previous is None or interval_s is None or interval_s <= 0:
@@ -148,8 +151,19 @@ def flow_rate(
                 flags.append("flow_entry_new")
                 continue
             return FlowRate(None, ("flow_entry_unbaselined",))
-        if cur.byte_count < prev.byte_count or cur.duration_s + _DURATION_EPS < prev.duration_s:
+        if cur.byte_count < prev.byte_count:
+            # Counters restarted: a really new rule with the same match.
+            if cur.duration_s <= interval_s + _DURATION_EPS:
+                rate_bps += 8.0 * cur.byte_count / interval_s
+                flags.append("flow_entry_new")
+                continue
             return FlowRate(None, ("flow_counter_replaced",))
+        if cur.duration_s + _DURATION_EPS < prev.duration_s:
+            # Rule re-added (new generation cookie): OVS kept the byte counter
+            # but restarted its age.  Count only the difference, over the window.
+            rate_bps += 8.0 * (cur.byte_count - prev.byte_count) / interval_s
+            flags.append("flow_entry_readded")
+            continue
         entry_interval = cur.duration_s - prev.duration_s
         if entry_interval <= _DURATION_EPS:
             return FlowRate(None, ("flow_no_new_sample",))

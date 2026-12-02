@@ -303,7 +303,10 @@ class CollectorApp(app_manager.OSKenApp):
                 for action in getattr(inst, "actions", []):
                     if getattr(action, "port", None) is not None:
                         out_port = action.port
-            key = (stat.table_id, stat.priority, stat.cookie, tuple(sorted((k, str(v)) for k, v in match.items())))
+            # No cookie in the identity: the Flow Manager re-adds the same rule with
+            # a new generation cookie, and OVS keeps its byte counter (OF1.3 ADD
+            # without RESET_COUNTS).  Table + priority + match is unique in OVS.
+            key = (stat.table_id, stat.priority, tuple(sorted((k, str(v)) for k, v in match.items())))
             parts.append((match, out_port, FlowSample(key, stat.byte_count, stat.packet_count,
                                                       stat.duration_sec + stat.duration_nsec * 1e-9)))
         if msg.flags & dp.ofproto.OFPMPF_REPLY_MORE:
