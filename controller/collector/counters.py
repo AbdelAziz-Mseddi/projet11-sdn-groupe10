@@ -9,7 +9,8 @@ Source of bytes (one source per arc, so nothing is counted twice):
   that port; their bytes and packets are subtracted so ``data_bps`` excludes
   probes.
 * ``flow``  — byte counters of the service flow entries (h1<->h2) installed on
-  the source switch with that egress port as output.
+  the source switch with that egress port as output, each divided by the
+  change of its own ``duration`` (not by the port interval).
 
 Time base: the switch counters' own ``duration_sec``/``duration_nsec``, not the
 reception time of the reply, so controller jitter does not distort the rate.
@@ -115,34 +116,45 @@ def flow_rate(
 ) -> FlowRate:
     """Service throughput on an arc from its service flow entries.
 
+    Each entry's rate is computed over **its own** interval, the change of its
+    ``duration`` on the switch, then the rates are summed.  The flow-stats reply
+    does not arrive at the same moment as the port-stats reply, so dividing the
+    flow bytes by the port interval (``interval_s``) made ``flow_bps`` drift from
+    0.76x to 1.35x of ``data_bps`` on the lab (RSK-04 review).  ``interval_s``
+    is only used to recognise an entry created since the previous sample.
+
     * no service entry on this arc in both samples -> 0 bit/s (the service is
       on the other branch; this is a real, valid zero);
-    * an entry that appeared during the interval (``duration <= interval``)
-      contributes all its bytes;
+    * an entry that appeared since the previous sample (``duration <=
+      interval``) contributes ``bytes / duration``;
     * an entry whose counter went backwards or that appeared without being new
       makes the value unknown (``None``) instead of a wrong number.
     """
 
     if previous is None or interval_s is None or interval_s <= 0:
         return FlowRate(None, ("no_baseline",))
-    total = 0
+    rate_bps = 0.0
     flags: list[str] = []
     for key, cur in current.items():
         prev = previous.get(key)
         if prev is None:
             if cur.duration_s <= interval_s + _DURATION_EPS:
-                total += cur.byte_count
+                if cur.duration_s > _DURATION_EPS:
+                    rate_bps += 8.0 * cur.byte_count / cur.duration_s
                 flags.append("flow_entry_new")
                 continue
             return FlowRate(None, ("flow_entry_unbaselined",))
         if cur.byte_count < prev.byte_count or cur.duration_s + _DURATION_EPS < prev.duration_s:
             return FlowRate(None, ("flow_counter_replaced",))
-        total += cur.byte_count - prev.byte_count
+        entry_interval = cur.duration_s - prev.duration_s
+        if entry_interval <= _DURATION_EPS:
+            return FlowRate(None, ("flow_no_new_sample",))
+        rate_bps += 8.0 * (cur.byte_count - prev.byte_count) / entry_interval
     if set(previous) - set(current):
         flags.append("flow_entry_removed")
     if not current and not previous:
         flags.append("service_not_on_arc")
-    return FlowRate(8.0 * total / interval_s, tuple(sorted(set(flags))))
+    return FlowRate(rate_bps, tuple(sorted(set(flags))))
 
 
 def is_service_flow(service_ips: tuple[str, str]) -> Callable[[Mapping[str, object]], bool]:

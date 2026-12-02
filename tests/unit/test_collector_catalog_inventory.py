@@ -45,6 +45,12 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(load_catalog(TOPOLOGY).config_hash, self.catalog.config_hash)
         self.assertTrue(self.catalog.config_hash.startswith("sha256:"))
 
+    def test_config_hash_ignores_crlf(self):
+        from controller.collector.catalog import config_hash
+        raw = TOPOLOGY.read_bytes()
+        self.assertEqual(config_hash(raw.replace(b"\n", b"\r\n")), config_hash(raw))
+        self.assertEqual(self.catalog.config_hash, "sha256:cd731d891fcf6c09")  # lab value
+
     def test_unknown_monitored_arc_is_rejected(self):
         topo = json.loads(TOPOLOGY.read_text(encoding="utf-8"))
         topo["monitored_arcs"].append("H1:h1>s1")

@@ -1,0 +1,46 @@
+{
+  "question": "flow_bps / data_bps sur les arcs du service sous iperf3 5 Mbit/s (fenêtres valides, data_bps > 2 Mbit/s)",
+  "signale_par": "Kallel, relecture RSK-04 (#27)",
+  "revision_correctif": "29ae219",
+  "avant": {
+    "run_id": "ctl0203-A-01",
+    "config_hash": "sha256:cd731d891fcf6c09",
+    "par_arc": {
+      "s1->s2": {
+        "windows": 16,
+        "ratio_min": 0.757,
+        "ratio_median": 1.009,
+        "ratio_max": 1.524,
+        "u_ext_max": 0.1267
+      },
+      "s2->s4": {
+        "windows": 16,
+        "ratio_min": 0.769,
+        "ratio_median": 0.999,
+        "ratio_max": 1.54,
+        "u_ext_max": 0.1209
+      }
+    }
+  },
+  "apres": {
+    "run_id": "ctl02-flowfix-01",
+    "config_hash": "sha256:cd731d891fcf6c09",
+    "par_arc": {
+      "s1->s2": {
+        "windows": 16,
+        "ratio_min": 0.961,
+        "ratio_median": 1.004,
+        "ratio_max": 1.039,
+        "u_ext_max": 0.02
+      },
+      "s2->s4": {
+        "windows": 16,
+        "ratio_min": 0.966,
+        "ratio_median": 0.999,
+        "ratio_max": 1.035,
+        "u_ext_max": 0.0176
+      }
+    }
+  },
+  "u_ext": "max(data_bps - flow_bps, 0) / capacité (10 Mbit/s)"
+}

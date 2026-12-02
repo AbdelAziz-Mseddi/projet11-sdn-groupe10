@@ -40,3 +40,18 @@ Toutes les branches sont sondées, y compris la branche B inutilisée. L’écar
 PacketOut/PacketIn dans OVS, non vu par l’écho) est enregistré par arc dans
 `calibration.json` et retranché avec `P11_PROBE_OFFSETS_MS=results/ctl-02-03/calibration.json`.
 Dispersion p10–p90 d’environ ±0,7 ms.
+
+## Correctif `flow_bps` (relecture RSK-04, #27)
+
+Kallel a observé que `flow_bps / data_bps` variait de 0,76 à 1,35 sur les arcs du
+service : les octets des entrées de flux étaient divisés par l’intervalle du
+*port*, alors que la réponse de statistiques de flux n’arrive pas au même
+instant. Chaque entrée est maintenant rapportée à la variation de sa propre
+durée. Même essai iperf3 5 Mbit/s sur la branche A (`flow-bps-correctif.json`) :
+
+| Arc | flow/data avant (`ctl0203-A-01`) | flow/data après (`ctl02-flowfix-01`) | `u_ext` max avant → après |
+|---|---|---|---|
+| s1→s2 | 0,76 – 1,52 | 0,96 – 1,04 | 0,127 → 0,020 |
+| s2→s4 | 0,77 – 1,54 | 0,97 – 1,04 | 0,121 → 0,018 |
+
+Extrait de la trace : `metrics-flowfix-extrait.jsonl`.
