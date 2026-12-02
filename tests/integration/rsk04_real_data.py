@@ -52,6 +52,10 @@ L24 = {"s2->s4", "s4->s2"}
 RISK_SCHEMA = Draft202012Validator(
     json.loads((ROOT / "contracts" / "RiskSnapshot.schema.json").read_text(encoding="utf-8"))
 )
+# Keep the historical allowance scoped to this ordered migration pair.
+HISTORICAL_CONFIG_HASH_MIGRATIONS = frozenset({
+    ("sha256:cd731d891fcf6c09", "sha256:083f0d0cbb9c6c44"),
+})
 
 
 def windows(records: list[dict]) -> list[tuple[float, list[dict]]]:
@@ -96,24 +100,22 @@ def run(path: Path, strategy: str = "RD30") -> dict:
     }
 
 
-# COM-01 (2026-12-02) changed only config/topology.json's schema_version
-# (1.0-proposal -> collective-1.1).  Lab records made before that carry the
-# previous hash of the same network; see contracts/README.md.
-PRE_COM01_CONFIG_HASHES = frozenset({"sha256:cd731d891fcf6c09"})
-
-
 def contract_summary(r: dict) -> dict:
     service = r["service"]
     confirmed = sum(a["confirmed"] for s in r["steps"] for a in s["anomalies"].values())
+    record_hash = r["records"][0]["config_hash"]
+    catalogue_hash = r["catalogue_hash"]
+    exact_hash_match = record_hash == catalogue_hash
+    historically_compatible = (record_hash, catalogue_hash) in HISTORICAL_CONFIG_HASH_MIGRATIONS
     return {
         "run_id": r["records"][0]["run_id"],
         "file": str(r["path"].relative_to(ROOT)).replace("\\", "/"),
         "records": len(r["records"]),
         "windows": len(r["steps"]),
-        "config_hash_records": r["records"][0]["config_hash"],
-        "config_hash_catalogue": r["catalogue_hash"],
-        "config_hash_match": r["records"][0]["config_hash"] == r["catalogue_hash"]
-        or r["records"][0]["config_hash"] in PRE_COM01_CONFIG_HASHES,
+        "config_hash_records": record_hash,
+        "config_hash_catalogue": catalogue_hash,
+        "config_hash_match": exact_hash_match,
+        "config_hash_compatible": exact_hash_match or historically_compatible,
         "contract_errors": 0,  # a ContractError would have stopped the replay
         "metric_rejections": len(service.metric_rejections),
         "risk_rejections": len(service.memory.rejections),

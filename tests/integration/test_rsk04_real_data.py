@@ -6,6 +6,7 @@ adapter.  See ``rsk04_real_data.py``.
 """
 
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 import unittest
 
@@ -32,7 +33,12 @@ class Contracts(unittest.TestCase):
 
     def test_config_hash_is_the_lab_one_on_any_checkout(self):
         for run in RESULT["contracts"]:
-            self.assertTrue(run["config_hash_match"], run)
+            self.assertEqual(
+                run["config_hash_match"],
+                run["config_hash_records"] == run["config_hash_catalogue"],
+                run,
+            )
+            self.assertTrue(run["config_hash_compatible"], run)
 
     def test_benign_runs_raise_no_alert_and_keep_a_known_zero_risk(self):
         for run in RESULT["contracts"]:
@@ -82,6 +88,38 @@ class ServiceRemoval(unittest.TestCase):
         self.assertLess(iperf["steady_state_max_excess"], 0.10)
         self.assertEqual(len(iperf["inconsistent_window_times"]), 1)
         self.assertGreater(iperf["inconsistent_window_times"][0], real.IPERF_STEADY[1])
+
+
+class ConfigurationHashes(unittest.TestCase):
+    @staticmethod
+    def summary(record_hash, catalogue_hash):
+        service = SimpleNamespace(metric_rejections=[], memory=SimpleNamespace(rejections=[], states={}))
+        return real.contract_summary({
+            "service": service,
+            "records": [{"run_id": "test", "config_hash": record_hash}],
+            "steps": [],
+            "path": real.ROOT / "results" / "rsk-04" / "test.jsonl",
+            "catalogue_hash": catalogue_hash,
+            "schema_errors": 0,
+        })
+
+    def test_exact_hash_match_is_reported_separately_from_compatibility(self):
+        summary = self.summary("sha256:cd731d891fcf6c09", "sha256:cd731d891fcf6c09")
+        self.assertTrue(summary["config_hash_match"])
+        self.assertTrue(summary["config_hash_compatible"])
+
+    def test_only_the_known_migration_pair_is_historically_compatible(self):
+        migrated = self.summary("sha256:cd731d891fcf6c09", "sha256:083f0d0cbb9c6c44")
+        self.assertFalse(migrated["config_hash_match"])
+        self.assertTrue(migrated["config_hash_compatible"])
+
+        unrelated = self.summary("sha256:cd731d891fcf6c09", "sha256:0000000000000000")
+        self.assertFalse(unrelated["config_hash_match"])
+        self.assertFalse(unrelated["config_hash_compatible"])
+
+        reverse = self.summary("sha256:083f0d0cbb9c6c44", "sha256:cd731d891fcf6c09")
+        self.assertFalse(reverse["config_hash_match"])
+        self.assertFalse(reverse["config_hash_compatible"])
 
 
 if __name__ == "__main__":
