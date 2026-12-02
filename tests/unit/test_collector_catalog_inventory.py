@@ -49,7 +49,7 @@ class CatalogTest(unittest.TestCase):
         from controller.collector.catalog import config_hash
         raw = TOPOLOGY.read_bytes()
         self.assertEqual(config_hash(raw.replace(b"\n", b"\r\n")), config_hash(raw))
-        self.assertEqual(self.catalog.config_hash, "sha256:cd731d891fcf6c09")  # lab value
+        self.assertEqual(self.catalog.config_hash, "sha256:083f0d0cbb9c6c44")  # lab value
 
     def test_unknown_monitored_arc_is_rejected(self):
         topo = json.loads(TOPOLOGY.read_text(encoding="utf-8"))

@@ -279,7 +279,7 @@ def catalogue():
   endpoints=[dict(node=n,interface=f'{n}-eth{p}',port=p,dpid=f'{int(n[1:]):016x}' if n.startswith('s') else None) for n,p in [(a,ap),(b,bp)]]
   arcs=[dict(arc_id=f'{key}:{src}>{dst}',source=src,destination=dst,apply_at_egress=f'{src}-eth{port}',capacity_bps=cap,delay_ms=delay,loss_percent=0,jitter_ms=0,queue_limit_packets=queue) for src,port,dst in [(a,ap,b),(b,bp,a)]]
   links.append(dict(link_id=key,kind=kind,mtu_bytes=1500,endpoints=endpoints,directions=arcs))
- data=dict(schema_version='1.0-proposal',topology_id='p11-diamond-4s4h',revision=1,status='proposed_not_deployed',author=AUTHOR,date='2026-11-13',
+ data=dict(schema_version='collective-1.1',topology_id='p11-diamond-4s4h',revision=1,status='proposed_not_deployed',author=AUTHOR,date='2026-11-13',
   controller=dict(address='127.0.0.1',tcp_port=6653,connection_mode='out-of-band',application_candidate='OS-Ken',validated_version=None),
   address_plan=dict(network='10.11.0.0/24',broadcast='10.11.0.255',ipv6_in_scope=False),
   hosts=hosts,switches=switches,links=links,

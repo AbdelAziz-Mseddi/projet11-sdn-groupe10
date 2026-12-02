@@ -6,7 +6,7 @@ Ce module prépare les campagnes et analyse leurs journaux. Le dépôt fourni d�
 
 `plan.json` est le manifeste déterministe des 150 exécutions uniques. Chaque `run_id` inclut campagne, stratégie, profil et répétition. `config_hash` utilise maintenant la convention du collecteur CTL (`sha256:` + 16 premiers caractères du SHA-256 des octets exacts de `config/topology.json`) afin de pouvoir joindre les `MetricSnapshot`. `campaign_hash` identifie ensemble la topologie et la matrice. Les comparaisons RD-30 de B1 sont référencées par B2 et B3, sans être relancées. Les profils restent désignés par N, B, F6, F12, I et D ; ne pas inférer leur vérité terrain ou les arcs affectés sans une définition validée.
 
-Le `main` fourni porte maintenant `collective-1.1`. Le plan a été régénéré depuis ses octets actuels : `config_hash = sha256:cd731d891fcf6c09` et `campaign_hash = f899c96001e09a830f8817f24aed2428c36b2e6cdc84a53d8a3aae30fb3322ef`. Rejouer `python -m evaluation.manifest` si le catalogue ou les benchmarks changent. Le plan reste préparatoire; il ne gèle pas P5 et l’accord formel de COM-01 reste à consigner par les consommateurs.
+Le `main` fourni porte maintenant `collective-1.1`. Le plan a été régénéré depuis ses octets actuels : `config_hash = sha256:083f0d0cbb9c6c44` et `campaign_hash = be475ac9aa6ff9882d4e55a4dbd1425fa21b7e7ad038959934dcc8ec989ffee2`. Rejouer `python -m evaluation.manifest` si le catalogue ou les benchmarks changent. Le plan reste préparatoire; il ne gèle pas P5 et l’accord formel de COM-01 reste à consigner par les consommateurs.
 
 ```bash
 python -m evaluation.manifest

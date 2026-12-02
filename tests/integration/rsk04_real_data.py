@@ -96,6 +96,12 @@ def run(path: Path, strategy: str = "RD30") -> dict:
     }
 
 
+# COM-01 (2026-12-02) changed only config/topology.json's schema_version
+# (1.0-proposal -> collective-1.1).  Lab records made before that carry the
+# previous hash of the same network; see contracts/README.md.
+PRE_COM01_CONFIG_HASHES = frozenset({"sha256:cd731d891fcf6c09"})
+
+
 def contract_summary(r: dict) -> dict:
     service = r["service"]
     confirmed = sum(a["confirmed"] for s in r["steps"] for a in s["anomalies"].values())
@@ -106,7 +112,8 @@ def contract_summary(r: dict) -> dict:
         "windows": len(r["steps"]),
         "config_hash_records": r["records"][0]["config_hash"],
         "config_hash_catalogue": r["catalogue_hash"],
-        "config_hash_match": r["records"][0]["config_hash"] == r["catalogue_hash"],
+        "config_hash_match": r["records"][0]["config_hash"] == r["catalogue_hash"]
+        or r["records"][0]["config_hash"] in PRE_COM01_CONFIG_HASHES,
         "contract_errors": 0,  # a ContractError would have stopped the replay
         "metric_rejections": len(service.metric_rejections),
         "risk_rejections": len(service.memory.rejections),
