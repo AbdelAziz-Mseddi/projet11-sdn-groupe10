@@ -3,6 +3,7 @@
 import unittest
 
 from controller.collector.counters import (
+    arc_flow_baseline,
     FlowSample,
     PortSample,
     ProbeLedger,
@@ -155,6 +156,30 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(ledger.between(2, 3, 0.0, 9.0), (0, 0))
         ledger.forget_before(2.0)
         self.assertEqual(ledger.between(2, 2, 0.0, 9.0), (128, 2))
+
+
+class RouteChangeTest(unittest.TestCase):
+    """INT-02 lab run: the h1->h2 rule on s1 moves from port 2 (L12) to port 3
+    (L13) at a route change; OVS keeps its 180 MB counter and restarts its age."""
+
+    key = ("t0", 400, "h1->h2")
+
+    def test_rule_moving_to_another_port_is_not_counted_from_zero(self):
+        switch_prev = {self.key: FlowSample(self.key, 180_000_000, 0, 286.0)}  # was on port 2
+        moved = {self.key: FlowSample(self.key, 181_250_000, 0, 0.05)}          # now on port 3
+        # arc s1->s3 (port 3): never had the rule before
+        prev_l13 = arc_flow_baseline(switch_prev, set(), moved)
+        fr = flow_rate(prev_l13, moved, 2.0)
+        self.assertAlmostEqual(fr.flow_bps, 5_000_000.0)  # not 725 Mbit/s
+        self.assertIn("flow_entry_readded", fr.flags)
+        # arc s1->s2 (port 2): the rule left
+        prev_l12 = arc_flow_baseline(switch_prev, {self.key}, {})
+        fr12 = flow_rate(prev_l12, {}, 2.0)
+        self.assertEqual(fr12.flow_bps, 0.0)
+        self.assertIn("flow_entry_removed", fr12.flags)
+
+    def test_first_reply_has_no_baseline(self):
+        self.assertIsNone(arc_flow_baseline(None, set(), {}))
 
 
 if __name__ == "__main__":
