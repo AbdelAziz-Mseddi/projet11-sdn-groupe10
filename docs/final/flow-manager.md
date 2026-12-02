@@ -5,8 +5,8 @@ Contribution de Nour Chachia · Groupe 10 · Tâches FM-01 à FM-05
 **État :** installateur de règles et point de lancement du contrôleur codés,
 vérifiés par tests unitaires et exécutés dans la VM du laboratoire. Les règles
 de référence A et B ont été vérifiées séparément sur le réseau émulé (INT-01).
-Un pilote intégré du profil D (B1-Q-D-r03, EVA-02) a installé trois générations
-réelles A → B → A. La campagne complète n’est pas encore exécutée ; aucun
+Deux pilotes intégrés du profil D (EVA-02) ont installé des générations réelles
+A → B → A dans une même session. La campagne complète n’est pas encore exécutée ; aucun
 résultat de performance n’est présenté ici.
 
 ## Rôle du Flow Manager
@@ -151,6 +151,15 @@ rollback et contenu de `ROLLED_BACK`, et le câblage de la boucle FM-05.
 | A | 3/3 dans chaque sens | L12 et L24 | 259 reçus, 0 perdu |
 | B | 3/3 dans chaque sens | L13 et L34 | 259 reçus, 0 perdu |
 
+Les journaux OS-Ken montrent `controller.flow_manager.app` chargé dans les deux
+sessions, avec la configuration `sha256:cd731d891fcf6c09`. Cet essai prouve
+que FM-01 installe des routes fonctionnelles sur A et sur B, et que FM-02
+maintient `h3 → h4` sur L24 dans les deux configurations. Chaque branche a été
+testée dans une session distincte : il ne montre pas de bascule. L’essai
+`essai-osken.json` du 27 novembre (adaptateur de test, `sha256:d05ba9bb83908da7`)
+ne concerne pas le Flow Manager. Les bascules dans une même session sont
+démontrées par les pilotes EVA-02 ci-dessous.
+
 **Pilote intégré · EVA-02, profil D** ([results/eva-02/real-run-B1-Q-D-r03](../../results/eva-02/real-run-B1-Q-D-r03/README.md),
 stratégie Q, configuration `sha256:cd731d891fcf6c09`, L24 coupé à 60,27 s et
 rétabli à 120,49 s) :
@@ -165,7 +174,30 @@ La bascule vers B est active environ 1,1 s après la coupure de L24. Aucun
 rollback n’a été nécessaire. Ces durées viennent d’un seul essai et ne
 constituent pas une mesure statistique.
 
+**Pilote Q–D de 300 s sur `main`** ([results/eva-02/pilote-q-d-main](../../results/eva-02/pilote-q-d-main/README.md),
+2 décembre 2026, révision `66d5fa9`, run `B1-Q-D-r01`, configuration
+`sha256:cd731d891fcf6c09`) : 17 décisions, 17 installations.
+
+| Génération | Raison | Décision (s) | Confirmation (s) | Branche | Compteurs OpenFlow ensuite |
+|---|---|---|---|---|---|
+| 5 | `OPTIM_GAIN` | 56,212 | 56,220 | A | — |
+| 6 | `PHYS_FAILURE` (L24 coupé à 60,067 s) | 60,213 | 60,221 | B | Paquets sur `s3` dans les deux sens |
+| 7 | `OPTIM_GAIN` (L24 rétabli à 120,063 s) | 128,212 | 128,221 | A | Paquets sur `s2` dans les deux sens |
+
+Le chemin B est confirmé 0,15 s après la coupure, et chaque installation se
+termine environ 9 ms après sa décision. Les compteurs OpenFlow lus après les
+bascules confirment, de l’extérieur du Flow Manager, que le service emprunte
+bien la branche annoncée. Le débit reçu par `iperf3` est de 4,999 Mbit/s en
+moyenne sur l’essai.
+
 ## Limites et travail restant
+
+- **Nombre de bascules du pilote de 300 s.** Sans trafic perturbateur, le
+  routeur a demandé quatre bascules d’optimisation avant la coupure et dix
+  après le rétablissement. Le Flow Manager les a installées comme demandé, mais
+  ce nombre est élevé pour un profil sans perturbation : il reste à vérifier,
+  avec le routage et la collecte, s’il persiste sur `main` après le correctif
+  `flow_bps` de la PR #28 (postérieur à ce pilote).
 
 - **Vérification du service.** `verification_status = PASSED` signifie que les
   barrières de préparation et d’activation ont été reçues. Le Flow Manager ne
