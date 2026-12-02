@@ -157,20 +157,42 @@ def stop() -> None:
     """Stop the owner process; its context manager verifies Mininet cleanup."""
     _require_root()
     run_id, raw_dir, _, _ = _run_context()
-    if not _socket_path(run_id).exists():
-        return  # start may have failed before the owner socket was ready.
-    _request(run_id, "stop", timeout=20.0)
     status_path = raw_dir / OWNER_STATUS
+    socket_path = _socket_path(run_id)
+    if not socket_path.exists():
+        status = _read_owner_status(status_path)
+        if status is None:
+            return  # start may have failed before the owner recorded its state.
+        if status.get("status") == "failed":
+            raise RuntimeError(status.get("error", "Mininet owner failed"))
+        if status.get("status") == "completed":
+            return
+        raise RuntimeError(
+            f"Mininet owner socket is missing while owner status is {status.get('status')!r}"
+        )
+    _request(run_id, "stop", timeout=20.0)
     deadline = time.monotonic() + 20.0
     while time.monotonic() < deadline:
-        if status_path.is_file():
-            status = json.loads(status_path.read_text(encoding="utf-8"))
+        status = _read_owner_status(status_path)
+        if status is not None:
             if status.get("status") == "failed":
                 raise RuntimeError(status.get("error", "Mininet owner cleanup failed"))
             if status.get("status") == "completed":
                 return
         time.sleep(0.1)
     raise RuntimeError(f"Mininet owner did not finish cleanly; inspect {raw_dir / 'mininet-adapter.log'}")
+
+
+def _read_owner_status(status_path: Path) -> dict | None:
+    try:
+        status = json.loads(status_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Mininet owner status is unreadable: {status_path}: {exc}") from exc
+    if not isinstance(status, dict) or not isinstance(status.get("status"), str):
+        raise RuntimeError(f"Mininet owner status is malformed: {status_path}")
+    return status
 
 
 def _request(run_id: str, command: str, *, timeout: float = 5.0) -> dict:

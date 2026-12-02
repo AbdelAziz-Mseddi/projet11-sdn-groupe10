@@ -52,12 +52,26 @@ class EvaluationRunnerTests(unittest.TestCase):
                 "assert os.environ['P11_T0_MONOTONIC_S'] == os.environ['EVAL_T0_MONOTONIC_S']"
             )
             shared_duration = "assert os.environ['EVAL_DURATION_S'] == '0.04'"
+            stop_code = clean_profile + shared_clock
+            if mode == "owner_failed_no_socket":
+                stop_code = (
+                    "import json, os, pathlib; "
+                    "from evaluation.runner import mininet_d_adapter as a; "
+                    "raw=pathlib.Path(os.environ['EVAL_RAW_DIR']); "
+                    "(raw/a.OWNER_STATUS).write_text(json.dumps({"
+                    "'status':'failed','error':'simulated owner crash'})); "
+                    "a._require_root=lambda: None; "
+                    "a._run_context=lambda: (os.environ['EVAL_RUN_ID'], raw, "
+                    "os.environ['EVAL_CONFIG_HASH'], {}); "
+                    "a._socket_path=lambda run_id: raw/'missing.sock'; "
+                    "a.stop()"
+                )
             hooks = {
                 "prepare": clean_profile + "assert 'P11_T0_MONOTONIC_S' not in os.environ",
                 "start": clean_profile + shared_clock + "; " + shared_duration + "; " + start_code,
                 "inject": "import os; assert os.environ['EVAL_PROFILE'] == 'N'; " + shared_clock,
                 "recover": clean_profile + shared_clock,
-                "stop": clean_profile + shared_clock,
+                "stop": stop_code,
             }
             command = [sys.executable, "-m", "evaluation.runner.run",
                        "--plan", str(plan), "--results", str(results), "--run-id", "pilot"]
@@ -100,6 +114,11 @@ class EvaluationRunnerTests(unittest.TestCase):
         manifest = self.run_fake_pilot("invalid_metrics_utf8")
         self.assertEqual(manifest["status"], "failed_validation")
         self.assertTrue(manifest["validation_errors"])
+
+    def test_cli_fails_cleanup_when_owner_failed_and_socket_is_missing(self):
+        manifest = self.run_fake_pilot("owner_failed_no_socket")
+        self.assertEqual(manifest["status"], "failed_cleanup")
+        self.assertIn("simulated owner crash", manifest["cleanup_error"])
 
 
 if __name__ == "__main__":

@@ -79,6 +79,33 @@ class MininetDAdapterTests(unittest.TestCase):
                     Path(directory), "adapter-unit-run", "sha256:expected", timeout_s=0
                 )
 
+    def test_stop_propagates_failed_owner_status_when_socket_is_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Path(directory)
+            env = self.context(raw)
+            (raw / adapter.OWNER_STATUS).write_text(
+                json.dumps({"status": "failed", "error": "simulated owner crash"}),
+                encoding="utf-8",
+            )
+            with patch.object(adapter, "_require_root"), \
+                    patch.object(adapter, "_run_context", return_value=(
+                        env["EVAL_RUN_ID"], raw, env["EVAL_CONFIG_HASH"], {},
+                    )), \
+                    patch.object(adapter, "_socket_path", return_value=raw / "missing.sock"):
+                with self.assertRaisesRegex(RuntimeError, "simulated owner crash"):
+                    adapter.stop()
+
+    def test_stop_allows_no_owner_state_when_start_failed_before_owner_start(self):
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Path(directory)
+            env = self.context(raw)
+            with patch.object(adapter, "_require_root"), \
+                    patch.object(adapter, "_run_context", return_value=(
+                        env["EVAL_RUN_ID"], raw, env["EVAL_CONFIG_HASH"], {},
+                    )), \
+                    patch.object(adapter, "_socket_path", return_value=raw / "missing.sock"):
+                adapter.stop()
+
     def test_socket_path_is_short_and_keyed_by_run_id(self):
         first = adapter._socket_path("a" * 1000)
         if os.name == "posix":
