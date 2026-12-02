@@ -1,0 +1,7 @@
+# Force LF in every checkout so that hashed files (config/topology.json ->
+# config_hash, campaign_hash) give the same fingerprint on Windows and Linux.
+* text=auto eol=lf
+
+*.pdf  binary
+*.xlsx binary
+*.png  binary
