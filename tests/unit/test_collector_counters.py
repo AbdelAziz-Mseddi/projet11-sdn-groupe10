@@ -69,6 +69,28 @@ class FlowRateTest(unittest.TestCase):
         cur = {self.key_tcp: FlowSample(self.key_tcp, 101_000, 70, 52.0), self.key_udp: FlowSample(self.key_udp, 25_000, 20, 52.0)}
         self.assertAlmostEqual(flow_rate(prev, cur, 2.0).flow_bps, 8 * 125_000 / 2.0)
 
+    def test_flow_rate_uses_entry_interval_not_port_interval(self):
+        # RSK-04 review: 5 Mbit/s service, flow reply covers 1.52 s while the
+        # port interval is 2.0 s -> the old code reported 0.76 x the real rate.
+        key = self.key_tcp
+        prev = {key: FlowSample(key, 1_000_000, 800, 50.00)}
+        cur = {key: FlowSample(key, 1_000_000 + 950_000, 1_430, 51.52)}  # 5 Mbit/s over 1.52 s
+        fr = flow_rate(prev, cur, 2.0)
+        self.assertAlmostEqual(fr.flow_bps, 5_000_000.0)
+
+    def test_entries_with_different_intervals_are_summed_as_rates(self):
+        a, b = self.key_tcp, self.key_udp
+        prev = {a: FlowSample(a, 0, 0, 10.0), b: FlowSample(b, 0, 0, 10.0)}
+        cur = {a: FlowSample(a, 250_000, 0, 12.0), b: FlowSample(b, 150_000, 0, 11.5)}
+        self.assertAlmostEqual(flow_rate(prev, cur, 2.0).flow_bps, 1_000_000.0 + 800_000.0)
+
+    def test_same_entry_sample_twice_is_unknown(self):
+        key = self.key_tcp
+        same = {key: FlowSample(key, 10, 1, 5.0)}
+        fr = flow_rate(same, same, 2.0)
+        self.assertIsNone(fr.flow_bps)
+        self.assertEqual(fr.flags, ("flow_no_new_sample",))
+
     def test_service_on_other_branch_is_measured_zero(self):
         fr = flow_rate({}, {}, 2.0)
         self.assertEqual(fr.flow_bps, 0.0)
@@ -77,7 +99,8 @@ class FlowRateTest(unittest.TestCase):
     def test_new_generation_entry_counts_since_install(self):
         cur = {self.key_tcp: FlowSample(self.key_tcp, 40_000, 30, 0.8)}
         fr = flow_rate({}, cur, 2.0)
-        self.assertAlmostEqual(fr.flow_bps, 8 * 40_000 / 2.0)
+        # installed 0.8 s ago: its rate is over its own lifetime, not the 2 s port interval
+        self.assertAlmostEqual(fr.flow_bps, 8 * 40_000 / 0.8)
         self.assertIn("flow_entry_new", fr.flags)
 
     def test_unbaselined_or_replaced_entry_is_unknown(self):
