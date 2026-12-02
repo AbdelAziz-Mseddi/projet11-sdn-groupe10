@@ -125,7 +125,7 @@ def compile_generation(decision: Mapping[str, object], topology: Mapping[str, ob
         operation = GenerationOperation(
             switch=rule.switch,
             rule=_generation_rule(rule, generation),
-            command="modify_strict" if _is_service_entry(rule) else "add",
+            command="add",
         )
         (activate if _is_service_entry(rule) else prepare).append(operation)
     if not prepare or not activate:

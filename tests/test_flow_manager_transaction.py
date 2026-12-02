@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock, call, patch
 
 from jsonschema import Draft202012Validator
 
@@ -17,6 +19,13 @@ from controller.flow_manager.transaction import (
     rolled_back_result,
     unavailable_result,
 )
+
+try:
+    from controller.flow_manager.app import FlowManagerApp
+except ModuleNotFoundError as exc:
+    if exc.name != "os_ken":
+        raise
+    FlowManagerApp = None
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +51,47 @@ def decision(branch: str = "B", generation: int = 7, *, reason: str = "OPTIM_GAI
     }
 
 
+@unittest.skipIf(FlowManagerApp is None, "OS-Ken is required for adapter tests")
+class FlowManagerAdapterTests(unittest.TestCase):
+    def test_install_result_clock_uses_collector_origin(self) -> None:
+        app = FlowManagerApp()
+        with (
+            patch("controller.flow_manager.app.time.monotonic", return_value=125.0),
+            patch("controller.flow_manager.app.app_manager.lookup_service_brick",
+                  return_value=SimpleNamespace(t0=120.0)),
+        ):
+            self.assertEqual(app._run_time(), 5.0)
+
+    def test_timeout_restores_downstream_then_entries_before_confirmation(self) -> None:
+        app = FlowManagerApp()
+        app.generation_transaction = GenerationTransaction.from_decision(
+            decision("A", generation=1), topology(), 10.0
+        )
+        app.generation_previous = ("A", 0, 0x1101)
+        actions = Mock()
+        with (
+            patch.object(app, "_restore_previous_rules", actions.restore),
+            patch.object(app, "_delete_service_cookie", actions.delete),
+            patch.object(app, "_send_rollback_barriers", actions.barriers),
+            patch.object(app, "_record_install_result", actions.record),
+            patch.object(app, "_run_time", return_value=12.0),
+        ):
+            app._generation_timeout(1)
+            self.assertEqual(actions.mock_calls, [
+                call.restore("A", 0x1101, entries=False), call.barriers(),
+            ])
+            app._advance_rollback()
+            self.assertEqual(actions.mock_calls[2:], [
+                call.restore("A", 0x1101, entries=True),
+                call.delete(generation_cookie(0x1101, 1)), call.barriers(),
+            ])
+            app._advance_rollback()
+            result = actions.record.call_args.args[0]
+        self.assertEqual(result["status"], "ROLLED_BACK")
+        self.assertEqual(result["active_generation"], 0)
+        INSTALL_RESULT_SCHEMA.validate(result)
+
+
 class GenerationPlanTests(unittest.TestCase):
     def test_prepares_downstream_rules_before_two_entries(self) -> None:
         plan = compile_generation(decision(), topology())
@@ -49,7 +99,7 @@ class GenerationPlanTests(unittest.TestCase):
         self.assertEqual(plan.branch, "B")
         self.assertEqual({item.switch for item in plan.activate}, {"s1", "s4"})
         self.assertEqual(len(plan.activate), 6)  # TCP, UDP and ICMP in both directions
-        self.assertTrue(all(item.command == "modify_strict" for item in plan.activate))
+        self.assertTrue(all(item.command == "add" for item in plan.activate))
         self.assertFalse(any(item.switch == "s1" and item.rule.match["in_port"] == 1 for item in plan.prepare))
         self.assertFalse(any(item.switch == "s4" and item.rule.match["in_port"] == 3 for item in plan.prepare))
         self.assertTrue(all(item.command == "add" for item in plan.prepare))
