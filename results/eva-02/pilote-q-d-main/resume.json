@@ -1,0 +1,109 @@
+{
+  "revision": "66d5fa971474ea5112dc190bd3caeb6cdbf99aa9",
+  "run_id": "B1-Q-D-r01",
+  "config_hash": "sha256:cd731d891fcf6c09",
+  "duration_s": 300,
+  "elapsed_s": 300.372,
+  "status": "completed",
+  "adapter_status": "completed",
+  "status_clean": true,
+  "branch_at_cut": "A",
+  "physical_failover_confirmed": true,
+  "first_return_to_a_after_restore": {
+    "generation": 7,
+    "branch": "A",
+    "reason": "OPTIM_GAIN",
+    "decision_s": 128.212,
+    "confirmation_s": 128.221
+  },
+  "changes_before_cut": 4,
+  "changes_during_cut": 1,
+  "changes_after_restore": 10,
+  "collection": {
+    "link_id": "L24",
+    "cut_at_s": 60.066814,
+    "restore_at_s": 120.062913,
+    "cut_link_directions": [
+      "s2->s4",
+      "s4->s2"
+    ],
+    "other_arcs": 6,
+    "windows_in_cut": 28,
+    "complete_windows_in_cut": 28,
+    "incomplete_windows_in_cut": [],
+    "publication_gaps_in_cut": [],
+    "publication_gaps_in_recovery": [],
+    "cut_link_records": 56,
+    "cut_link_flagged_link_down": 56,
+    "other_records": 168,
+    "other_valid": 168,
+    "other_valid_ratio": 1.0,
+    "other_with_global_flags": 0,
+    "recovery_windows": 3,
+    "recovered_valid": 6,
+    "recovery_records": 6,
+    "verdict": "expected_failure"
+  },
+  "iperf_received_mbps": 4.999,
+  "record_counts": {
+    "metrics": 1192,
+    "anomalies": 1192,
+    "risk": 1490,
+    "decisions": 17,
+    "installs": 17
+  },
+  "branches": [
+    {
+      "generation": 5,
+      "branch": "A",
+      "reason": "OPTIM_GAIN",
+      "decision_s": 56.212,
+      "confirmation_s": 56.22
+    },
+    {
+      "generation": 6,
+      "branch": "B",
+      "reason": "PHYS_FAILURE",
+      "decision_s": 60.213,
+      "confirmation_s": 60.221
+    },
+    {
+      "generation": 7,
+      "branch": "A",
+      "reason": "OPTIM_GAIN",
+      "decision_s": 128.212,
+      "confirmation_s": 128.221
+    }
+  ],
+  "path_counter_samples": [
+    {
+      "generation": 6,
+      "branch": "B",
+      "ovs_elapsed_approx_s": 67.93,
+      "ingress_packets": {
+        "s1": 26324,
+        "s4": 13755
+      },
+      "transit": "s3",
+      "transit_packets": [
+        3323,
+        1754
+      ]
+    },
+    {
+      "generation": 7,
+      "branch": "A",
+      "ovs_elapsed_approx_s": 131.24,
+      "ingress_packets": {
+        "s1": 53659,
+        "s4": 28196
+      },
+      "transit": "s2",
+      "transit_packets": [
+        1092,
+        575
+      ]
+    }
+  ],
+  "source_archive_sha256": "9c1b522327d8566c5719ccceae68343b98a911fb131ae6293e22047fb4223561"
+}
