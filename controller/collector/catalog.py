@@ -79,9 +79,14 @@ class Catalog:
 
 
 def config_hash(raw: bytes) -> str:
-    """Stable short hash of the catalogue bytes, carried in every snapshot."""
+    """Stable short hash of the catalogue bytes, carried in every snapshot.
 
-    return "sha256:" + hashlib.sha256(raw).hexdigest()[:16]
+    Computed on LF line endings (the bytes stored in Git), like
+    ``controller.qos.catalog.catalogue_hash``: a Windows checkout with CRLF
+    keeps the same identity as the Linux lab.
+    """
+
+    return "sha256:" + hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()[:16]
 
 
 def load_catalog(path: str | Path) -> Catalog:
