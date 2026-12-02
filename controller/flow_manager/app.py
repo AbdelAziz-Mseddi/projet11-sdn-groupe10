@@ -1,10 +1,4 @@
-"""OS-Ken adapter for the FM-01/FM-02 reference rules.
-
-The application installs one selected A or B baseline only after all four
-expected OpenFlow 1.3 switches connect.  It does not make routing decisions,
-change generations, or claim a verified installation result; those behaviours
-belong to FM-03 and FM-04.
-"""
+"""Install the reference plan and coordinate service generations in OS-Ken."""
 
 from __future__ import annotations
 
@@ -68,6 +62,7 @@ class FlowManagerApp(app_manager.OSKenApp):
         self.active_service_cookie = reference_cookie("service")
         self.generation_previous: tuple[str, int, int] | None = None
         self.started = False
+        self.start_time = time.monotonic()
         LOG.info("reference branch=%s awaiting switches=%s", branch, sorted(self.dpids))
 
     @set_ev_cls(ofp_event.EventOFPStateChange, [MAIN_DISPATCHER, DEAD_DISPATCHER])
@@ -102,7 +97,7 @@ class FlowManagerApp(app_manager.OSKenApp):
         if key in self.rollback_barriers:
             self.rollback_barriers.remove(key)
             if not self.rollback_barriers:
-                self._finish_rollback()
+                self._advance_rollback()
             return
         if key in self.cleanup_barriers:
             self.cleanup_barriers.remove(key)
@@ -187,9 +182,9 @@ class FlowManagerApp(app_manager.OSKenApp):
         if set(self.datapaths) != set(self.dpids.values()):
             raise FlowPlanError("All expected switches must be connected before installation.")
 
-        started = time.monotonic()
+        started = self._run_time()
         if decision.get("reason") == "NO_PATH":
-            return self._record_install_result(unavailable_result(decision, started, time.monotonic()))
+            return self._record_install_result(unavailable_result(decision, started, self._run_time()))
 
         self.generation_transaction = GenerationTransaction.from_decision(
             decision, self.topology, started
@@ -214,14 +209,9 @@ class FlowManagerApp(app_manager.OSKenApp):
         affected = transaction.affected_switches()
         for switch in affected:
             datapath = self.datapaths[self.dpids[switch]]
-            ofproto, parser = datapath.ofproto, datapath.ofproto_parser
+            parser = datapath.ofproto_parser
             for operation in (item for item in operations if item.switch == switch):
-                command = (
-                    ofproto.OFPFC_MODIFY_STRICT
-                    if operation.command == "modify_strict"
-                    else ofproto.OFPFC_ADD
-                )
-                self._send_forward_flowmod(datapath, operation.rule, command)
+                self._add_service_rule(datapath, operation.rule)
             barrier = parser.OFPBarrierRequest(datapath)
             datapath.set_xid(barrier)
             self.generation_barriers.add((datapath.id, barrier.xid))
@@ -241,7 +231,7 @@ class FlowManagerApp(app_manager.OSKenApp):
         if phase is TransactionPhase.ACTIVATE:
             self._send_generation_phase()
             return
-        result = transaction.success_result(time.monotonic())
+        result = transaction.success_result(self._run_time())
         previous = self.generation_previous
         self.active_branch = transaction.plan.branch
         self.active_generation = transaction.plan.generation
@@ -258,13 +248,12 @@ class FlowManagerApp(app_manager.OSKenApp):
             self._begin_rollback("BARRIER_TIMEOUT", "Timed out waiting for OpenFlow barriers")
 
     def _begin_rollback(self, error_code: str, error_message: str) -> None:
-        """Restore service entries, then delete only the failed service cookie."""
+        """Restore the old path before removing the failed service cookie."""
 
         transaction = self.generation_transaction
         previous = self.generation_previous
         if transaction is None or previous is None or self.rollback_context is not None:
             return
-        phase = transaction.phase
         self.generation_transaction = None
         self.generation_previous = None
         self.generation_barriers.clear()
@@ -274,21 +263,23 @@ class FlowManagerApp(app_manager.OSKenApp):
             "previous": previous,
             "error_code": error_code,
             "error_message": error_message,
+            "phase": TransactionPhase.PREPARE,
+            "failed_cookie": generation_cookie(reference_cookie("service"), transaction.plan.generation),
         }
-        if phase is TransactionPhase.ACTIVATE:
-            self._restore_previous_entries(previous[0], previous[2])
-        self._delete_service_cookie(generation_cookie(reference_cookie("service"), transaction.plan.generation))
+        # An ADD on the same match and priority may have replaced the old
+        # downstream rule even when the new generation never activated.
+        self._restore_previous_rules(previous[0], previous[2], entries=False)
         self._send_rollback_barriers()
         LOG.warning("generation=%d rollback started: %s", transaction.plan.generation, error_code)
 
-    def _restore_previous_entries(self, branch: str, cookie: int) -> None:
+    def _restore_previous_rules(self, branch: str, cookie: int, *, entries: bool) -> None:
         for spec in build_reference_plan(self.topology, branch).rules_for("service"):
-            if not self._is_service_entry(spec):
+            if self._is_service_entry(spec) != entries:
                 continue
             datapath = self.datapaths[self.dpids[spec.switch]]
             encoded = encode_rule(spec)
             restored = encoded.__class__(cookie, encoded.priority, encoded.match, encoded.out_port)
-            self._send_forward_flowmod(datapath, restored, datapath.ofproto.OFPFC_MODIFY_STRICT)
+            self._add_service_rule(datapath, restored)
 
     def _delete_service_cookie(self, cookie: int) -> None:
         for datapath in self.datapaths.values():
@@ -312,15 +303,21 @@ class FlowManagerApp(app_manager.OSKenApp):
             self.rollback_barriers.add((datapath.id, barrier.xid))
             datapath.send_msg(barrier)
 
-    def _finish_rollback(self) -> None:
+    def _advance_rollback(self) -> None:
         context = self.rollback_context
         if context is None:
             return
-        branch, generation, _cookie = context["previous"]  # type: ignore[misc]
+        branch, generation, cookie = context["previous"]  # type: ignore[misc]
+        if context["phase"] is TransactionPhase.PREPARE:
+            context["phase"] = TransactionPhase.ACTIVATE
+            self._restore_previous_rules(branch, cookie, entries=True)
+            self._delete_service_cookie(int(context["failed_cookie"]))
+            self._send_rollback_barriers()
+            return
         result = rolled_back_result(
             context["decision"],  # type: ignore[arg-type]
             float(context["start_time"]),
-            time.monotonic(),
+            self._run_time(),
             active_generation=generation,
             active_paths=self._paths_for_branch(branch),
             error_code=str(context["error_code"]),
@@ -339,7 +336,9 @@ class FlowManagerApp(app_manager.OSKenApp):
             self.cleanup_barriers.add((datapath.id, barrier.xid))
             datapath.send_msg(barrier)
 
-    def _send_forward_flowmod(self, datapath, rule, command: int) -> None:
+    def _add_service_rule(self, datapath, rule) -> None:
+        # Replacing an exact match with ADD also installs the new cookie.
+        # MODIFY_STRICT leaves the installed cookie behind for cleanup to delete.
         ofproto, parser = datapath.ofproto, datapath.ofproto_parser
         instructions = [
             parser.OFPInstructionActions(
@@ -350,13 +349,17 @@ class FlowManagerApp(app_manager.OSKenApp):
         datapath.send_msg(
             parser.OFPFlowMod(
                 datapath,
-                command=command,
+                command=ofproto.OFPFC_ADD,
                 cookie=rule.cookie,
                 priority=rule.priority,
                 match=parser.OFPMatch(**rule.match),
                 instructions=instructions,
             )
         )
+
+    def _run_time(self) -> float:
+        collector = app_manager.lookup_service_brick("CollectorApp")
+        return time.monotonic() - getattr(collector, "t0", self.start_time)
 
     @staticmethod
     def _is_service_entry(rule: RuleSpec) -> bool:
