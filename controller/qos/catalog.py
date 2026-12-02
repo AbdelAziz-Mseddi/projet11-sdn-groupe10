@@ -57,7 +57,7 @@ def catalogue_hash(raw: bytes) -> str:
     Same form as the collector (``sha256:`` + 16 hex digits) computed on LF
     bytes, i.e. the bytes stored in Git.  Without this, a Windows checkout
     (``core.autocrlf``) hashes CRLF bytes and the same configuration gets
-    another identity than in the Linux lab (``sha256:cd731d891fcf6c09``).
+    another identity than in the Linux lab.
     """
 
     return "sha256:" + hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()[:16]

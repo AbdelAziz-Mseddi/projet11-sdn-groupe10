@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0-proposal",
+  "schema_version": "collective-1.1",
   "topology_id": "p11-diamond-4s4h",
   "revision": 2,
   "status": "design_baseline_not_deployed",
