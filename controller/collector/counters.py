@@ -223,3 +223,25 @@ def entries_for_arc(
     """
 
     return {sample.key: sample for match, port, sample in flows if port == out_port and classifier(match)}
+
+
+def arc_flow_baseline(
+    switch_previous: Mapping[tuple, FlowSample] | None,
+    arc_previous_keys: set,
+    current_arc: Mapping[tuple, FlowSample],
+) -> dict[tuple, FlowSample] | None:
+    """Previous samples to compare an arc's current service entries with.
+
+    They come from the **switch's** previous reply, whatever the output port:
+    when the route changes, the Flow Manager re-adds the same rule (same match)
+    with another output port and OVS keeps its byte counter.  Looking only at
+    the arc's own previous entries made that rule look new and counted every
+    byte since the start of the run (INT-02 lab run: 145 to 736 Mbit/s spikes).
+    Entries that left the arc are kept so ``flow_entry_removed`` is still set.
+    """
+
+    if switch_previous is None:
+        return None
+    keys = set(current_arc) | set(arc_previous_keys)
+    return {key: switch_previous[key] for key in keys if key in switch_previous}
+
