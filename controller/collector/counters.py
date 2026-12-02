@@ -126,7 +126,8 @@ def flow_rate(
     * no service entry on this arc in both samples -> 0 bit/s (the service is
       on the other branch; this is a real, valid zero);
     * an entry that appeared since the previous sample (``duration <=
-      interval``) contributes ``bytes / duration``;
+      interval``) contributes ``bytes / interval``: all its bytes fall in this
+      window, and its own lifetime is too short to divide by reliably;
     * an entry whose counter went backwards or that appeared without being new
       makes the value unknown (``None``) instead of a wrong number.
     """
@@ -139,8 +140,11 @@ def flow_rate(
         prev = previous.get(key)
         if prev is None:
             if cur.duration_s <= interval_s + _DURATION_EPS:
-                if cur.duration_s > _DURATION_EPS:
-                    rate_bps += 8.0 * cur.byte_count / cur.duration_s
+                # All its bytes arrived inside this window: average them over
+                # the window, like data_bps.  Dividing by the entry's own (very
+                # short) lifetime gave 100+ Mbit/s spikes for 5 Mbit/s at each
+                # route change on the lab (INT-02 run B1-Q-D-r01).
+                rate_bps += 8.0 * cur.byte_count / interval_s
                 flags.append("flow_entry_new")
                 continue
             return FlowRate(None, ("flow_entry_unbaselined",))
