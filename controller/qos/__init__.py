@@ -1,6 +1,6 @@
 """Coût QoS par arc avec retrait du service (RSK-01). Fonctions pures."""
 
-from .catalog import TransitArc, load_topology, load_transit_arcs, transit_arcs
+from .catalog import TransitArc, catalogue_hash, load_topology, load_transit_arcs, transit_arcs
 from .cost import (
     LAMBDA_RISK,
     STATUS_DOWN,
@@ -23,6 +23,7 @@ __all__ = [
     "STATUS_OK",
     "TransitArc",
     "arc_weight",
+    "catalogue_hash",
     "cost_from_metric",
     "costs_equal",
     "load_topology",

@@ -51,9 +51,21 @@ def transit_arcs(topology: Mapping[str, object]) -> dict[str, TransitArc]:
     return arcs
 
 
+def catalogue_hash(raw: bytes) -> str:
+    """``config_hash`` of the catalogue, independent of the checkout's line endings.
+
+    Same form as the collector (``sha256:`` + 16 hex digits) computed on LF
+    bytes, i.e. the bytes stored in Git.  Without this, a Windows checkout
+    (``core.autocrlf``) hashes CRLF bytes and the same configuration gets
+    another identity than in the Linux lab (``sha256:cd731d891fcf6c09``).
+    """
+
+    return "sha256:" + hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()[:16]
+
+
 def load_topology(path: str | Path = DEFAULT_TOPOLOGY) -> tuple[dict, str]:
     raw = Path(path).read_bytes()
-    return json.loads(raw), "sha256:" + hashlib.sha256(raw).hexdigest()[:16]
+    return json.loads(raw), catalogue_hash(raw)
 
 
 def load_transit_arcs(path: str | Path = DEFAULT_TOPOLOGY) -> dict[str, TransitArc]:

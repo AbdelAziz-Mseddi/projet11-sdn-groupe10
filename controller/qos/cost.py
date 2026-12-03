@@ -30,10 +30,13 @@ LOSS_REF = 0.05
 COST_DECIMALS = 6
 COMPARE_TOLERANCE = 1e-9
 LAMBDA_RISK = 0.5  # initial value for the risk strategies; Q uses 0
-# flow_bps may exceed data_bps by measurement jitter (both counters are read at
-# slightly different instants).  Beyond this relative margin the counters are
-# declared inconsistent instead of silently clipping the difference.
-FLOW_EXCESS_TOLERANCE = 0.05
+# flow_bps may exceed data_bps by measurement jitter (flow and port counters are
+# read at slightly different instants).  Beyond this relative margin the
+# counters are declared inconsistent instead of silently clipping the
+# difference.  Calibrated on the real lab run ctl0203-A-01 (iperf3 5 Mbit/s,
+# service alone on branch A): steady-state excess up to 6.8 %, 35 % only in the
+# window where the traffic stops (results/rsk-04).  Was 5 % before real data.
+FLOW_EXCESS_TOLERANCE = 0.10
 
 STATUS_OK = "OK"
 STATUS_INCOMPLETE = "INCOMPLETE"  # arc in service, cost unknown
