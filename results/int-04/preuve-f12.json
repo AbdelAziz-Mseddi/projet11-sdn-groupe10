@@ -1,0 +1,257 @@
+{
+  "scope": "matched 300-second Mininet F12 validation outside the final campaign",
+  "status": "verified",
+  "runs": [
+    {
+      "strategy": "Q",
+      "run_id": "B1-Q-F12-r01",
+      "revision": "0d2b00e2f03196c5ea2dfd4ca8de1b7b50c0b230",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "plan_hash": "f245e808b7346d3550c1880200d83f714d1a223164c134793dbcc6d89aff673c",
+      "comparison_key": "F12-r01",
+      "lambda": 0.0,
+      "memory_mode": "decay",
+      "half_life_s": 30.0,
+      "injection_start_s": 60.06212474899985,
+      "injection_end_s": 119.99997666699983,
+      "offered_mbps": 11.340651195340362,
+      "first_alert_s": 63.199376,
+      "detection_delay_s": 3.1372512510001513,
+      "last_alert_s": 121.199615,
+      "confirmation_windows": [
+        {
+          "t_monotonic_s": 61.199578,
+          "normalized_score": 0.9104843447916666,
+          "confirmed": false
+        },
+        {
+          "t_monotonic_s": 63.199376,
+          "normalized_score": 0.9492373885416666,
+          "confirmed": true
+        }
+      ],
+      "risk_at_first_alert": 0.949237,
+      "risk_at_last_alert": 0.95625,
+      "risk_about_30s_later": {
+        "at_s": 151.199588,
+        "value": 0.47818
+      },
+      "risk_at_end": 0.015659,
+      "risk_below_015_s": 203.204201,
+      "transitions": [
+        {
+          "generation": 1,
+          "reason": "INIT",
+          "old": null,
+          "new": "A",
+          "decision_s": 3.200425,
+          "success_s": 3.2169014239998432,
+          "observed_service": {
+            "entity_id": "s2->s4",
+            "t_monotonic_s": 7.199477,
+            "flow_bps": 2074538.730635
+          }
+        },
+        {
+          "generation": 2,
+          "reason": "OPTIM_GAIN",
+          "old": "A",
+          "new": "B",
+          "decision_s": 69.199508,
+          "success_s": 69.21031578999987,
+          "observed_service": {
+            "entity_id": "s3->s4",
+            "t_monotonic_s": 73.199452,
+            "flow_bps": 2077653.653654
+          },
+          "old_qos": 0.739218,
+          "old_weighted_risk": 0.0,
+          "new_qos": 0.345289,
+          "new_weighted_risk": 0.0,
+          "exposed_arc_risk": 0.949158,
+          "gain": 0.5329
+        },
+        {
+          "generation": 3,
+          "reason": "OPTIM_GAIN",
+          "old": "B",
+          "new": "A",
+          "decision_s": 125.201914,
+          "success_s": 125.20968062999987,
+          "observed_service": {
+            "entity_id": "s2->s4",
+            "t_monotonic_s": 129.199608,
+            "flow_bps": 2077653.653654
+          },
+          "old_qos": 0.319808,
+          "old_weighted_risk": 0.0,
+          "new_qos": 0.11591,
+          "new_weighted_risk": 0.0,
+          "exposed_arc_risk": 0.871835,
+          "gain": 0.637564
+        }
+      ]
+    },
+    {
+      "strategy": "R",
+      "run_id": "B1-R-F12-r01",
+      "revision": "0d2b00e2f03196c5ea2dfd4ca8de1b7b50c0b230",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "plan_hash": "f245e808b7346d3550c1880200d83f714d1a223164c134793dbcc6d89aff673c",
+      "comparison_key": "F12-r01",
+      "lambda": 0.5,
+      "memory_mode": "persistent",
+      "half_life_s": null,
+      "injection_start_s": 60.09684013500009,
+      "injection_end_s": 119.99993916199992,
+      "offered_mbps": 11.162304636336424,
+      "first_alert_s": 63.212269,
+      "detection_delay_s": 3.115428864999906,
+      "last_alert_s": 121.212155,
+      "confirmation_windows": [
+        {
+          "t_monotonic_s": 61.212191,
+          "normalized_score": 0.9039457479166666,
+          "confirmed": false
+        },
+        {
+          "t_monotonic_s": 63.212269,
+          "normalized_score": 0.949324603125,
+          "confirmed": true
+        }
+      ],
+      "risk_at_first_alert": 0.949325,
+      "risk_at_last_alert": 0.95625,
+      "risk_about_30s_later": {
+        "at_s": 151.212173,
+        "value": 0.95625
+      },
+      "risk_at_end": 0.95625,
+      "risk_below_015_s": null,
+      "transitions": [
+        {
+          "generation": 1,
+          "reason": "INIT",
+          "old": null,
+          "new": "A",
+          "decision_s": 3.213462,
+          "success_s": 3.230173994000097,
+          "observed_service": {
+            "entity_id": "s2->s4",
+            "t_monotonic_s": 7.212354,
+            "flow_bps": 2079504.247876
+          }
+        },
+        {
+          "generation": 2,
+          "reason": "OPTIM_GAIN",
+          "old": "A",
+          "new": "B",
+          "decision_s": 65.212157,
+          "success_s": 65.22382034099996,
+          "observed_service": {
+            "entity_id": "s3->s4",
+            "t_monotonic_s": 69.212238,
+            "flow_bps": 2075576.0
+          },
+          "old_qos": 0.719304,
+          "old_weighted_risk": 1.425924,
+          "new_qos": 0.321869,
+          "new_weighted_risk": 0.0,
+          "exposed_arc_risk": 0.950616,
+          "gain": 0.84996
+        }
+      ]
+    },
+    {
+      "strategy": "RD30",
+      "run_id": "B1-RD30-F12-r01",
+      "revision": "0d2b00e2f03196c5ea2dfd4ca8de1b7b50c0b230",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "plan_hash": "f245e808b7346d3550c1880200d83f714d1a223164c134793dbcc6d89aff673c",
+      "comparison_key": "F12-r01",
+      "lambda": 0.5,
+      "memory_mode": "decay",
+      "half_life_s": 30.0,
+      "injection_start_s": 60.069603889000064,
+      "injection_end_s": 119.99998922999998,
+      "offered_mbps": 11.210122213921188,
+      "first_alert_s": 63.194076,
+      "detection_delay_s": 3.124472110999939,
+      "last_alert_s": 121.194119,
+      "confirmation_windows": [
+        {
+          "t_monotonic_s": 61.194022,
+          "normalized_score": 0.911163309375,
+          "confirmed": false
+        },
+        {
+          "t_monotonic_s": 63.194076,
+          "normalized_score": 0.9511108104166667,
+          "confirmed": true
+        }
+      ],
+      "risk_at_first_alert": 0.951111,
+      "risk_at_last_alert": 0.95625,
+      "risk_about_30s_later": {
+        "at_s": 151.194155,
+        "value": 0.478136
+      },
+      "risk_at_end": 0.015652,
+      "risk_below_015_s": 203.194011,
+      "transitions": [
+        {
+          "generation": 1,
+          "reason": "INIT",
+          "old": null,
+          "new": "A",
+          "decision_s": 3.19517,
+          "success_s": 3.2117712890001258,
+          "observed_service": {
+            "entity_id": "s2->s4",
+            "t_monotonic_s": 7.19401,
+            "flow_bps": 2074538.730635
+          }
+        },
+        {
+          "generation": 2,
+          "reason": "OPTIM_GAIN",
+          "old": "A",
+          "new": "B",
+          "decision_s": 65.193956,
+          "success_s": 65.20269000000008,
+          "observed_service": {
+            "entity_id": "s3->s4",
+            "t_monotonic_s": 69.193928,
+            "flow_bps": 2074538.730635
+          },
+          "old_qos": 0.409678,
+          "old_weighted_risk": 1.42809,
+          "new_qos": 0.322844,
+          "new_weighted_risk": 0.0,
+          "exposed_arc_risk": 0.95206,
+          "gain": 0.824328
+        },
+        {
+          "generation": 3,
+          "reason": "OPTIM_GAIN",
+          "old": "B",
+          "new": "A",
+          "decision_s": 201.195271,
+          "success_s": 201.20562323800004,
+          "observed_service": {
+            "entity_id": "s2->s4",
+            "t_monotonic_s": 205.194156,
+            "flow_bps": 2075576.0
+          },
+          "old_qos": 0.33986,
+          "old_weighted_risk": 0.0,
+          "new_qos": 0.078771,
+          "new_weighted_risk": 0.225913,
+          "exposed_arc_risk": 0.150609,
+          "gain": 0.103501
+        }
+      ]
+    }
+  ]
+}

@@ -11,12 +11,15 @@ import json
 import logging
 import os
 from pathlib import Path
+import resource
+from time import perf_counter
 
 from os_ken.base import app_manager
 from os_ken.controller.handler import set_ev_cls
 
 from controller.collector.app import EventMetricSnapshots
 from controller.detector import DetectionService, IsolationForestDetector
+from controller.detector.threshold import ThresholdConfig, ThresholdDetector
 from controller.flow_manager.app import FlowManagerApp
 from controller.flow_manager.events import EventInstallResult
 from controller.integration import ControllerLoop
@@ -43,6 +46,10 @@ class IntegrationApp(app_manager.OSKenApp):
         self.risk = RiskQosService(strategy, run_id=run_id, config_hash=config_hash, topology_path=topology_path)
         model_path = os.environ.get("P11_IFOREST_MODEL")
         model = IsolationForestDetector.load(model_path) if model_path else None
+        threshold_path = os.environ.get("P11_THRESHOLD_CONFIG")
+        threshold = ThresholdDetector(ThresholdConfig(
+            **json.loads(Path(threshold_path).read_text(encoding="utf-8"))
+        )) if threshold_path else ThresholdDetector()
         output = os.environ.get("P11_EVAL_OUTPUT_DIR")
         self.output = Path(output) if output else None
         if self.output is not None:
@@ -54,7 +61,7 @@ class IntegrationApp(app_manager.OSKenApp):
             config_hash,
         )
         self.loop = ControllerLoop(
-            DetectionService(iforest=model, active_detector=self.risk.strategy.detector),
+            DetectionService(threshold=threshold, iforest=model, active_detector=self.risk.strategy.detector),
             self.risk,
             self.router,
             topology,
@@ -69,13 +76,24 @@ class IntegrationApp(app_manager.OSKenApp):
             LOG.info("integration waiting for Flow Manager reference barriers")
             return
         try:
+            started = perf_counter()
             step = self.loop.on_metric_snapshots(event.records)
+            elapsed_ms = (perf_counter() - started) * 1000
         except (ValueError, RuntimeError) as exc:
             LOG.error("integration rejected metric window: %s", exc)
             return
         self._record("anomalies.jsonl", step.anomalies)
         self._record("risk.jsonl", step.risk_snapshots)
         self._record("route-decisions.jsonl", step.decisions)
+        if self.output is not None:
+            usage = resource.getrusage(resource.RUSAGE_SELF)
+            self._record("controller-timings.jsonl", ({
+                "t_monotonic_s": step.timestamp_s,
+                "loop_ms": elapsed_ms,
+                "cpu_user_s": usage.ru_utime,
+                "cpu_system_s": usage.ru_stime,
+                "peak_rss_kib": usage.ru_maxrss,
+            },))
         LOG.info(
             "integration window=%.3f anomalies=%d decisions=%s",
             step.timestamp_s,

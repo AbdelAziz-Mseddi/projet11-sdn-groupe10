@@ -1,0 +1,290 @@
+{
+  "scope": "two pilot runs outside the final campaign",
+  "pilots": [
+    {
+      "label": "tcp-post-35",
+      "revision": "96ba4c477091b9f7142dd71a58d89eda211200bb",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "run_id": "B1-Q-D-r01",
+      "status": "completed",
+      "duration_s": 300,
+      "elapsed_s": 300.361,
+      "transport": "TCP",
+      "iperf_result": {
+        "start": 0,
+        "end": 289.061005,
+        "seconds": 289.061005,
+        "bytes": 180617216,
+        "bits_per_second": 4998729.344347225,
+        "sender": true
+      },
+      "decision_counts": {
+        "INIT": 1,
+        "OPTIM_GAIN": 15
+      },
+      "optimizations_by_phase": {
+        "before_cut": 3,
+        "during_cut": 0,
+        "after_restore": 12
+      },
+      "install_statuses": {
+        "SUCCESS": 16
+      },
+      "ctl05": {
+        "link_id": "L24",
+        "cut_at_s": 60.059787,
+        "restore_at_s": 120.071705,
+        "cut_link_directions": [
+          "s2->s4",
+          "s4->s2"
+        ],
+        "other_arcs": 6,
+        "windows_in_cut": 28,
+        "complete_windows_in_cut": 28,
+        "incomplete_windows_in_cut": [],
+        "publication_gaps_in_cut": [],
+        "publication_gaps_in_recovery": [],
+        "cut_link_records": 56,
+        "cut_link_flagged_link_down": 56,
+        "other_records": 168,
+        "other_valid": 168,
+        "other_valid_ratio": 1.0,
+        "other_with_global_flags": 0,
+        "recovery_windows": 3,
+        "recovered_valid": 6,
+        "recovery_records": 6,
+        "verdict": "expected_failure"
+      },
+      "selected_decisions": [
+        {
+          "schema_version": "collective-1.1",
+          "run_id": "B1-Q-D-r01",
+          "config_hash": "sha256:083f0d0cbb9c6c44",
+          "flow_id": "h1-h2",
+          "direction": "aller_retour",
+          "old_path": null,
+          "new_path": {
+            "aller": [
+              "h1",
+              "s1",
+              "s2",
+              "s4",
+              "h2"
+            ],
+            "retour": [
+              "h2",
+              "s4",
+              "s2",
+              "s1",
+              "h1"
+            ]
+          },
+          "qos_cost": null,
+          "risk_cost": null,
+          "total_cost": null,
+          "old_total_cost": null,
+          "gain": null,
+          "snapshot_time_s": 4.279327,
+          "decision_time": 4.279327,
+          "reason": "INIT",
+          "degraded": true,
+          "generation": 1
+        }
+      ]
+    },
+    {
+      "label": "udp-protocole",
+      "revision": "dacad87e3dde58f87ec0e423421556600da5d9ee",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "run_id": "B1-Q-D-r01",
+      "status": "completed",
+      "duration_s": 300,
+      "elapsed_s": 300.375,
+      "transport": "UDP",
+      "iperf_result": {
+        "start": 0,
+        "end": 293.008911,
+        "seconds": 293.008911,
+        "bytes": 72936000,
+        "bits_per_second": 1991366.0578056616,
+        "jitter_ms": 0.18344225276328038,
+        "lost_packets": 262,
+        "packets": 61042,
+        "lost_percent": 0.4292126732413748,
+        "sender": false
+      },
+      "decision_counts": {
+        "INIT": 1,
+        "PHYS_FAILURE": 1,
+        "OPTIM_GAIN": 1
+      },
+      "optimizations_by_phase": {
+        "before_cut": 0,
+        "during_cut": 0,
+        "after_restore": 1
+      },
+      "install_statuses": {
+        "SUCCESS": 3
+      },
+      "ctl05": {
+        "link_id": "L24",
+        "cut_at_s": 60.058893,
+        "restore_at_s": 120.060416,
+        "cut_link_directions": [
+          "s2->s4",
+          "s4->s2"
+        ],
+        "other_arcs": 6,
+        "windows_in_cut": 28,
+        "complete_windows_in_cut": 28,
+        "incomplete_windows_in_cut": [],
+        "publication_gaps_in_cut": [],
+        "publication_gaps_in_recovery": [],
+        "cut_link_records": 56,
+        "cut_link_flagged_link_down": 56,
+        "other_records": 168,
+        "other_valid": 168,
+        "other_valid_ratio": 1.0,
+        "other_with_global_flags": 0,
+        "recovery_windows": 3,
+        "recovered_valid": 6,
+        "recovery_records": 6,
+        "verdict": "expected_failure"
+      },
+      "selected_decisions": [
+        {
+          "schema_version": "collective-1.1",
+          "run_id": "B1-Q-D-r01",
+          "config_hash": "sha256:083f0d0cbb9c6c44",
+          "flow_id": "h1-h2",
+          "direction": "aller_retour",
+          "old_path": null,
+          "new_path": {
+            "aller": [
+              "h1",
+              "s1",
+              "s2",
+              "s4",
+              "h2"
+            ],
+            "retour": [
+              "h2",
+              "s4",
+              "s2",
+              "s1",
+              "h1"
+            ]
+          },
+          "qos_cost": null,
+          "risk_cost": null,
+          "total_cost": null,
+          "old_total_cost": null,
+          "gain": null,
+          "snapshot_time_s": 3.288914,
+          "decision_time": 3.288914,
+          "reason": "INIT",
+          "degraded": true,
+          "generation": 1
+        },
+        {
+          "schema_version": "collective-1.1",
+          "run_id": "B1-Q-D-r01",
+          "config_hash": "sha256:083f0d0cbb9c6c44",
+          "flow_id": "h1-h2",
+          "direction": "aller_retour",
+          "old_path": {
+            "aller": [
+              "h1",
+              "s1",
+              "s2",
+              "s4",
+              "h2"
+            ],
+            "retour": [
+              "h2",
+              "s4",
+              "s2",
+              "s1",
+              "h1"
+            ]
+          },
+          "new_path": {
+            "aller": [
+              "h1",
+              "s1",
+              "s3",
+              "s4",
+              "h2"
+            ],
+            "retour": [
+              "h2",
+              "s4",
+              "s3",
+              "s1",
+              "h1"
+            ]
+          },
+          "qos_cost": 0.332044,
+          "risk_cost": 0.0,
+          "total_cost": 0.332044,
+          "old_total_cost": null,
+          "gain": null,
+          "snapshot_time_s": 59.288324,
+          "decision_time": 61.288433,
+          "reason": "PHYS_FAILURE",
+          "degraded": false,
+          "generation": 2
+        },
+        {
+          "schema_version": "collective-1.1",
+          "run_id": "B1-Q-D-r01",
+          "config_hash": "sha256:083f0d0cbb9c6c44",
+          "flow_id": "h1-h2",
+          "direction": "aller_retour",
+          "old_path": {
+            "aller": [
+              "h1",
+              "s1",
+              "s3",
+              "s4",
+              "h2"
+            ],
+            "retour": [
+              "h2",
+              "s4",
+              "s3",
+              "s1",
+              "h1"
+            ]
+          },
+          "new_path": {
+            "aller": [
+              "h1",
+              "s1",
+              "s2",
+              "s4",
+              "h2"
+            ],
+            "retour": [
+              "h2",
+              "s4",
+              "s2",
+              "s1",
+              "h1"
+            ]
+          },
+          "qos_cost": 0.104225,
+          "risk_cost": 0.0,
+          "total_cost": 0.104225,
+          "old_total_cost": 0.337819,
+          "gain": 0.691477,
+          "snapshot_time_s": 127.288495,
+          "decision_time": 127.288495,
+          "reason": "OPTIM_GAIN",
+          "degraded": false,
+          "generation": 3
+        }
+      ]
+    }
+  ]
+}

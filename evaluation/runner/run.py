@@ -106,6 +106,18 @@ def execute(args: argparse.Namespace) -> Path:
     row = next((item for item in plan["runs"] if item["run_id"] == args.run_id), None)
     if row is None:
         raise SystemExit(f"run_id absent du plan : {args.run_id}")
+    model = getattr(args, "model", None)
+    if model is None and os.environ.get("P11_IFOREST_MODEL"):
+        model = Path(os.environ["P11_IFOREST_MODEL"])
+    if model is None and row["strategy"] == "RDML30":
+        raise SystemExit("RDML30 exige --model avec le modèle calibré et figé.")
+    if model is not None:
+        model = model.resolve(strict=True)
+        model_hash = hashlib.sha256(model.read_bytes()).hexdigest()
+    threshold_config = getattr(args, "threshold_config", None)
+    if threshold_config is not None:
+        threshold_config = threshold_config.resolve(strict=True)
+        threshold_hash = hashlib.sha256(threshold_config.read_bytes()).hexdigest()
     root = args.results / row["run_id"]
     root.mkdir(parents=True, exist_ok=False)
     raw = root / "raw"
@@ -119,6 +131,9 @@ def execute(args: argparse.Namespace) -> Path:
     env = os.environ.copy()
     for key in ("EVAL_PROFILE", "P11_T0_MONOTONIC_S", "EVAL_T0_MONOTONIC_S"):
         env.pop(key, None)
+    env.pop("P11_IFOREST_MODEL", None)
+    env.pop("P11_THRESHOLD_CONFIG", None)
+    env.pop("P11_CAPTURE", None)
     env.update({
         "EVAL_RUN_ID": row["run_id"],
         "EVAL_CONFIG_HASH": row["config_hash"],
@@ -136,9 +151,33 @@ def execute(args: argparse.Namespace) -> Path:
                 "host": platform.node(), "python": sys.version,
                 "plan_hash": hashlib.sha256(args.plan.read_bytes()).hexdigest(),
                 "repository_revision": repository_revision(),
+                "traffic_mode": "campaign_udp" if getattr(args, "campaign_traffic", False) else "pilot_tcp",
+                "capture": getattr(args, "capture", None),
                 "commands_configured": [name for name in required if command_map[name]],
                 "raw_dir": "raw/", "metrics_path": "raw/metrics.jsonl",
                 "inventory_path": "raw/inventory.json"}
+    if metadata["traffic_mode"] == "campaign_udp":
+        env["P11_CAMPAIGN_TRAFFIC"] = "1"
+    else:
+        env.pop("P11_CAMPAIGN_TRAFFIC", None)
+    env.pop("P11_SERVICE_BPS", None)
+    env.pop("P11_SERVICE_PAYLOAD", None)
+    if row.get("development_partition") in {"train", "validation"}:
+        if metadata["traffic_mode"] != "campaign_udp":
+            raise ValueError("development runs require campaign-mode traffic")
+        env["P11_SERVICE_BPS"] = str(row["service_bps"])
+        env["P11_SERVICE_PAYLOAD"] = str(row["service_payload_bytes"])
+    if model is not None:
+        env["P11_IFOREST_MODEL"] = str(model)
+        metadata["model_sha256"] = model_hash
+    if threshold_config is not None:
+        env["P11_THRESHOLD_CONFIG"] = str(threshold_config)
+        metadata["threshold_sha256"] = threshold_hash
+    if metadata["capture"] is not None:
+        env["P11_CAPTURE"] = metadata["capture"]
+    event_start, event_end = plan["timeline_s"]["event"]
+    env["P11_EVENT_START_S"] = str(event_start)
+    env["P11_EVENT_END_S"] = str(event_end)
     write_json(root / "manifest.json", metadata)
     if missing:
         metadata.update(status="blocked_missing_lab_hooks", missing_hooks=missing,
@@ -157,9 +196,6 @@ def execute(args: argparse.Namespace) -> Path:
         env["EVAL_T0_MONOTONIC_S"] = repr(monotonic_start)
         metadata["t0_monotonic_s"] = monotonic_start
         run_command(command_map["start"], root / "start.log", env)
-        timeline = plan["timeline_s"]
-        event_start = timeline["event"][0]
-        event_end = timeline["event"][1]
         time.sleep(max(0, event_start - (time.monotonic() - monotonic_start)))
         run_command(command_map["inject"], root / "inject.log", {**env, "EVAL_PROFILE": row["profile"]})
         append_jsonl(journal, {"t_run_s": round(time.monotonic() - monotonic_start, 3),
@@ -204,6 +240,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, default=Path(__file__).resolve().parents[1] / "plan.json")
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--campaign-traffic", action="store_true", help="use the design’s UDP service and RTT probe")
+    parser.add_argument("--model", type=Path, help="trusted frozen Isolation Forest artifact")
+    parser.add_argument("--threshold-config", type=Path, help="calibrated packet-rate and packet-size thresholds")
+    parser.add_argument("--capture", choices=("control", "links"), help="save a Mininet-only packet capture")
     parser.add_argument("--results", type=Path, default=Path("results/raw-runs"))
     for name in ("prepare", "start", "inject", "recover", "stop"):
         parser.add_argument(f"--{name}-command")

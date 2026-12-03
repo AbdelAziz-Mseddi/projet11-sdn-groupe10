@@ -1,0 +1,141 @@
+{
+  "scope": "functionality checks using shortened schedules, excluded from the final campaign",
+  "profiles": [
+    {
+      "profile": "F12",
+      "source_revision": "dacad87e3dde58f87ec0e423421556600da5d9ee",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "mode": "campaign_udp",
+      "duration_s": 34,
+      "elapsed_s": 34.256,
+      "status": "completed",
+      "emulator_status": "completed",
+      "injections": [
+        {
+          "profile": "F12",
+          "t_start_s": 10.075000242999977,
+          "t_end_s": 19.999913797999966,
+          "sent_packets": 112302,
+          "payload_bytes": 128,
+          "target_bps": 12000000
+        }
+      ]
+    },
+    {
+      "profile": "B",
+      "source_revision": "0d2b00e2f03196c5ea2dfd4ca8de1b7b50c0b230",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "mode": "campaign_udp",
+      "duration_s": 34,
+      "elapsed_s": 34.278,
+      "status": "completed",
+      "emulator_status": "completed",
+      "injections": [
+        {
+          "profile": "B",
+          "t_start_s": 10.066810609000072,
+          "t_end_s": 19.998807782000085,
+          "sent_packets": 6207,
+          "payload_bytes": 1200,
+          "target_bps": 6000000
+        }
+      ]
+    },
+    {
+      "profile": "D",
+      "source_revision": "0d2b00e2f03196c5ea2dfd4ca8de1b7b50c0b230",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "mode": "campaign_udp",
+      "duration_s": 34,
+      "elapsed_s": 34.374,
+      "status": "completed",
+      "emulator_status": "completed",
+      "injections": []
+    },
+    {
+      "profile": "F6",
+      "source_revision": "0d2b00e2f03196c5ea2dfd4ca8de1b7b50c0b230",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "mode": "campaign_udp",
+      "duration_s": 34,
+      "elapsed_s": 34.275,
+      "status": "completed",
+      "emulator_status": "completed",
+      "injections": [
+        {
+          "profile": "F6",
+          "t_start_s": 10.06580988199994,
+          "t_end_s": 19.999873651999906,
+          "sent_packets": 53792,
+          "payload_bytes": 128,
+          "target_bps": 6000000
+        }
+      ]
+    },
+    {
+      "profile": "I",
+      "source_revision": "0d2b00e2f03196c5ea2dfd4ca8de1b7b50c0b230",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "mode": "campaign_udp",
+      "duration_s": 84,
+      "elapsed_s": 84.286,
+      "status": "completed",
+      "emulator_status": "completed",
+      "injections": [
+        {
+          "profile": "I",
+          "t_start_s": 10.06666808,
+          "t_end_s": 19.999953510999944,
+          "sent_packets": 112573,
+          "payload_bytes": 128,
+          "target_bps": 12000000
+        },
+        {
+          "profile": "I",
+          "t_start_s": 30.00008683899989,
+          "t_end_s": 39.99999237500003,
+          "sent_packets": 113697,
+          "payload_bytes": 128,
+          "target_bps": 12000000
+        },
+        {
+          "profile": "I",
+          "t_start_s": 50.00010784199992,
+          "t_end_s": 59.99999087899994,
+          "sent_packets": 110359,
+          "payload_bytes": 128,
+          "target_bps": 12000000
+        }
+      ]
+    },
+    {
+      "profile": "N",
+      "source_revision": "0d2b00e2f03196c5ea2dfd4ca8de1b7b50c0b230",
+      "config_hash": "sha256:083f0d0cbb9c6c44",
+      "mode": "campaign_udp",
+      "duration_s": 34,
+      "elapsed_s": 34.258,
+      "status": "completed",
+      "emulator_status": "completed",
+      "injections": []
+    }
+  ],
+  "capture_bytes": {
+    "control.pcap": 458946,
+    "L24.pcap": 2059998,
+    "L34.pcap": 4210950
+  },
+  "control_overhead": {
+    "run_id": "B1-Q-D-r01",
+    "observed_s": "4",
+    "openflow_messages": "200",
+    "openflow_bytes": "24944",
+    "openflow_messages_per_s": "50.0",
+    "openflow_bytes_per_s": "6236.0",
+    "controller_mean_loop_ms": "2.785685499986812",
+    "controller_cpu_sampled_s": "1.9991659999999989",
+    "controller_cpu_percent": "1.7793920064666904",
+    "controller_peak_rss_kib": "149084",
+    "controller_windows": "2"
+  }
+}

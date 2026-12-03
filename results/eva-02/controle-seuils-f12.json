@@ -1,0 +1,22 @@
+{
+  "scope": "single full-length F12 pilot outside the campaign; initial thresholds",
+  "revision": "0d2b00e2f03196c5ea2dfd4ca8de1b7b50c0b230",
+  "config_hash": "sha256:083f0d0cbb9c6c44",
+  "run_id": "B1-Q-F12-r01",
+  "injection": {
+    "profile": "F12",
+    "t_start_s": 60.06212474899985,
+    "t_end_s": 119.99997666699983,
+    "sent_packets": 663803,
+    "payload_bytes": 128,
+    "target_bps": 12000000
+  },
+  "input_confirmed": {
+    "tp": 29,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1041
+  },
+  "first_detection_s": 3.1372512510001513,
+  "risk_recovery_s": 82.00458600000002
+}

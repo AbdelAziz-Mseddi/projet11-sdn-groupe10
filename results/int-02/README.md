@@ -5,7 +5,7 @@ Run `B1-Q-D-r01` du runner EVA-02 (profil D : coupure de L24 de 60 à 120 s,
 contrôleur intégré (collecteur, Flow Manager, détecteur, risque, routage Q).
 Révision `2016406` = `main` `66d5fa9` + #21 (horloge commune) + correctif
 `flow_bps` (branche `fix/CTL-02-flow-bps-fenetre`). `config_hash`
-`sha256:cd731d891fcf6c09`, statut du runner `completed` (301,3 s).
+`sha256:cd731d891fcf6c09` antérieur à COM-01, statut du runner `completed` (301,3 s).
 
 ```bash
 sudo PYTHONPATH=$PWD/.venv/lib/python3.12/site-packages /usr/bin/python3 -m evaluation.runner.run \

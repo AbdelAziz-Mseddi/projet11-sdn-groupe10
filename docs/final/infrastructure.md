@@ -80,3 +80,15 @@ Le [relevé du pilote](../../results/eva-02/pilote-q-d-main/README.md)
 conserve l’empreinte de topologie utilisée avant COM-01
 (`sha256:cd731d891fcf6c09`). Ces observations portent sur cette exécution
 préparatoire. La campagne mesurera les résultats par stratégie et par scénario.
+
+## Rejeu des contrôles avec l’empreinte COM-01
+
+Le [reçu des contrôles INF-02 à INF-05](../../results/inf-05/rejeu-com01.json)
+fixe la révision exécutée et l’empreinte `sha256:083f0d0cbb9c6c44`. Il
+contient l’inventaire des quatre hôtes et quatre commutateurs, les 16
+profils observés, les deux transitions de L24 et la comparaison de deux
+lancements. Un nouveau venv a été créé avec les deux listes de dépendances
+du dépôt. Le lancement manuel du contrôleur a enregistré les quatre
+commutateurs, trois réponses au ping du service et le nettoyage du
+laboratoire. Le [guide de déploiement](../../DEPLOIEMENT.md) reproduit ces
+étapes.
