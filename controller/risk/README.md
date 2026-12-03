@@ -96,12 +96,20 @@ validation de chaque `RiskSnapshot` par le schéma.
 
 ## Limites connues
 
-- RSK-04 est vérifié sur le code réel du collecteur (CTL-04, branche non encore
-  fusionnée) et du détecteur (DET-03) avec des entrées synthétiques. La
-  vérification sur des fichiers du laboratoire attend INT-02.
-- RSK-05 utilise un routeur de référence (`ReferenceGuards`) tant que RTE-02
-  n’est pas dans le dépôt ; installation supposée immédiate.
+- RSK-04 est vérifié sur les mesures réelles du laboratoire (CTL-02/03 et
+  CTL-05), voir [results/rsk-04](../../results/rsk-04/README.md) et
+  `python -m unittest tests/integration/test_rsk04_real_data.py`. Ces essais
+  sont bénins : le chemin « alerte réelle → risque > 0 » attend un essai réel
+  F6/F12/I.
+- RSK-05 utilise un routeur de référence (`ReferenceGuards`). INT-03 (Seifeddine)
+  retrouve les mêmes instants avec `controller/routing` (F6-RD30 66/208 s,
+  F12-Q 64/124 s, I-RD30 64/198 s, D 62/126 s).
 - Le détecteur (DET-03) exige `valid = true` (données **et** qualité) alors que
   la conception lui demande `data_valid`. Si toutes les sondes d’une fenêtre sont
-  perdues, l’alerte est perdue et la mémoire gèle au lieu de monter. Signalé à
-  Adem dans la relecture.
+  perdues, l’alerte est perdue et la mémoire gèle au lieu de monter. Observé sur
+  données réelles (CTL-05, 66,25 s). Signalé à Adem et Oussema.
+- `flow_bps` (CTL-02) n’est pas mesuré sur la même fenêtre que `data_bps` :
+  rapport flow/data de 0,76 à 1,35 sous iperf3. Un `flow_bps` trop haut est
+  borné ou rejeté (tolérance 10 %) ; un `flow_bps` trop bas devient une charge
+  extérieure fictive (jusqu’à `u_ext` = 0,127) et doit être corrigé dans le
+  collecteur.

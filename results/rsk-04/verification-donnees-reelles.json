@@ -1,0 +1,250 @@
+{
+  "status": "real_lab_measurements_replayed_offline",
+  "task": "RSK-04",
+  "contracts": [
+    {
+      "run_id": "ctl05-reel-01",
+      "file": "results/ctl-05/metrics.jsonl",
+      "records": 384,
+      "windows": 48,
+      "config_hash_records": "sha256:cd731d891fcf6c09",
+      "config_hash_catalogue": "sha256:cd731d891fcf6c09",
+      "config_hash_match": true,
+      "contract_errors": 0,
+      "metric_rejections": 0,
+      "risk_rejections": 0,
+      "risk_snapshots_checked": 480,
+      "risk_snapshot_schema_errors": 0,
+      "confirmed_alerts": 0,
+      "final_link_risk": {
+        "s1->s2": 0.0,
+        "s2->s1": 0.0,
+        "s2->s4": 0.0,
+        "s4->s2": 0.0,
+        "s1->s3": 0.0,
+        "s3->s1": 0.0,
+        "s3->s4": 0.0,
+        "s4->s3": 0.0
+      },
+      "cost_status": {
+        "INCOMPLETE": 42,
+        "OK": 294,
+        "DOWN": 48
+      }
+    },
+    {
+      "run_id": "ctl0203-A-01",
+      "file": "results/ctl-02-03/metrics-A-extrait.jsonl",
+      "records": 240,
+      "windows": 30,
+      "config_hash_records": "sha256:cd731d891fcf6c09",
+      "config_hash_catalogue": "sha256:cd731d891fcf6c09",
+      "config_hash_match": true,
+      "contract_errors": 0,
+      "metric_rejections": 0,
+      "risk_rejections": 0,
+      "risk_snapshots_checked": 300,
+      "risk_snapshot_schema_errors": 0,
+      "confirmed_alerts": 0,
+      "final_link_risk": {
+        "s1->s2": 0.0,
+        "s2->s1": 0.0,
+        "s2->s4": 0.0,
+        "s4->s2": 0.0,
+        "s1->s3": 0.0,
+        "s3->s1": 0.0,
+        "s3->s4": 0.0,
+        "s4->s3": 0.0
+      },
+      "cost_status": {
+        "OK": 236,
+        "INCOMPLETE": 4
+      }
+    },
+    {
+      "run_id": "ctl0203-A-02",
+      "file": "results/ctl-02-03/metrics-A-calib.jsonl",
+      "records": 424,
+      "windows": 53,
+      "config_hash_records": "sha256:cd731d891fcf6c09",
+      "config_hash_catalogue": "sha256:cd731d891fcf6c09",
+      "config_hash_match": true,
+      "contract_errors": 0,
+      "metric_rejections": 0,
+      "risk_rejections": 0,
+      "risk_snapshots_checked": 530,
+      "risk_snapshot_schema_errors": 0,
+      "confirmed_alerts": 0,
+      "final_link_risk": {
+        "s1->s2": 0.0,
+        "s2->s1": 0.0,
+        "s2->s4": 0.0,
+        "s4->s2": 0.0,
+        "s1->s3": 0.0,
+        "s3->s1": 0.0,
+        "s3->s4": 0.0,
+        "s4->s3": 0.0
+      },
+      "cost_status": {
+        "INCOMPLETE": 40,
+        "OK": 328,
+        "DOWN": 56
+      }
+    }
+  ],
+  "ctl05_cut_and_freshness": {
+    "idle_cost_vs_examples": {
+      "s1->s2": {
+        "profile_delay_ms": 2,
+        "analytic_q": 0.041,
+        "median_q": 0.039812,
+        "p10_q": 0.033035,
+        "p90_q": 0.049783,
+        "windows": 15,
+        "within_tolerance": true
+      },
+      "s2->s1": {
+        "profile_delay_ms": 2,
+        "analytic_q": 0.041,
+        "median_q": 0.045379,
+        "p10_q": 0.02975,
+        "p90_q": 0.056087,
+        "windows": 15,
+        "within_tolerance": true
+      },
+      "s2->s4": {
+        "profile_delay_ms": 2,
+        "analytic_q": 0.041,
+        "median_q": 0.039564,
+        "p10_q": 0.02586,
+        "p90_q": 0.059224,
+        "windows": 15,
+        "within_tolerance": true
+      },
+      "s4->s2": {
+        "profile_delay_ms": 2,
+        "analytic_q": 0.041,
+        "median_q": 0.033694,
+        "p10_q": 0.020368,
+        "p90_q": 0.066185,
+        "windows": 15,
+        "within_tolerance": true
+      },
+      "s1->s3": {
+        "profile_delay_ms": 5,
+        "analytic_q": 0.101,
+        "median_q": 0.097024,
+        "p10_q": 0.086347,
+        "p90_q": 0.113372,
+        "windows": 15,
+        "within_tolerance": true
+      },
+      "s3->s1": {
+        "profile_delay_ms": 5,
+        "analytic_q": 0.101,
+        "median_q": 0.094136,
+        "p10_q": 0.084235,
+        "p90_q": 0.116311,
+        "windows": 15,
+        "within_tolerance": true
+      },
+      "s3->s4": {
+        "profile_delay_ms": 5,
+        "analytic_q": 0.101,
+        "median_q": 0.095943,
+        "p10_q": 0.082824,
+        "p90_q": 0.131493,
+        "windows": 15,
+        "within_tolerance": true
+      },
+      "s4->s3": {
+        "profile_delay_ms": 5,
+        "analytic_q": 0.101,
+        "median_q": 0.096311,
+        "p10_q": 0.080612,
+        "p90_q": 0.131511,
+        "windows": 15,
+        "within_tolerance": true
+      }
+    },
+    "cut": {
+      "windows": 11,
+      "l24_down_records": 22,
+      "l24_records": 22,
+      "other_arcs_usable": 66,
+      "other_arcs_total": 66,
+      "router_sees_l24_down": true,
+      "router_l24_cost_unknown": true,
+      "incomplete_arcs_during_cut": [],
+      "node_s2_stale_during_cut": false,
+      "node_s3_stale_during_cut": false,
+      "l24_risk_during_cut": [
+        0.0
+      ],
+      "l24_invalid_detector_windows": 22
+    },
+    "l24_usable_again_t": 68.251719,
+    "start": {
+      "windows": 4,
+      "statuses": [
+        "INCOMPLETE"
+      ],
+      "any_cost_value": false,
+      "any_risk_value": false,
+      "first_window_fully_usable_t": 12.251739
+    },
+    "data_valid_without_qos": [
+      {
+        "t": 66.251789,
+        "arc": "s2->s4",
+        "flags": [
+          "empty_window",
+          "probe_overhead_exceeds_tx",
+          "probes_all_lost"
+        ],
+        "detector_valid": false
+      },
+      {
+        "t": 66.251789,
+        "arc": "s4->s2",
+        "flags": [
+          "empty_window",
+          "probe_overhead_exceeds_tx",
+          "probes_all_lost"
+        ],
+        "detector_valid": false
+      }
+    ]
+  },
+  "iperf_service_removal": {
+    "steady_windows": 14,
+    "service_arc_utilization_median": 0.5245,
+    "service_arc_u_ext_median": 0.0004,
+    "service_arc_u_ext_max": 0.1267,
+    "service_arc_cost_status": {
+      "OK": 28
+    },
+    "flow_above_data_windows": 34,
+    "flow_above_data_clipped": 30,
+    "flow_above_data_inconsistent": 4,
+    "inconsistent_window_times": [
+      114.251674
+    ],
+    "steady_state_max_excess": 0.0677,
+    "max_excess": 0.3507
+  },
+  "calib_run_note": "ctl0203-A-02: probes before offset correction (+1.05..+1.49 ms); costs reported, not compared",
+  "calib_run_median_q": {
+    "s1->s2": 0.061984,
+    "s2->s1": 0.063878,
+    "s2->s4": 0.068682,
+    "s4->s2": 0.068521,
+    "s1->s3": 0.119104,
+    "s3->s1": 0.118784,
+    "s3->s4": 0.123655,
+    "s4->s3": 0.130877
+  },
+  "git_revision": "adafca95388c40f25222d4b71aa364b217470921",
+  "command": "python tests/integration/rsk04_real_data.py --out results/rsk-04",
+  "python": "3.11.9"
+}
