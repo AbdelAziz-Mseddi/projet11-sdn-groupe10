@@ -11,6 +11,7 @@ import argparse
 from contextlib import ExitStack
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -490,8 +491,13 @@ def _start_service_traffic(net, catalogue: dict, raw_dir: Path) -> None:
         client_log.close()
         raise RuntimeError("iperf3 server did not begin listening on h2")
     t0 = float(os.environ["P11_T0_MONOTONIC_S"])
-    traffic_duration = max(1, int(duration - (time.monotonic() - t0) - 3))
-    options = ["-u", "-b", "2M", "-l", "1200"] if campaign else ["-b", "5M"]
+    remaining = duration - (time.monotonic() - t0)
+    traffic_duration = max(1, math.ceil(remaining) if campaign else int(remaining - 3))
+    options = (
+        ["-u", "-b", os.environ.get("P11_SERVICE_BPS", "2000000"),
+         "-l", os.environ.get("P11_SERVICE_PAYLOAD", "1200")]
+        if campaign else ["-b", "5M"]
+    )
     if campaign:
         now = time.monotonic()
         (raw_dir / "service-clock.json").write_text(json.dumps({

@@ -155,6 +155,13 @@ def execute(args: argparse.Namespace) -> Path:
         env["P11_CAMPAIGN_TRAFFIC"] = "1"
     else:
         env.pop("P11_CAMPAIGN_TRAFFIC", None)
+    env.pop("P11_SERVICE_BPS", None)
+    env.pop("P11_SERVICE_PAYLOAD", None)
+    if row.get("development_partition") in {"train", "validation"}:
+        if metadata["traffic_mode"] != "campaign_udp":
+            raise ValueError("development runs require campaign-mode traffic")
+        env["P11_SERVICE_BPS"] = str(row["service_bps"])
+        env["P11_SERVICE_PAYLOAD"] = str(row["service_payload_bytes"])
     if model is not None:
         env["P11_IFOREST_MODEL"] = str(model)
         metadata["model_sha256"] = model_hash
