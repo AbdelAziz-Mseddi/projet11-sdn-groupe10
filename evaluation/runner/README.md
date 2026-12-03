@@ -45,3 +45,7 @@ sudo env "PYTHONPATH=$PWD" "$PWD/.venv/bin/python" -m evaluation.runner.campaign
 La commande crée un reçu de gel et refuse une reprise qui change la révision,
 le plan ou le modèle. Les essais déjà terminés sont sautés après vérification
 du manifeste. Une exécution échouée est conservée pour analyse avant reprise.
+
+Les [essais courts des six profils](../../results/eva-02/validation-profils-courts.json)
+confirment le démarrage, les injections et l’arrêt dans la VM. Ils emploient
+des durées raccourcies. Ils restent hors de la campagne finale.

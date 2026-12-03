@@ -29,3 +29,16 @@ La campagne dépend de la décision sur le délai propre du service (Kallel et S
 Ameni fournit le bilan et les figures après exécution. Les captures du contrôle TCP 6653, de L24 et de la branche B doivent être rattachées au run correspondant. Le coût du contrôle doit être consigné dans `control_overhead.csv` avec les octets et messages OpenFlow par seconde et les métriques de calcul du contrôleur, accompagnés des dénominateurs et de la méthode de comptage.
 
 Les seuils initiaux de détecteur et les paramètres de forêt sont des valeurs de départ, non une calibration. Les résultats synthétiques vérifient uniquement le traitement logiciel. Aucune performance, perte, précision ou récupération réseau ne peut être revendiquée avant l’exécution et la revue des traces réelles.
+
+## Pilotes après COM-01
+
+| Service | Optimisations avant / pendant / après L24 | Observation |
+|---|---:|---|
+| TCP historique à 5 Mbit/s, après #35 | 3 / 0 / 12 | Le service était déjà sur B à la coupure. |
+| UDP prévu à 2 Mbit/s | 0 / 0 / 1 | A → B sur panne, puis B → A après le rétablissement. |
+
+Ces [deux essais de 300 s](../../results/eva-02/validation-service-com01.json)
+ont utilisé l’empreinte COM-01 et ont passé le contrôle CTL-05. Ils servent
+au diagnostic. Les deux modes changent à la fois le protocole et le
+débit offert. La comparaison ne permet pas d’isoler l’effet de chacun ni
+de conclure que la stabilité est acquise pour tous les profils.
