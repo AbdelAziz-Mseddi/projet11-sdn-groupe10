@@ -9,6 +9,7 @@ import shlex
 import sys
 
 from controller.detector.train import train_from_partitions
+from evaluation.analysis.calibrate_threshold import compare
 from evaluation.datasets.annotate import annotate
 from evaluation.datasets.prepare import prepare
 from evaluation.runner.run import execute, repository_revision
@@ -80,6 +81,7 @@ def run(results: Path) -> None:
     validation_path = results / "validation.jsonl"
     for name, path in (("train", train_path), ("validation", validation_path)):
         path.write_text("".join(json.dumps(row) + "\n" for row in partitions[name]), encoding="utf-8")
+    compare(partitions["validation"], results / "threshold-candidates.csv")
     model = train_from_partitions(train_path, validation_path, split_path, results / "iforest-provisoire.joblib")
     print(f"Provisional model trained. Validation FPR: {model.calibration.false_positive_rate:.4f}")
 

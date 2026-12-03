@@ -14,5 +14,10 @@ sudo env "PYTHONPATH=$PWD" "$PWD/.venv/bin/python" -m evaluation.runner.developm
   --results /chemin/developpement
 ```
 
+La série compare aussi les seuils de débit et de taille sur la validation
+(fichier `threshold-candidates.csv`). Le tableau classe les candidats selon
+le budget de faux positifs et le F1 calculés sur le score brut. La confirmation
+sur deux fenêtres reste à vérifier lors du pilote de régression.
+
 Le résultat est un modèle provisoire. Examiner la provenance, le taux de faux
 positifs et la cohérence avec la configuration retenue avant le gel INT-05.
