@@ -1,0 +1,25 @@
+{
+  "link_id": "L24",
+  "cut_at_s": 60.113512,
+  "restore_at_s": 120.114912,
+  "cut_link_directions": [
+    "s2->s4",
+    "s4->s2"
+  ],
+  "other_arcs": 6,
+  "windows_in_cut": 28,
+  "complete_windows_in_cut": 28,
+  "incomplete_windows_in_cut": [],
+  "publication_gaps_in_cut": [],
+  "publication_gaps_in_recovery": [],
+  "cut_link_records": 56,
+  "cut_link_flagged_link_down": 56,
+  "other_records": 168,
+  "other_valid": 168,
+  "other_valid_ratio": 1.0,
+  "other_with_global_flags": 0,
+  "recovery_windows": 3,
+  "recovered_valid": 6,
+  "recovery_records": 6,
+  "verdict": "expected_failure"
+}

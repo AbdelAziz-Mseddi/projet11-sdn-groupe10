@@ -1,0 +1,32 @@
+{
+  "run_id": "B1-Q-D-r01",
+  "batch": "B1",
+  "strategy": "Q",
+  "detector_id": "none",
+  "profile": "D",
+  "repetition": 1,
+  "duration_s": 300,
+  "config_hash": "sha256:cd731d891fcf6c09",
+  "comparison_key": "D-r01",
+  "comparator_run_id": null,
+  "status": "completed",
+  "started_at_utc": "2026-12-02T23:52:21.524685+00:00",
+  "host": "oussema-Vivobook-ASUSLaptop-X1502VA-X1502VA",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "plan_hash": "a348f7cd6790039cb9d923b68ab7c0fdcdf68cf9765cf186089cefc74e68ac26",
+  "repository_revision": "2016406ef3e6ecc2ea0335af2cea6730bfdb3e55",
+  "commands_configured": [
+    "prepare",
+    "start",
+    "inject",
+    "recover",
+    "stop"
+  ],
+  "raw_dir": "raw/",
+  "metrics_path": "raw/metrics.jsonl",
+  "inventory_path": "raw/inventory.json",
+  "t0_monotonic_s": 46459.006881739,
+  "finished_at_utc": "2026-12-02T23:57:22.973748+00:00",
+  "elapsed_s": 301.309,
+  "error": null
+}

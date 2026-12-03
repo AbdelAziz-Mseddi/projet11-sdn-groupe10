@@ -3,6 +3,7 @@
 import unittest
 
 from controller.collector.counters import (
+    arc_flow_baseline,
     FlowSample,
     PortSample,
     ProbeLedger,
@@ -84,6 +85,31 @@ class FlowRateTest(unittest.TestCase):
         cur = {a: FlowSample(a, 250_000, 0, 12.0), b: FlowSample(b, 150_000, 0, 11.5)}
         self.assertAlmostEqual(flow_rate(prev, cur, 2.0).flow_bps, 1_000_000.0 + 800_000.0)
 
+    def test_entry_installed_at_end_of_window_does_not_spike(self):
+        # INT-02 lab run: route change, new entry 0.03 s old with 31 kB
+        key = self.key_tcp
+        fr = flow_rate({}, {key: FlowSample(key, 31_250, 25, 0.03)}, 2.0)
+        self.assertAlmostEqual(fr.flow_bps, 125_000.0)  # not 8.3 Mbit/s
+        self.assertLess(fr.flow_bps, 5_000_000)
+
+    def test_readded_rule_keeps_counter_and_restarts_age(self):
+        # INT-02 lab run: at 288 s the re-added rule still carries ~181 MB of the
+        # whole run; only the 2 s difference is service traffic.
+        key = ("table0", 400, "match")
+        prev = {key: FlowSample(key, 180_000_000, 0, 286.0)}
+        cur = {key: FlowSample(key, 181_250_000, 0, 0.05)}  # age restarted, bytes kept
+        fr = flow_rate(prev, cur, 2.0)
+        self.assertAlmostEqual(fr.flow_bps, 5_000_000.0)
+        self.assertIn("flow_entry_readded", fr.flags)
+
+    def test_really_new_rule_with_same_match_resets_counter(self):
+        key = ("table0", 400, "match")
+        prev = {key: FlowSample(key, 9_000_000, 0, 100.0)}
+        cur = {key: FlowSample(key, 500_000, 0, 0.8)}
+        fr = flow_rate(prev, cur, 2.0)
+        self.assertAlmostEqual(fr.flow_bps, 2_000_000.0)
+        self.assertIn("flow_entry_new", fr.flags)
+
     def test_same_entry_sample_twice_is_unknown(self):
         key = self.key_tcp
         same = {key: FlowSample(key, 10, 1, 5.0)}
@@ -99,8 +125,8 @@ class FlowRateTest(unittest.TestCase):
     def test_new_generation_entry_counts_since_install(self):
         cur = {self.key_tcp: FlowSample(self.key_tcp, 40_000, 30, 0.8)}
         fr = flow_rate({}, cur, 2.0)
-        # installed 0.8 s ago: its rate is over its own lifetime, not the 2 s port interval
-        self.assertAlmostEqual(fr.flow_bps, 8 * 40_000 / 0.8)
+        # all its bytes arrived inside this 2 s window: averaged like data_bps
+        self.assertAlmostEqual(fr.flow_bps, 8 * 40_000 / 2.0)
         self.assertIn("flow_entry_new", fr.flags)
 
     def test_unbaselined_or_replaced_entry_is_unknown(self):
@@ -130,6 +156,30 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(ledger.between(2, 3, 0.0, 9.0), (0, 0))
         ledger.forget_before(2.0)
         self.assertEqual(ledger.between(2, 2, 0.0, 9.0), (128, 2))
+
+
+class RouteChangeTest(unittest.TestCase):
+    """INT-02 lab run: the h1->h2 rule on s1 moves from port 2 (L12) to port 3
+    (L13) at a route change; OVS keeps its 180 MB counter and restarts its age."""
+
+    key = ("t0", 400, "h1->h2")
+
+    def test_rule_moving_to_another_port_is_not_counted_from_zero(self):
+        switch_prev = {self.key: FlowSample(self.key, 180_000_000, 0, 286.0)}  # was on port 2
+        moved = {self.key: FlowSample(self.key, 181_250_000, 0, 0.05)}          # now on port 3
+        # arc s1->s3 (port 3): never had the rule before
+        prev_l13 = arc_flow_baseline(switch_prev, set(), moved)
+        fr = flow_rate(prev_l13, moved, 2.0)
+        self.assertAlmostEqual(fr.flow_bps, 5_000_000.0)  # not 725 Mbit/s
+        self.assertIn("flow_entry_readded", fr.flags)
+        # arc s1->s2 (port 2): the rule left
+        prev_l12 = arc_flow_baseline(switch_prev, {self.key}, {})
+        fr12 = flow_rate(prev_l12, {}, 2.0)
+        self.assertEqual(fr12.flow_bps, 0.0)
+        self.assertIn("flow_entry_removed", fr12.flags)
+
+    def test_first_reply_has_no_baseline(self):
+        self.assertIsNone(arc_flow_baseline(None, set(), {}))
 
 
 if __name__ == "__main__":

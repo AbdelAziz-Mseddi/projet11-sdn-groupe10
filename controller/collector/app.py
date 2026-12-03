@@ -31,7 +31,7 @@ from os_ken.ofproto import ofproto_v1_3
 
 from .catalog import load_catalog
 from .clock import ENV_T0, resolve_t0
-from .counters import FlowSample, PortSample, entries_for_arc, is_service_flow
+from .counters import FlowSample, PortSample, arc_flow_baseline, entries_for_arc, is_service_flow
 from .inventory import SwitchSeen, compare_inventory
 from .probes import (
     PROBE_DST_MAC,
@@ -112,6 +112,8 @@ class CollectorApp(app_manager.OSKenApp):
         self.builder = SnapshotBuilder(self.catalog, self.probes, self.run_id, self.t0, window_s=self.window_s)
         self.is_service = is_service_flow(self.catalog.service_ips)
         self._flow_parts: dict[int, list] = {}
+        self._flow_switch_prev: dict[int, dict] = {}  # dpid -> service entries of the last reply
+        self._arc_flow_keys: dict[str, set] = {}
         self._inventory_logged = False
 
         self.publishers = []
@@ -303,15 +305,24 @@ class CollectorApp(app_manager.OSKenApp):
                 for action in getattr(inst, "actions", []):
                     if getattr(action, "port", None) is not None:
                         out_port = action.port
-            key = (stat.table_id, stat.priority, stat.cookie, tuple(sorted((k, str(v)) for k, v in match.items())))
+            # No cookie in the identity: the Flow Manager re-adds the same rule with
+            # a new generation cookie, and OVS keeps its byte counter (OF1.3 ADD
+            # without RESET_COUNTS).  Table + priority + match is unique in OVS.
+            key = (stat.table_id, stat.priority, tuple(sorted((k, str(v)) for k, v in match.items())))
             parts.append((match, out_port, FlowSample(key, stat.byte_count, stat.packet_count,
                                                       stat.duration_sec + stat.duration_nsec * 1e-9)))
         if msg.flags & dp.ofproto.OFPMPF_REPLY_MORE:
             return
         flows = self._flow_parts.pop(dp.id, [])
+        switch_service = {sample.key: sample for match, _, sample in flows if self.is_service(match)}
+        switch_prev = self._flow_switch_prev.get(dp.id)
         for arc in self.catalog.arcs:
             if arc.src_dpid == dp.id:
-                self.builder.flow_samples(arc.arc_id, entries_for_arc(flows, arc.src_port, self.is_service))
+                current = entries_for_arc(flows, arc.src_port, self.is_service)
+                previous = arc_flow_baseline(switch_prev, self._arc_flow_keys.get(arc.arc_id, set()), current)
+                self.builder.flow_samples(arc.arc_id, current, previous=previous)
+                self._arc_flow_keys[arc.arc_id] = set(current)
+        self._flow_switch_prev[dp.id] = switch_service
 
     # ------------------------------------------------------------------ loop / CTL-04
     def _send_echoes(self):

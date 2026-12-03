@@ -1,0 +1,66 @@
+{
+  "run_id": "B1-Q-D-r01",
+  "config_hash": "sha256:cd731d891fcf6c09",
+  "revision": "2016406 (main 66d5fa9 + #21 + fix/CTL-02-flow-bps-fenetre)",
+  "fenetres": 149,
+  "huit_arcs_par_fenetre": true,
+  "lacunes_sup_2_5_s": [],
+  "phases": {
+    "reference": {
+      "autres_arcs_valides": "90/90",
+      "L24_valides": "30/30"
+    },
+    "coupure": {
+      "autres_arcs_valides": "186/186",
+      "L24_valides": "0/62"
+    },
+    "recuperation": {
+      "autres_arcs_valides": "534/534",
+      "L24_valides": "178/178"
+    },
+    "arret": {
+      "autres_arcs_valides": "0/6",
+      "L24_valides": "0/2"
+    }
+  },
+  "coupure_L24": {
+    "collecteur_s": [
+      60.113512,
+      120.114912
+    ],
+    "runner_s": [
+      60.255,
+      120.26
+    ],
+    "verdict_ctl05": "expected_failure"
+  },
+  "flow_sur_data_fenetres_chargees": {
+    "n": 288,
+    "min": 0.863,
+    "mediane": 1.002,
+    "max": 1.23
+  },
+  "flow_bps_max_Mbit_s": 5.84,
+  "drapeaux": {
+    "no_baseline": 8,
+    "echo_missing": 1,
+    "service_not_on_arc": 472,
+    "empty_window": 434,
+    "flow_entry_removed": 56,
+    "flow_entry_readded": 28,
+    "flow_entry_new": 28,
+    "link_down": 68,
+    "probe_overhead_exceeds_tx": 2,
+    "probes_all_lost": 2
+  },
+  "decisions_routage": {
+    "INIT": 1,
+    "OPTIM_GAIN": 14
+  },
+  "historique_pics_flow_bps_Mbit_s": {
+    "v1_2c3": "78-181",
+    "v2": "25-734 (croissant)",
+    "v3": "145-736 (croissant)",
+    "v4": "max 5,84"
+  }
+}

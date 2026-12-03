@@ -79,9 +79,18 @@ class SnapshotBuilder:
         state = self._ports.setdefault(arc_id, _PortState())
         state.previous, state.current = state.current, sample
 
-    def flow_samples(self, arc_id: str, entries: Mapping[tuple, FlowSample]) -> None:
+    def flow_samples(
+        self,
+        arc_id: str,
+        entries: Mapping[tuple, FlowSample],
+        previous: Mapping[tuple, FlowSample] | None | object = ...,
+    ) -> None:
+        """Record the arc's service entries.  ``previous`` overrides the arc's
+        own last sample (see ``counters.arc_flow_baseline``)."""
+
         state = self._ports.setdefault(arc_id, _PortState())
-        state.flows_previous, state.flows_current = state.flows_current, dict(entries)
+        prev = state.flows_current if previous is ... else (None if previous is None else dict(previous))
+        state.flows_previous, state.flows_current = prev, dict(entries)
 
     # ---- output ---------------------------------------------------------
     def build(self, now: float) -> list[dict]:

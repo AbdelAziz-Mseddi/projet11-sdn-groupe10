@@ -126,9 +126,13 @@ def flow_rate(
     * no service entry on this arc in both samples -> 0 bit/s (the service is
       on the other branch; this is a real, valid zero);
     * an entry that appeared since the previous sample (``duration <=
-      interval``) contributes ``bytes / duration``;
-    * an entry whose counter went backwards or that appeared without being new
-      makes the value unknown (``None``) instead of a wrong number.
+      interval``) contributes ``bytes / interval``: all its bytes fall in this
+      window, and its own lifetime is too short to divide by reliably;
+    * a rule re-added with the same match (new generation cookie) keeps its
+      byte counter in OVS but restarts its age: only the byte difference is
+      counted, over the window (``flow_entry_readded``);
+    * an entry whose counter went backwards while it is old, or that appeared
+      without being new, makes the value unknown (``None``).
     """
 
     if previous is None or interval_s is None or interval_s <= 0:
@@ -139,13 +143,27 @@ def flow_rate(
         prev = previous.get(key)
         if prev is None:
             if cur.duration_s <= interval_s + _DURATION_EPS:
-                if cur.duration_s > _DURATION_EPS:
-                    rate_bps += 8.0 * cur.byte_count / cur.duration_s
+                # All its bytes arrived inside this window: average them over
+                # the window, like data_bps.  Dividing by the entry's own (very
+                # short) lifetime gave 100+ Mbit/s spikes for 5 Mbit/s at each
+                # route change on the lab (INT-02 run B1-Q-D-r01).
+                rate_bps += 8.0 * cur.byte_count / interval_s
                 flags.append("flow_entry_new")
                 continue
             return FlowRate(None, ("flow_entry_unbaselined",))
-        if cur.byte_count < prev.byte_count or cur.duration_s + _DURATION_EPS < prev.duration_s:
+        if cur.byte_count < prev.byte_count:
+            # Counters restarted: a really new rule with the same match.
+            if cur.duration_s <= interval_s + _DURATION_EPS:
+                rate_bps += 8.0 * cur.byte_count / interval_s
+                flags.append("flow_entry_new")
+                continue
             return FlowRate(None, ("flow_counter_replaced",))
+        if cur.duration_s + _DURATION_EPS < prev.duration_s:
+            # Rule re-added (new generation cookie): OVS kept the byte counter
+            # but restarted its age.  Count only the difference, over the window.
+            rate_bps += 8.0 * (cur.byte_count - prev.byte_count) / interval_s
+            flags.append("flow_entry_readded")
+            continue
         entry_interval = cur.duration_s - prev.duration_s
         if entry_interval <= _DURATION_EPS:
             return FlowRate(None, ("flow_no_new_sample",))
@@ -205,3 +223,25 @@ def entries_for_arc(
     """
 
     return {sample.key: sample for match, port, sample in flows if port == out_port and classifier(match)}
+
+
+def arc_flow_baseline(
+    switch_previous: Mapping[tuple, FlowSample] | None,
+    arc_previous_keys: set,
+    current_arc: Mapping[tuple, FlowSample],
+) -> dict[tuple, FlowSample] | None:
+    """Previous samples to compare an arc's current service entries with.
+
+    They come from the **switch's** previous reply, whatever the output port:
+    when the route changes, the Flow Manager re-adds the same rule (same match)
+    with another output port and OVS keeps its byte counter.  Looking only at
+    the arc's own previous entries made that rule look new and counted every
+    byte since the start of the run (INT-02 lab run: 145 to 736 Mbit/s spikes).
+    Entries that left the arc are kept so ``flow_entry_removed`` is still set.
+    """
+
+    if switch_previous is None:
+        return None
+    keys = set(current_arc) | set(arc_previous_keys)
+    return {key: switch_previous[key] for key in keys if key in switch_previous}
+
