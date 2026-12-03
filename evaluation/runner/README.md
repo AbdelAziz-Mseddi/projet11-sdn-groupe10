@@ -33,18 +33,28 @@ essai au format prévu, lancer l’annotation hors ligne :
 
 ## Série finale
 
-Après le gel INT-05, le lancement série doit utiliser la révision retenue,
-le plan final et un modèle Isolation Forest entraîné sur des données
-distinctes de la campagne. Depuis la racine du dépôt dans la VM :
+Valider d’abord les 22 essais de développement, séparés des 150 essais de
+campagne. Dans la VM, depuis la racine du dépôt :
+
+```bash
+.venv/bin/python -m evaluation.runner.freeze \
+  --development /chemin/developpement --output /chemin/int05
+```
+
+Le contrôle recalcule les performances sur les fenêtres de validation,
+sélectionne les seuils et produit les artefacts et le reçu de validation.
+Le lancement série utilise la révision retenue et ces artefacts :
 
 ```bash
 sudo env "PYTHONPATH=$PWD" "$PWD/.venv/bin/python" -m evaluation.runner.campaign \
-  --plan evaluation/plan.json --results /chemin/résultats --model /chemin/modele.joblib
+  --plan evaluation/plan.json --results /chemin/résultats \
+  --model /chemin/int05/iforest.joblib --threshold-config /chemin/int05/thresholds.json
 ```
 
-La commande crée un reçu de gel et refuse une reprise qui change la révision,
-le plan ou le modèle. Les essais déjà terminés sont sautés après vérification
-du manifeste. Une exécution échouée est conservée pour analyse avant reprise.
+La commande fige la révision, le plan, le catalogue, les détecteurs, les
+paramètres de routage et les versions de la VM dans `freeze.json`. La
+reprise vérifie les empreintes et saute les essais déjà terminés. Les
+archives des essais échoués sont conservées pour analyse avant reprise.
 
 Les [essais courts des six profils](../../results/eva-02/validation-profils-courts.json)
 confirment le démarrage, les injections et l’arrêt dans la VM. Ils emploient

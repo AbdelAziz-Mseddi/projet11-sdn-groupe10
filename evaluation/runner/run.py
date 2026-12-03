@@ -114,6 +114,10 @@ def execute(args: argparse.Namespace) -> Path:
     if model is not None:
         model = model.resolve(strict=True)
         model_hash = hashlib.sha256(model.read_bytes()).hexdigest()
+    threshold_config = getattr(args, "threshold_config", None)
+    if threshold_config is not None:
+        threshold_config = threshold_config.resolve(strict=True)
+        threshold_hash = hashlib.sha256(threshold_config.read_bytes()).hexdigest()
     root = args.results / row["run_id"]
     root.mkdir(parents=True, exist_ok=False)
     raw = root / "raw"
@@ -128,6 +132,7 @@ def execute(args: argparse.Namespace) -> Path:
     for key in ("EVAL_PROFILE", "P11_T0_MONOTONIC_S", "EVAL_T0_MONOTONIC_S"):
         env.pop(key, None)
     env.pop("P11_IFOREST_MODEL", None)
+    env.pop("P11_THRESHOLD_CONFIG", None)
     env.pop("P11_CAPTURE", None)
     env.update({
         "EVAL_RUN_ID": row["run_id"],
@@ -165,6 +170,9 @@ def execute(args: argparse.Namespace) -> Path:
     if model is not None:
         env["P11_IFOREST_MODEL"] = str(model)
         metadata["model_sha256"] = model_hash
+    if threshold_config is not None:
+        env["P11_THRESHOLD_CONFIG"] = str(threshold_config)
+        metadata["threshold_sha256"] = threshold_hash
     if metadata["capture"] is not None:
         env["P11_CAPTURE"] = metadata["capture"]
     event_start, event_end = plan["timeline_s"]["event"]
@@ -234,6 +242,7 @@ def main() -> None:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--campaign-traffic", action="store_true", help="use the design’s UDP service and RTT probe")
     parser.add_argument("--model", type=Path, help="trusted frozen Isolation Forest artifact")
+    parser.add_argument("--threshold-config", type=Path, help="calibrated packet-rate and packet-size thresholds")
     parser.add_argument("--capture", choices=("control", "links"), help="save a Mininet-only packet capture")
     parser.add_argument("--results", type=Path, default=Path("results/raw-runs"))
     for name in ("prepare", "start", "inject", "recover", "stop"):
