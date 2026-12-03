@@ -3,8 +3,8 @@
   "status": "planned_not_executed",
   "source_snapshot": "projet11-sdn-groupe10-main (1).zip, reçu le 2026-11-28; SHA Git absent du ZIP",
   "config_contract_revision": "collective-1.1",
-  "current_config_hash": "sha256:cd731d891fcf6c09",
-  "campaign_hash": "f899c96001e09a830f8817f24aed2428c36b2e6cdc84a53d8a3aae30fb3322ef",
+  "current_config_hash": "sha256:083f0d0cbb9c6c44",
+  "campaign_hash": "be475ac9aa6ff9882d4e55a4dbd1425fa21b7e7ad038959934dcc8ec989ffee2",
   "planned_unique_runs": 150,
   "completed_runs": 0,
   "planned_duration_s_per_run": 300,
@@ -54,8 +54,7 @@
     }
   ],
   "blockers": [
-    "The current topology hash differs from the CTL-01 and INT-01 evidence hashes; rerun those checks against sha256:cd731d891fcf6c09 after the relevant collector and installer integration.",
-    "COM-01 consumer sign-off must be recorded before freezing P0/P5, even though main now contains collective-1.1.",
+    "The current topology hash differs from the CTL-01 and INT-01 evidence hashes; rerun those checks against sha256:083f0d0cbb9c6c44 after the relevant collector and installer integration.",
     "EVA-02 still needs a persistent adapter that keeps one active Mininet object through prepare/start/inject/recover/stop; the current main collector does not consume P11_T0_MONOTONIC_S.",
     "The supplied main snapshot has no integrated CTL-04 MetricSnapshot loop and no runtime JSONL writer for AnomalySnapshot or RiskSnapshot.",
     "Screenshots show an INF-04 replay, but without a Git SHA or configuration hash it cannot be tied to the latest laboratory commits. Archive a fresh receipt/log with the checked-out SHA and current catalogue hash before marking INF-04 complete. CTL-05 still needs a real collector trace and ctl05_check.py on that trace.",
