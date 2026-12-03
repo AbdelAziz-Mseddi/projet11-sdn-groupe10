@@ -25,6 +25,9 @@ def run(args: argparse.Namespace) -> None:
     revision = repository_revision()
     if revision is None:
         raise SystemExit("The campaign requires a versioned checkout.")
+    canonical_plan = ROOT / "evaluation/plan.json"
+    if args.plan.read_bytes() != canonical_plan.read_bytes():
+        raise SystemExit("The campaign requires the versioned evaluation plan.")
     frozen = {"revision": revision, "plan_sha256": plan_hash, "model_sha256": model_hash}
     args.results.mkdir(parents=True, exist_ok=True)
     freeze_path = args.results / "freeze.json"
@@ -52,7 +55,7 @@ def run(args: argparse.Namespace) -> None:
         else:
             path = execute(argparse.Namespace(
                 plan=args.plan, run_id=row["run_id"], results=args.results,
-                campaign_traffic=True, model=model, **hooks,
+                campaign_traffic=True, model=model, capture="control", **hooks,
             ))
             manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
             if manifest["status"] != "completed":

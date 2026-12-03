@@ -107,6 +107,8 @@ def execute(args: argparse.Namespace) -> Path:
     if row is None:
         raise SystemExit(f"run_id absent du plan : {args.run_id}")
     model = getattr(args, "model", None)
+    if model is None and os.environ.get("P11_IFOREST_MODEL"):
+        model = Path(os.environ["P11_IFOREST_MODEL"])
     if model is None and row["strategy"] == "RDML30":
         raise SystemExit("RDML30 exige --model avec le modèle calibré et figé.")
     if model is not None:
@@ -126,6 +128,7 @@ def execute(args: argparse.Namespace) -> Path:
     for key in ("EVAL_PROFILE", "P11_T0_MONOTONIC_S", "EVAL_T0_MONOTONIC_S"):
         env.pop(key, None)
     env.pop("P11_IFOREST_MODEL", None)
+    env.pop("P11_CAPTURE", None)
     env.update({
         "EVAL_RUN_ID": row["run_id"],
         "EVAL_CONFIG_HASH": row["config_hash"],
@@ -144,6 +147,7 @@ def execute(args: argparse.Namespace) -> Path:
                 "plan_hash": hashlib.sha256(args.plan.read_bytes()).hexdigest(),
                 "repository_revision": repository_revision(),
                 "traffic_mode": "campaign_udp" if getattr(args, "campaign_traffic", False) else "pilot_tcp",
+                "capture": getattr(args, "capture", None),
                 "commands_configured": [name for name in required if command_map[name]],
                 "raw_dir": "raw/", "metrics_path": "raw/metrics.jsonl",
                 "inventory_path": "raw/inventory.json"}
@@ -154,6 +158,8 @@ def execute(args: argparse.Namespace) -> Path:
     if model is not None:
         env["P11_IFOREST_MODEL"] = str(model)
         metadata["model_sha256"] = model_hash
+    if metadata["capture"] is not None:
+        env["P11_CAPTURE"] = metadata["capture"]
     event_start, event_end = plan["timeline_s"]["event"]
     env["P11_EVENT_START_S"] = str(event_start)
     env["P11_EVENT_END_S"] = str(event_end)
@@ -221,6 +227,7 @@ def main() -> None:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--campaign-traffic", action="store_true", help="use the design’s UDP service and RTT probe")
     parser.add_argument("--model", type=Path, help="trusted frozen Isolation Forest artifact")
+    parser.add_argument("--capture", choices=("control", "links"), help="save a Mininet-only packet capture")
     parser.add_argument("--results", type=Path, default=Path("results/raw-runs"))
     for name in ("prepare", "start", "inject", "recover", "stop"):
         parser.add_argument(f"--{name}-command")

@@ -277,12 +277,20 @@ def _serve() -> None:
     injection = None
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
+        capture = os.environ.get("P11_CAPTURE")
+        captures = ExitStack()
+        if capture:
+            _capture(captures, raw_dir, "control", "lo", f"tcp port {int(controller_cfg['tcp_port'])}")
         _wait_for_controller(controller, controller_cfg["address"], int(controller_cfg["tcp_port"]), controller_log_path)
         from lab.runtime import active_lab
         from lab.link_events import set_l24_state
         from evaluation.runner.mininet_d import verify_other_arcs
 
         with active_lab(catalogue, use_controller=True) as (net, inventory), ExitStack() as cleanup:
+            if capture == "links":
+                for link_id in ("L24", "L34"):
+                    link = next(item for item in catalogue["links"] if item["link_id"] == link_id)
+                    _capture(cleanup, raw_dir, link_id, link["endpoints"][0]["interface"], "ip")
             lab_inventory = {
                 "run_id": run_id,
                 "config_hash": config_hash,
@@ -372,6 +380,7 @@ def _serve() -> None:
                 cleanup_failure = error
             finally:
                 controller_log.close()
+                captures.close()
         if failure is None and cleanup_failure is None:
             _write_status(status_path, "completed")
         else:
@@ -531,6 +540,22 @@ def _terminate_process(process: subprocess.Popen, sig: int = signal.SIGTERM) -> 
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait(timeout=3)
+
+
+def _capture(cleanup: ExitStack, raw_dir: Path, name: str, interface: str, packet_filter: str) -> None:
+    data = cleanup.enter_context((raw_dir / f"{name}.pcap").open("wb"))
+    log_path = raw_dir / f"{name}-capture.log"
+    log = cleanup.enter_context(log_path.open("wb"))
+    process = subprocess.Popen(
+        ["tcpdump", "-n", "-U", "-s", "0", "-i", interface, "-w", "-", packet_filter],
+        stdout=data, stderr=log,
+    )
+    cleanup.callback(_terminate_process, process, signal.SIGINT)
+    deadline = time.monotonic() + 3
+    while "listening on" not in log_path.read_text(encoding="utf-8", errors="replace"):
+        if process.poll() is not None or time.monotonic() >= deadline:
+            raise RuntimeError(f"tcpdump failed to start on {interface}; inspect {log_path}")
+        time.sleep(0.02)
 
 
 def _host_address(catalogue: dict, host_id: str) -> str:

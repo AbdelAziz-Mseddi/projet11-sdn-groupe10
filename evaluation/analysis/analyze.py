@@ -8,6 +8,8 @@ import math
 from collections import defaultdict
 from pathlib import Path
 
+from evaluation.analysis.service import service_metrics
+
 
 def read_jsonl(path: Path) -> list[dict]:
     if not path.exists():
@@ -23,7 +25,7 @@ def read_jsonl(path: Path) -> list[dict]:
     return rows
 
 
-def analyze_run(directory: Path) -> dict | None:
+def analyze_run(directory: Path, nominal_bps: float | None = None) -> dict | None:
     manifest_path = directory / "manifest.json"
     if not manifest_path.exists():
         return None
@@ -79,6 +81,10 @@ def analyze_run(directory: Path) -> dict | None:
             f1 = (2 * precision * recall / (precision + recall)
                   if precision is not None and recall is not None and precision + recall else None)
             normal_n = fp + tn
+            raw_tp = sum(label == "anomaly" and record["normalized_score"] > .6 for record, label in scored)
+            raw_fp = sum(label == "normal" and record["normalized_score"] > .6 for record, label in scored)
+            raw_fn = tp + fn - raw_tp
+            raw_tn = normal_n - raw_fp
             results.append({
                 "role": role, "detector_id": detector_id,
                 "valid_anomaly_windows": len(group), "ground_truth_windows": len(scored),
@@ -87,6 +93,12 @@ def analyze_run(directory: Path) -> dict | None:
                 "fn": fn if scored else None, "tn": tn if scored else None,
                 "precision": precision, "recall": recall, "f1": f1,
                 "false_positive_rate": fp / normal_n if scored and normal_n else None,
+                "raw_tp": raw_tp if scored else None, "raw_fp": raw_fp if scored else None,
+                "raw_fn": raw_fn if scored else None, "raw_tn": raw_tn if scored else None,
+                "raw_precision": raw_tp / (raw_tp + raw_fp) if raw_tp + raw_fp else None,
+                "raw_recall": raw_tp / (raw_tp + raw_fn) if raw_tp + raw_fn else None,
+                "raw_f1": 2 * raw_tp / (2 * raw_tp + raw_fp + raw_fn) if raw_tp + raw_fp + raw_fn else None,
+                "raw_false_positive_rate": raw_fp / normal_n if normal_n else None,
             })
         return results
 
@@ -119,6 +131,7 @@ def analyze_run(directory: Path) -> dict | None:
         raise ValueError(f"metrics: run_id différent du manifeste {run_id}")
     valid_data = [r for r in metrics if r.get("data_valid") is True]
     return {"run_id": run_id, "batch": manifest.get("batch"),
+            **service_metrics(directory, nominal_bps),
             "strategy": manifest.get("strategy"), "profile": manifest.get("profile"),
             "repetition": manifest.get("repetition"),
             "status": "analyzed" if has_scored_windows else "metrics_only_missing_anomaly_or_labels",
@@ -166,9 +179,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=Path("results/raw-runs"))
     parser.add_argument("--output", type=Path, default=Path("results/analysis"))
+    parser.add_argument("--nominal-service-bps", type=float, help="frozen goodput reference for availability")
     args = parser.parse_args()
     rows = [row for path in sorted(args.results.glob("*/manifest.json"))
-            if (row := analyze_run(path.parent)) is not None]
+            if (row := analyze_run(path.parent, args.nominal_service_bps)) is not None]
     if not rows:
         raise SystemExit("Aucun manifeste d’essai : aucune métrique ou figure produite.")
     args.output.mkdir(parents=True, exist_ok=True)
