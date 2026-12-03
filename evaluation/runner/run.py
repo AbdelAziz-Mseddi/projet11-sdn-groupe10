@@ -136,9 +136,17 @@ def execute(args: argparse.Namespace) -> Path:
                 "host": platform.node(), "python": sys.version,
                 "plan_hash": hashlib.sha256(args.plan.read_bytes()).hexdigest(),
                 "repository_revision": repository_revision(),
+                "traffic_mode": "campaign_udp" if getattr(args, "campaign_traffic", False) else "pilot_tcp",
                 "commands_configured": [name for name in required if command_map[name]],
                 "raw_dir": "raw/", "metrics_path": "raw/metrics.jsonl",
                 "inventory_path": "raw/inventory.json"}
+    if metadata["traffic_mode"] == "campaign_udp":
+        env["P11_CAMPAIGN_TRAFFIC"] = "1"
+    else:
+        env.pop("P11_CAMPAIGN_TRAFFIC", None)
+    event_start, event_end = plan["timeline_s"]["event"]
+    env["P11_EVENT_START_S"] = str(event_start)
+    env["P11_EVENT_END_S"] = str(event_end)
     write_json(root / "manifest.json", metadata)
     if missing:
         metadata.update(status="blocked_missing_lab_hooks", missing_hooks=missing,
@@ -157,9 +165,6 @@ def execute(args: argparse.Namespace) -> Path:
         env["EVAL_T0_MONOTONIC_S"] = repr(monotonic_start)
         metadata["t0_monotonic_s"] = monotonic_start
         run_command(command_map["start"], root / "start.log", env)
-        timeline = plan["timeline_s"]
-        event_start = timeline["event"][0]
-        event_end = timeline["event"][1]
         time.sleep(max(0, event_start - (time.monotonic() - monotonic_start)))
         run_command(command_map["inject"], root / "inject.log", {**env, "EVAL_PROFILE": row["profile"]})
         append_jsonl(journal, {"t_run_s": round(time.monotonic() - monotonic_start, 3),
@@ -204,6 +209,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, default=Path(__file__).resolve().parents[1] / "plan.json")
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--campaign-traffic", action="store_true", help="use the design’s UDP service and RTT probe")
     parser.add_argument("--results", type=Path, default=Path("results/raw-runs"))
     for name in ("prepare", "start", "inject", "recover", "stop"):
         parser.add_argument(f"--{name}-command")

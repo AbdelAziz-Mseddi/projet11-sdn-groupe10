@@ -8,6 +8,7 @@ same lab cleanly.
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -18,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 import time
+
+from .scenario import PROFILES, TRAFFIC, intervals
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOGUE = ROOT / "config" / "topology.json"
@@ -139,9 +142,10 @@ def inject() -> None:
     """Apply the D event: cut L24 while retaining the persistent network."""
     _require_root()
     run_id, _, _, _ = _run_context()
-    if os.environ.get("EVAL_PROFILE") != "D":
-        raise RuntimeError("mininet_d_adapter inject requires EVAL_PROFILE=D")
-    _request(run_id, "down")
+    profile = os.environ.get("EVAL_PROFILE")
+    if profile not in PROFILES or (profile != "D" and os.environ.get("P11_CAMPAIGN_TRAFFIC") != "1"):
+        raise RuntimeError(f"unsupported injection profile: {profile!r}")
+    _request(run_id, "down" if profile == "D" else "inject_traffic", profile=profile)
 
 
 def recover() -> None:
@@ -150,7 +154,7 @@ def recover() -> None:
     run_id, _, _, _ = _run_context()
     if os.environ.get("EVAL_PROFILE"):
         raise RuntimeError("EVAL_PROFILE must only be present in the inject hook")
-    _request(run_id, "up")
+    _request(run_id, "recover")
 
 
 def stop() -> None:
@@ -195,13 +199,13 @@ def _read_owner_status(status_path: Path) -> dict | None:
     return status
 
 
-def _request(run_id: str, command: str, *, timeout: float = 5.0) -> dict:
+def _request(run_id: str, command: str, *, timeout: float = 5.0, **fields) -> dict:
     path = _socket_path(run_id)
     client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     client.settimeout(timeout)
     try:
         client.connect(str(path))
-        client.sendall((json.dumps({"run_id": run_id, "command": command}) + "\n").encode())
+        client.sendall((json.dumps({"run_id": run_id, "command": command, **fields}) + "\n").encode())
         chunks = bytearray()
         while not chunks.endswith(b"\n"):
             chunk = client.recv(65536)
@@ -269,6 +273,8 @@ def _serve() -> None:
         close_fds=True,
     )
     stop_requested = False
+    profile = None
+    injection = None
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
         _wait_for_controller(controller, controller_cfg["address"], int(controller_cfg["tcp_port"]), controller_log_path)
@@ -276,7 +282,7 @@ def _serve() -> None:
         from lab.link_events import set_l24_state
         from evaluation.runner.mininet_d import verify_other_arcs
 
-        with active_lab(catalogue, use_controller=True) as (net, inventory):
+        with active_lab(catalogue, use_controller=True) as (net, inventory), ExitStack() as cleanup:
             lab_inventory = {
                 "run_id": run_id,
                 "config_hash": config_hash,
@@ -290,6 +296,10 @@ def _serve() -> None:
             baseline_links = verify_other_arcs(net, catalogue)
             _wait_for_initial_route(raw_dir, run_id, config_hash)
             _start_service_traffic(net, catalogue, raw_dir)
+            cleanup.callback(_finish_service_traffic, net, raw_dir)
+            receiver = None
+            if os.environ.get("P11_CAMPAIGN_TRAFFIC") == "1":
+                receiver = _start_campaign_traffic(net, catalogue, raw_dir, cleanup)
             server.bind(str(path))
             os.chmod(path, 0o600)
             server.listen(4)
@@ -310,7 +320,21 @@ def _serve() -> None:
                         response = {"ok": True, "ready": True, "run_id": run_id}
                         if command == "status":
                             pass
-                        elif command in {"down", "up"}:
+                        elif command == "inject_traffic":
+                            if profile is not None or request.get("profile") not in PROFILES - {"D"}:
+                                raise RuntimeError("duplicate or invalid injection")
+                            profile = request["profile"]
+                            if profile in TRAFFIC:
+                                if receiver is None or receiver.poll() is not None:
+                                    raise RuntimeError("h4 UDP receiver is not ready")
+                                injection = _start_injection(net, catalogue, raw_dir, profile, cleanup)
+                        elif command == "recover" and profile != "D":
+                            if profile is None:
+                                raise RuntimeError("recover requires an injection")
+                            if profile in TRAFFIC:
+                                _check_injection(injection, raw_dir, profile)
+                        elif command in {"down", "recover"}:
+                            profile = "D"
                             state = "down" if command == "down" else "up"
                             receipt = set_l24_state(net, catalogue, state)
                             other_links = verify_other_arcs(net, catalogue)
@@ -334,7 +358,6 @@ def _serve() -> None:
                     connection.sendall((json.dumps(response, allow_nan=False) + "\n").encode())
             server.close()
             server = None
-            _finish_service_traffic(net, raw_dir)
     finally:
         failure = sys.exc_info()[1]
         cleanup_failure = None
@@ -457,8 +480,9 @@ def _start_service_traffic(net, catalogue: dict, raw_dir: Path) -> None:
         raise RuntimeError("iperf3 server did not begin listening on h2")
     t0 = float(os.environ["P11_T0_MONOTONIC_S"])
     traffic_duration = max(1, int(duration - (time.monotonic() - t0) - 3))
+    options = ["-u", "-b", "2M", "-l", "1200"] if os.environ.get("P11_CAMPAIGN_TRAFFIC") == "1" else ["-b", "5M"]
     client_process = client.popen(
-        ["iperf3", "-c", address, "-t", str(traffic_duration), "-b", "5M", "-J"],
+        ["iperf3", "-c", address, "-t", str(traffic_duration), *options, "-J"],
         stdout=client_log,
         stderr=subprocess.STDOUT,
     )
@@ -489,6 +513,72 @@ def _finish_service_traffic(net, raw_dir: Path) -> None:
                 server_process.wait(timeout=3)
         server_log.close()
         client_log.close()
+
+
+def _terminate_process(process: subprocess.Popen) -> None:
+    if process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=3)
+
+
+def _host_address(catalogue: dict, host_id: str) -> str:
+    return next(host["ipv4_cidr"].split("/")[0] for host in catalogue["hosts"] if host["id"] == host_id)
+
+
+def _start_campaign_traffic(net, catalogue: dict, raw_dir: Path, cleanup: ExitStack):
+    ready = raw_dir / "h4-udp-ready"
+    receiver_log = cleanup.enter_context((raw_dir / "h4-udp.log").open("wb"))
+    receiver = net["h4"].popen(
+        [sys.executable, "-m", "evaluation.runner.scenario", "receive", _host_address(catalogue, "h4"), str(ready)],
+        stdout=receiver_log, stderr=subprocess.STDOUT,
+    )
+    cleanup.callback(_terminate_process, receiver)
+    deadline = time.monotonic() + 3
+    while not ready.exists():
+        if receiver.poll() is not None or time.monotonic() >= deadline:
+            raise RuntimeError("h4 UDP receiver did not bind")
+        time.sleep(0.02)
+
+    ping_log = cleanup.enter_context((raw_dir / "service-ping.log").open("wb"))
+    ping = net["h1"].popen(
+        ["ping", "-n", "-D", "-i", "0.2", _host_address(catalogue, "h2")],
+        stdout=ping_log, stderr=subprocess.STDOUT,
+    )
+    cleanup.callback(_terminate_process, ping)
+    return receiver
+
+
+def _start_injection(net, catalogue: dict, raw_dir: Path, profile: str, cleanup: ExitStack):
+    log = cleanup.enter_context((raw_dir / "traffic-injector.log").open("wb"))
+    process = net["h3"].popen(
+        [sys.executable, "-m", "evaluation.runner.scenario", "send", _host_address(catalogue, "h4"),
+         profile, os.environ["P11_T0_MONOTONIC_S"], os.environ["P11_EVENT_START_S"],
+         os.environ["P11_EVENT_END_S"], str(raw_dir / "traffic-events.jsonl")],
+        stdout=log, stderr=subprocess.STDOUT,
+    )
+    cleanup.callback(_terminate_process, process)
+    return process
+
+
+def _check_injection(process: subprocess.Popen, raw_dir: Path, profile: str) -> None:
+    if process.wait(timeout=3) != 0:
+        raise RuntimeError("UDP injection failed; inspect traffic-injector.log")
+    receipts = [json.loads(line) for line in (raw_dir / "traffic-events.jsonl").read_text().splitlines()]
+    first, last = float(os.environ["P11_EVENT_START_S"]), float(os.environ["P11_EVENT_END_S"])
+    schedule = intervals(profile, first, last)
+    if len(receipts) != len(schedule):
+        raise RuntimeError("missing UDP injection interval")
+    for receipt, (start, end) in zip(receipts, schedule, strict=True):
+        duration = receipt["t_end_s"] - receipt["t_start_s"]
+        offered = 8 * receipt["sent_packets"] * receipt["payload_bytes"] / max(duration, 1e-9)
+        if abs(receipt["t_start_s"] - start) > 1 or abs(receipt["t_end_s"] - end) > 1:
+            raise RuntimeError("UDP injection interval missed its scheduled boundary")
+        if abs(offered / receipt["target_bps"] - 1) > 0.10:
+            raise RuntimeError(f"UDP injection rate outside tolerance: {offered:.0f} bit/s")
 
 
 def main(argv: list[str] | None = None) -> None:
