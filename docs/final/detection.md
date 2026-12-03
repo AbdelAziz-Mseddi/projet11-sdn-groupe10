@@ -49,3 +49,10 @@ B, F6, F12 et I. Les mesures étiquetées servent à rapporter les effectifs,
 la précision, le rappel, le F1 et les faux positifs, pour le score brut
 et les alertes confirmées. La calibration réelle des seuils et du modèle
 reste à consigner avant le gel INT-05.
+
+Un [premier pilote F12 de 300 s en stratégie Q](../../results/eva-02/controle-seuils-f12.json)
+a été étiqueté à partir du reçu d’injection. Avec les réglages initiaux,
+les alertes confirmées correspondent à 29 fenêtres positives et à
+1 041 fenêtres négatives correctement reconnues. Ces effectifs proviennent
+d’un seul essai F12. La calibration doit aussi comparer les tailles et
+débits des autres profils et traiter séparément le faux positif sur B.

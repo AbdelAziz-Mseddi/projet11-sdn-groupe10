@@ -116,7 +116,26 @@ def analyze_run(directory: Path, nominal_bps: float | None = None) -> dict | Non
                  if r.get("valid") is True and isinstance(r.get("risk"), (int, float))
                  and not isinstance(r.get("risk"), bool)]
     recovery = None
-    if end is not None and risk_rows:
+    detection_delays = []
+    if manifest.get("traffic_mode") == "campaign_udp":
+        target = "s2->s4"
+        if manifest.get("profile") in {"F6", "F12", "I"}:
+            observed_injections = read_jsonl(directory / "raw" / "traffic-events.jsonl")
+            alerts = sorted(row["t_monotonic_s"] for row in rows
+                            if row.get("role") == "active" and row.get("entity_id") == target
+                            and row.get("valid") is True and row.get("confirmed") is True)
+            for event in observed_injections:
+                start, stop = event["t_start_s"], event["t_end_s"]
+                first = next((stamp for stamp in alerts if start <= stamp <= stop), None)
+                detection_delays.append(first - start if first is not None else None)
+            last_alert = max(alerts, default=None)
+            if last_alert is not None:
+                recovered = min(
+                    (row["t_monotonic_s"] for row in risk_rows if row.get("entity_id") == target
+                     and row["t_monotonic_s"] > last_alert and row["risk"] < .15), default=None,
+                )
+                recovery = recovered - last_alert if recovered is not None else None
+    elif end is not None and risk_rows:
         by_time: dict[float, list[dict]] = defaultdict(list)
         for record in risk_rows:
             by_time[float(record["t_monotonic_s"])].append(record)
@@ -148,6 +167,9 @@ def analyze_run(directory: Path, nominal_bps: float | None = None) -> dict | Non
             "false_positive_rate": primary.get("false_positive_rate"),
             "detector_metrics": per_detector,
             "recovery_time_s": recovery,
+            "first_detection_s": detection_delays[0] if detection_delays else None,
+            "detected_injections": sum(delay is not None for delay in detection_delays) if detection_delays else None,
+            "scored_injections": len(detection_delays) if detection_delays else None,
             "valid_risk_windows": len(risk_rows),
             "metric_records": len(metrics), "valid_data_windows": len(valid_data),
             "valid_qos_windows": len(valid_qos),
