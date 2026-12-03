@@ -106,6 +106,12 @@ def execute(args: argparse.Namespace) -> Path:
     row = next((item for item in plan["runs"] if item["run_id"] == args.run_id), None)
     if row is None:
         raise SystemExit(f"run_id absent du plan : {args.run_id}")
+    model = getattr(args, "model", None)
+    if model is None and row["strategy"] == "RDML30":
+        raise SystemExit("RDML30 exige --model avec le modèle calibré et figé.")
+    if model is not None:
+        model = model.resolve(strict=True)
+        model_hash = hashlib.sha256(model.read_bytes()).hexdigest()
     root = args.results / row["run_id"]
     root.mkdir(parents=True, exist_ok=False)
     raw = root / "raw"
@@ -119,6 +125,7 @@ def execute(args: argparse.Namespace) -> Path:
     env = os.environ.copy()
     for key in ("EVAL_PROFILE", "P11_T0_MONOTONIC_S", "EVAL_T0_MONOTONIC_S"):
         env.pop(key, None)
+    env.pop("P11_IFOREST_MODEL", None)
     env.update({
         "EVAL_RUN_ID": row["run_id"],
         "EVAL_CONFIG_HASH": row["config_hash"],
@@ -144,6 +151,9 @@ def execute(args: argparse.Namespace) -> Path:
         env["P11_CAMPAIGN_TRAFFIC"] = "1"
     else:
         env.pop("P11_CAMPAIGN_TRAFFIC", None)
+    if model is not None:
+        env["P11_IFOREST_MODEL"] = str(model)
+        metadata["model_sha256"] = model_hash
     event_start, event_end = plan["timeline_s"]["event"]
     env["P11_EVENT_START_S"] = str(event_start)
     env["P11_EVENT_END_S"] = str(event_end)
@@ -210,6 +220,7 @@ def main() -> None:
     parser.add_argument("--plan", type=Path, default=Path(__file__).resolve().parents[1] / "plan.json")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--campaign-traffic", action="store_true", help="use the design’s UDP service and RTT probe")
+    parser.add_argument("--model", type=Path, help="trusted frozen Isolation Forest artifact")
     parser.add_argument("--results", type=Path, default=Path("results/raw-runs"))
     for name in ("prepare", "start", "inject", "recover", "stop"):
         parser.add_argument(f"--{name}-command")

@@ -460,8 +460,10 @@ def _start_service_traffic(net, catalogue: dict, raw_dir: Path) -> None:
     server_log = (raw_dir / "iperf-server.log").open("ab", buffering=0)
     client_log = (raw_dir / "iperf-client.json").open("ab", buffering=0)
     duration = float(os.environ.get("EVAL_DURATION_S", "300"))
+    campaign = os.environ.get("P11_CAMPAIGN_TRAFFIC") == "1"
     server_process = server.popen(
-        ["iperf3", "-s", "-1", "-B", address], stdout=server_log, stderr=subprocess.STDOUT
+        ["iperf3", "-s", "-1", "-B", address, *(["-J"] if campaign else [])],
+        stdout=server_log, stderr=subprocess.STDOUT,
     )
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
@@ -480,7 +482,13 @@ def _start_service_traffic(net, catalogue: dict, raw_dir: Path) -> None:
         raise RuntimeError("iperf3 server did not begin listening on h2")
     t0 = float(os.environ["P11_T0_MONOTONIC_S"])
     traffic_duration = max(1, int(duration - (time.monotonic() - t0) - 3))
-    options = ["-u", "-b", "2M", "-l", "1200"] if os.environ.get("P11_CAMPAIGN_TRAFFIC") == "1" else ["-b", "5M"]
+    options = ["-u", "-b", "2M", "-l", "1200"] if campaign else ["-b", "5M"]
+    if campaign:
+        now = time.monotonic()
+        (raw_dir / "service-clock.json").write_text(json.dumps({
+            "t_launch_s": now - t0,
+            "wall_t0_s": time.time() - (now - t0),
+        }) + "\n")
     client_process = client.popen(
         ["iperf3", "-c", address, "-t", str(traffic_duration), *options, "-J"],
         stdout=client_log,
@@ -515,9 +523,9 @@ def _finish_service_traffic(net, raw_dir: Path) -> None:
         client_log.close()
 
 
-def _terminate_process(process: subprocess.Popen) -> None:
+def _terminate_process(process: subprocess.Popen, sig: int = signal.SIGTERM) -> None:
     if process.poll() is None:
-        process.terminate()
+        process.send_signal(sig)
         try:
             process.wait(timeout=3)
         except subprocess.TimeoutExpired:
@@ -548,7 +556,7 @@ def _start_campaign_traffic(net, catalogue: dict, raw_dir: Path, cleanup: ExitSt
         ["ping", "-n", "-D", "-i", "0.2", _host_address(catalogue, "h2")],
         stdout=ping_log, stderr=subprocess.STDOUT,
     )
-    cleanup.callback(_terminate_process, ping)
+    cleanup.callback(_terminate_process, ping, signal.SIGINT)
     return receiver
 
 

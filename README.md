@@ -14,6 +14,8 @@ pour ce contrôleur.
 [Plan de réalisation](coordination/Groupe%2010%20-%20Coordination%20de%20r%C3%A9alisation.pdf) ·
 [Suivi Google Sheets](https://docs.google.com/spreadsheets/d/1zMvh7E9JHeXo_GDELhlQv41m12s3K0pMnY1HYnT3PIY/edit)
 
+Pour installer et exécuter le projet de zéro dans la VM, suivre le [guide de déploiement](DEPLOIEMENT.md).
+
 ## Ce qui est déjà dans le dépôt
 
 La version initiale contient le [catalogue réseau](config/topology.json), la

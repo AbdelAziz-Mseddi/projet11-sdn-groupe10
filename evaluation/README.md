@@ -14,7 +14,7 @@ python -m evaluation.manifest
 
 Le temps du runner est écoulé depuis le début : préparation 0–30 s, référence 30–60 s, événement 60–120 s, récupération 120–300 s. Le seuil de récupération est 0,15.
 
-Le laboratoire fournit les profils de référence Netem et l’exercice D de coupure/rétablissement L24. La matrice contient aussi B, F6, F12 et I, mais leurs actions d’injection ne figurent pas dans les snapshots fournis ; les implémenter et les figer avant d’autoriser la campagne.
+Le [runner Mininet](runner/README.md) implémente le service UDP, les profils N, B, F6, F12, I et D, et conserve les reçus d’injection pour étiquetage hors ligne. Les pilotes vérifient le protocole avant le gel de la campagne.
 
 ## EVA-02 · Runner
 
