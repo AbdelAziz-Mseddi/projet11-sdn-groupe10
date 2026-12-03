@@ -34,10 +34,15 @@
       "file": "results/eva-02/validation-service-com01.json",
       "evidence_config_hash": "sha256:083f0d0cbb9c6c44",
       "result": "deux pilotes hors campagne de 300 s, service historique TCP et service UDP prévu, verdict expected_failure"
+    },
+    {
+      "task": "INT-04",
+      "file": "results/int-04/preuve-f12.json",
+      "evidence_config_hash": "sha256:083f0d0cbb9c6c44",
+      "result": "Matched F12 validation for Q, R and RD30 in Mininet; alerts, risk, routing cost, confirmed installs and recovery checked."
     }
   ],
   "blockers": [
-    "Arrêter et vérifier le choix QoS concernant le délai du service, puis valider INT-03 et INT-04 en réseau émulé.",
     "Consolider les essais de calibration des seuils et du modèle hors campagne. Un modèle entraîné n’est pas encore gelé.",
     "Consigner le gel INT-05/P5, les paramètres et les critères d’exclusion avant les 150 essais.",
     "Produire les résultats et figures de la campagne, puis vérifier la remise définitive."

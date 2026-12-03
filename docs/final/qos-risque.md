@@ -26,6 +26,24 @@ Une donnée absente rend le coût inconnu ; elle n’est jamais remplacée par z
 Un arc coupé (`link_down`) est `DOWN` et doit être retiré du graphe. Un arc en
 service sans mesure fiable reste `INCOMPLETE`.
 
+### Décision QoS avant INT-05
+
+Le coût conserve le délai mesuré par les sondes, le terme de charge
+extérieure calculé après soustraction du débit du service, et le terme de
+pertes. Le service de référence des comparaisons reste UDP à 2 Mbit/s.
+Les valeurs de délai du catalogue servent à configurer le réseau et à
+interpréter les mesures. Le routeur continue de prendre ses décisions
+sur les délais observés.
+
+Dans le [pilote UDP D de 300 s](../../results/eva-02/validation-service-com01.json),
+A reste actif jusqu’à la panne physique, B prend le relais, puis A est
+réinstallé après le rétablissement. Le pilote TCP à 5 Mbit/s reproduit
+le délai de file du service et 15 optimisations. Ce comportement reste
+documenté comme limite sous ce profil de charge. Les deux pilotes
+changent le protocole et le débit en même temps. Une correction du délai
+propre au service exigerait une mesure en charge comparable des deux
+branches et une validation de la réaction aux perturbations.
+
 ## Mémoire du risque (RSK-02)
 
 `R(t) = max(A(t), R·2^(−Δt/H))` pour RD-H, `max(A(t), R)` pour R, avec `A` égal
@@ -87,14 +105,22 @@ risque. La décision applique les garde-fous de RTE-02 : 10 %, deux fenêtres et
 - Q reste sur A sous F6 (0,364 < 0,404). Sous l’intermittent I, Q bascule six
   fois contre deux pour RD30.
 
+## Validation sur réseau émulé (INT-04)
+
+Les [essais appariés F12](../../results/int-04/README.md) font passer
+l’alerte confirmée dans la mémoire puis dans les coûts de décision.
+Chaque installation est confirmée dans les deux sens et le trafic UDP
+aller est observé sur la branche choisie. Avec RD30, le risque vaut
+0,956250 à la dernière alerte et 0,478136 environ 30 s plus tard.
+L’installation de A est confirmée à 201,206 s. Sous R, le risque vaut
+toujours 0,956250 en fin d’essai et le service reste sur B.
+
 ## Limites
 
 - Les traces RSK-05 sont analytiques. Elles valident la logique, pas les
   performances du réseau émulé. La campagne EVA-05 fournira les mesures.
 - Les traces RSK-05 utilisent un routeur de référence. INT-03 obtient les mêmes
   instants de bascule et de retour avec `controller/routing`.
-- Les essais réels disponibles sont bénins : aucune alerte réelle n’a encore
-  traversé la mémoire. Un essai F6, F12 ou I au laboratoire reste à faire.
 - Le détecteur exige `valid` (données et qualité) au lieu de `data_valid`. Une
   fenêtre dont toutes les sondes sont perdues gèle donc le risque au lieu de
   transmettre l’alerte. Le cas a été observé sur des données réelles à la fin de
