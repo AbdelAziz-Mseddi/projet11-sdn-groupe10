@@ -43,12 +43,15 @@ campagne. Dans la VM, depuis la racine du dépôt :
 
 Le contrôle recalcule les performances sur les fenêtres de validation,
 sélectionne les seuils et produit les artefacts et le reçu de validation.
-Le lancement série utilise la révision retenue et ces artefacts :
+Le lancement série utilise la révision retenue et ces artefacts. Renseigner
+`debit_reference_mesure` en bit/s à partir du goodput de la phase de
+référence du pilote nominal.
 
 ```bash
 sudo env "PYTHONPATH=$PWD" "$PWD/.venv/bin/python" -m evaluation.runner.campaign \
   --plan evaluation/plan.json --results /chemin/résultats \
-  --model /chemin/int05/iforest.joblib --threshold-config /chemin/int05/thresholds.json
+  --model /chemin/int05/iforest.joblib --threshold-config /chemin/int05/thresholds.json \
+  --nominal-service-bps "$debit_reference_mesure"
 ```
 
 La commande fige la révision, le plan, le catalogue, les détecteurs, les

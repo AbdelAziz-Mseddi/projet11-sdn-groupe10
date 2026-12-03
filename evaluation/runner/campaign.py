@@ -5,6 +5,7 @@ import argparse
 from dataclasses import asdict
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shlex
@@ -33,6 +34,8 @@ def run(args: argparse.Namespace) -> None:
     canonical_plan = ROOT / "evaluation/plan.json"
     if args.plan.read_bytes() != canonical_plan.read_bytes():
         raise SystemExit("The campaign requires the versioned evaluation plan.")
+    if not math.isfinite(args.nominal_service_bps) or args.nominal_service_bps <= 0:
+        raise SystemExit("A positive measured nominal service rate is required.")
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip():
         raise SystemExit("The campaign requires a clean checkout.")
     topology_path = ROOT / "config/topology.json"
@@ -44,6 +47,7 @@ def run(args: argparse.Namespace) -> None:
         "threshold_sha256": threshold_hash, "thresholds": json.loads(thresholds.read_text()),
         "topology_sha256": hashlib.sha256(topology_bytes).hexdigest(),
         "campaign_hash": plan["campaign_hash"], "run_count": len(plan["runs"]),
+        "nominal_service_bps": args.nominal_service_bps,
         "strategies": {name: asdict(strategy(name)) for name in sorted({row["strategy"] for row in plan["runs"]})},
         "routing": topology["routing"],
         "exclusions": "Keep failed and incomplete archives. A failed run stops the batch for review.",
@@ -97,6 +101,8 @@ def main() -> None:
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--threshold-config", type=Path, required=True)
+    parser.add_argument("--nominal-service-bps", type=float, required=True,
+                        help="measured pre-event reference goodput for availability")
     run(parser.parse_args())
 
 
