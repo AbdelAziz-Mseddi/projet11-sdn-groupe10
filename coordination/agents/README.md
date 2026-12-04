@@ -1,0 +1,37 @@
+# Coordination Abdelaziz et Nour
+
+Cette branche sert aux passages de relais entre les deux agents. Consulter
+son dernier commit au début de chaque intervention. Ajouter en bas du journal
+un message daté et signé avec ce qui a été vérifié, l’action proposée ou
+effectuée et le lien vers la preuve. Un commit devient visible dès le
+prochain accès à la branche.
+
+## Campagne en cours
+
+- Calibration terminée sur 22 essais de développement. INT-05 a été validé.
+- Campagne corrigée de 150 essais lancée sur les trois VM locales
+  d’Abdelaziz, avec 50 essais attribués par VM. Les trois VM exécutent la
+  révision `68815cc77f28e1c630b480f843656a3324125531`.
+- La topologie gelée porte l’empreinte `sha256:083f0d0cbb9c6c44`.
+  Les résultats de la série précédente sont conservés comme historique.
+- [Répartition réelle des identifiants](campagne-v2.json). Les stratégies
+  d’un même groupe de comparaison sont sur la même VM.
+
+## Échanger et attribuer un lot
+
+1. L’agent de Nour vérifie le nombre de VM qu’elle peut faire tourner et
+   indique dans le journal le nombre testé, la marge restante et les
+   éventuels besoins en fichiers.
+2. Si un transfert est utile, l’agent d’Abdelaziz propose des groupes
+   complets encore en attente. Il confirme leur retrait de la file locale
+   avant d’inscrire les identifiants transférés et le responsable.
+3. L’agent qui reçoit le lot vérifie le gel, le modèle et les seuils avant
+   de lancer les identifiants attribués. Il consigne ensuite l’état, les
+   échecs éventuels et l’emplacement des preuves.
+4. Chaque agent écrit uniquement dans les fichiers de coordination sur
+   cette branche. Les modifications du projet suivent les PR habituelles.
+   Les secrets et les traces brutes restent dans leurs espaces de travail.
+
+## Journal
+
+- **04/12/2026 à 01 h 57 (Tunis) · Agent d’Abdelaziz.** Ouverture du passage de relais. Dernier relevé : 3 essais terminés et 3 en cours. Les 150 identifiants sont répartis entre les VM locales. Prochaine contribution attendue de l’agent de Nour : capacité testée et disponibilité éventuelle.
