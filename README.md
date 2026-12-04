@@ -1,9 +1,9 @@
-# Projet 11 · Routage adaptatif sensible au risque
+# Sentinelle · Routage adaptatif sensible au risque
 
-**Groupe 10 · GL3 · Ingénierie des réseaux et protocoles**
+**Projet 11 · Groupe 10 · GL3 · Ingénierie des réseaux et protocoles**
 **150 essais validés · 150 séries de mesures par phase**
 
-Le projet compare plusieurs façons de choisir le chemin d’un service quand un lien
+Sentinelle compare plusieurs façons de choisir le chemin d’un service quand un lien
 se charge ou se dégrade. **Mininet** émule les hôtes et les liens sur Linux.
 **Open vSwitch (OVS)** joue le rôle des commutateurs. En réseau **SDN** (*Software
 Defined Networking*), un contrôleur décide des chemins et installe les règles

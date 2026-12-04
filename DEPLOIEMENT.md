@@ -1,4 +1,4 @@
-# Déployer et exécuter le projet 11
+# Déployer et exécuter Sentinelle
 
 ## 1. Préparer la VM
 
@@ -121,7 +121,7 @@ Pour RDML30 en mode runner, passer `--model /chemin/modele.joblib`.
 run="$out/B1-Q-D-r01"
 python3 -m json.tool "$run/manifest.json"
 python3 tests/integration/ctl05_check.py "$run/raw/metrics.jsonl" \
-  --events "$run/raw/events.jsonl" --summary-out "$run/ctl05-summary.json"
+  --events "$run/raw/events.jsonl" --summary-out "$out/ctl05-summary.json"
 sudo /usr/bin/python3 -m lab verify-clean
 ss -ltnH 'sport = :6653'
 ```
