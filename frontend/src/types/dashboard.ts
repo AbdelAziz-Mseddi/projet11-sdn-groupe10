@@ -12,8 +12,15 @@ export type DashboardEvent = {
   link: string | null; entity: string | null; generation: number | null;
 };
 
-/** Shape served by tools/dashboard_api.py at /api/state. */
+// HTTP contract dashboard-1.0: contracts/DashboardHealth, DashboardState and CampaignState.schema.json.
+// tests/unit/test_dashboard_contract.py checks the bridge against those schemas.
+
+/** GET /api/health */
+export type DashboardHealth = { schema_version: string; ok: true; mode: 'replay' | 'live'; run_dir: string };
+
+/** GET /api/state. The frontend-only 'simulation' mode is never served by the bridge. */
 export type DashboardState = {
+  schema_version: string;
   mode: DataMode;
   source: { run_id: string | null; config_hash: string | null; cursor_s: number | null; t_min_s: number | null; t_max_s: number | null };
   metrics: MetricSnapshot[];
@@ -32,9 +39,10 @@ export type PairedComparison = {
   planned_pairs: number; usable_pairs: number; candidate_median: number | null; reference_median: number | null; median_paired_delta: number | null;
 };
 
-/** Shape served at /api/campaign. */
+/** GET /api/campaign */
 export type CampaignState = {
-  status: string; planned_unique_runs: number; completed_runs: number; current_config_hash: string; source_snapshot: string;
+  schema_version: string;
+  status: string; planned_unique_runs: number; completed_runs: number; current_config_hash: string; source_snapshot: string | null;
   repetitions: number;
   batches: { id: string; strategies: string[]; profiles: string[]; new_runs: number }[];
   comparisons: PairedComparison[];

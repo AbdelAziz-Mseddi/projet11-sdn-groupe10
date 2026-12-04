@@ -1,0 +1,82 @@
+{
+  "schema_version": "dashboard-1.0",
+  "status": "completed",
+  "planned_unique_runs": 150,
+  "completed_runs": 150,
+  "current_config_hash": "sha256:083f0d0cbb9c6c44",
+  "source_snapshot": "Campagne auditée et rejouée, 4 décembre 2026",
+  "repetitions": 5,
+  "batches": [
+    {
+      "id": "B1",
+      "strategies": [
+        "Q",
+        "R",
+        "RD30"
+      ],
+      "profiles": [
+        "N",
+        "B",
+        "F6",
+        "F12",
+        "I",
+        "D"
+      ],
+      "new_runs": 90
+    },
+    {
+      "id": "B2",
+      "strategies": [
+        "RDML30"
+      ],
+      "profiles": [
+        "N",
+        "B",
+        "F6",
+        "F12",
+        "I",
+        "D"
+      ],
+      "new_runs": 30
+    },
+    {
+      "id": "B3",
+      "strategies": [
+        "RD15",
+        "RD60"
+      ],
+      "profiles": [
+        "F6",
+        "F12",
+        "I"
+      ],
+      "new_runs": 30
+    }
+  ],
+  "comparisons": [
+    {
+      "batch": "B1",
+      "profile": "B",
+      "candidate": "RD30",
+      "reference": "Q",
+      "metric": "recovery_time_s",
+      "planned_pairs": 5,
+      "usable_pairs": 0,
+      "candidate_median": "",
+      "reference_median": null,
+      "median_paired_delta": null
+    },
+    {
+      "batch": "B1",
+      "profile": "D",
+      "candidate": "RD30",
+      "reference": "Q",
+      "metric": "recovery_time_s",
+      "planned_pairs": 5,
+      "usable_pairs": 0,
+      "candidate_median": null,
+      "reference_median": null,
+      "median_paired_delta": null
+    }
+  ]
+}

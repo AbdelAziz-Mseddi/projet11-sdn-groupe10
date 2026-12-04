@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DashboardState",
+  "description": "Réponse de GET /api/state (tools/dashboard_api.py → frontend). Les enregistrements embarqués restent au format collective-1.1 et sont transmis sans modification.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "dashboard-1.0" },
+    "mode": { "enum": ["replay", "live"] },
+    "source": {
+      "type": "object",
+      "properties": {
+        "run_id": { "$ref": "#/$defs/nullable_string" },
+        "config_hash": { "$ref": "#/$defs/nullable_string" },
+        "cursor_s": { "$ref": "#/$defs/nullable_time" },
+        "t_min_s": { "$ref": "#/$defs/nullable_time" },
+        "t_max_s": { "$ref": "#/$defs/nullable_time" }
+      },
+      "required": ["run_id", "config_hash", "cursor_s", "t_min_s", "t_max_s"],
+      "additionalProperties": false
+    },
+    "metrics": {
+      "description": "Dernier MetricSnapshot de chaque arc surveillé, au plus huit.",
+      "type": "array",
+      "items": { "$ref": "MetricSnapshot.schema.json" },
+      "maxItems": 8
+    },
+    "metric_history": {
+      "description": "Fenêtres récentes par arc (clé entity_id, ex. s2->s4), ordre chronologique, au plus 150.",
+      "type": "object",
+      "propertyNames": { "pattern": "^s[1-4]->s[1-4]$" },
+      "additionalProperties": {
+        "type": "array",
+        "maxItems": 150,
+        "items": {
+          "type": "object",
+          "properties": {
+            "t_monotonic_s": { "type": "number", "minimum": 0 },
+            "data_bps": { "$ref": "#/$defs/nullable_non_negative" },
+            "utilization": { "$ref": "#/$defs/nullable_non_negative" },
+            "delay_ms": { "$ref": "#/$defs/nullable_non_negative" },
+            "loss_ratio": { "$ref": "#/$defs/nullable_non_negative" },
+            "valid": { "type": "boolean" }
+          },
+          "required": ["t_monotonic_s", "data_bps", "utilization", "delay_ms", "loss_ratio", "valid"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "anomalies": {
+      "description": "Dernier AnomalySnapshot par entité.",
+      "type": "array",
+      "items": { "$ref": "AnomalySnapshot.schema.json" }
+    },
+    "confirmed_anomalies": {
+      "description": "AnomalySnapshot confirmés jusqu'au curseur, ordre chronologique, au plus 200.",
+      "type": "array",
+      "items": { "$ref": "AnomalySnapshot.schema.json" },
+      "maxItems": 200
+    },
+    "risk": {
+      "description": "Dernier RiskSnapshot par entité (arcs et nœuds).",
+      "type": "array",
+      "items": { "$ref": "RiskSnapshot.schema.json" }
+    },
+    "decisions": {
+      "type": "array",
+      "items": { "$ref": "RouteDecision.schema.json" },
+      "maxItems": 200
+    },
+    "installs": {
+      "type": "array",
+      "items": { "$ref": "InstallResult.schema.json" },
+      "maxItems": 200
+    },
+    "active": {
+      "description": "Dernière installation réussie ; tout est null avant la première.",
+      "type": "object",
+      "properties": {
+        "branch": { "enum": ["A", "B", null] },
+        "generation": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] },
+        "paths": { "anyOf": [{ "$ref": "#/$defs/path" }, { "type": "null" }] }
+      },
+      "required": ["branch", "generation", "paths"],
+      "additionalProperties": false
+    },
+    "events": {
+      "description": "Événements dérivés des journaux, du plus récent au plus ancien, au plus 200.",
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "properties": {
+          "t_s": { "$ref": "#/$defs/nullable_time" },
+          "category": { "enum": ["PortStatus", "LabEvent", "AnomalySnapshot", "RouteDecision", "InstallResult"] },
+          "component": { "type": "string", "minLength": 1 },
+          "severity": { "enum": ["info", "warning", "success", "critical"] },
+          "detail": { "type": "string" },
+          "link": { "$ref": "#/$defs/nullable_string" },
+          "entity": { "$ref": "#/$defs/nullable_string" },
+          "generation": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] }
+        },
+        "required": ["t_s", "category", "component", "severity", "detail", "link", "entity", "generation"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schema_version", "mode", "source", "metrics", "metric_history", "anomalies", "confirmed_anomalies", "risk", "decisions", "installs", "active", "events"],
+  "additionalProperties": false,
+  "$defs": {
+    "nullable_string": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+    "nullable_time": { "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }] },
+    "nullable_non_negative": { "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }] },
+    "path": {
+      "type": "object",
+      "properties": {
+        "aller": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 2, "uniqueItems": true },
+        "retour": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 2, "uniqueItems": true }
+      },
+      "required": ["aller", "retour"],
+      "additionalProperties": false
+    }
+  }
+}

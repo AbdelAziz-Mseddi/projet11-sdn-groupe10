@@ -41,6 +41,14 @@ Pour ouvrir l’interface depuis l’hôte Windows, garder le pont sur 127.0.0.1
 passer par un tunnel SSH (`ssh -L 8011:127.0.0.1:8011 vm`). Une autre adresse de
 pont se règle avec `P11_DASHBOARD_API=http://hôte:port npm run dev`.
 
+## Contrat HTTP
+
+Les réponses suivent le contrat versionné `dashboard-1.0`, décrit dans
+[`contracts/README.md`](../contracts/README.md#contrat-http-du-tableau-de-bord-dashboard-10)
+(schémas JSON, exemples valides et invalides, règles de version). Les types
+TypeScript de `src/types/dashboard.ts` en sont le miroir ; `API_VERSION` dans
+`src/services/DashboardProvider.tsx` doit porter la même version.
+
 ## Points d’accès du pont
 
 | Route | Contenu |

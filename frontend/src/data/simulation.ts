@@ -38,6 +38,7 @@ export function simulationState(): DashboardState {
   }
   const pathA = { aller: bundledTopology.paths.A, retour: [...bundledTopology.paths.A].reverse() };
   return {
+    schema_version: 'dashboard-1.0',
     mode: 'simulation',
     source: { run_id: 'simulation', config_hash: null, cursor_s: T, t_min_s: 0, t_max_s: T },
     metrics, metric_history: history,
@@ -80,6 +81,7 @@ export function bundledCampaign(): CampaignState {
   const b = benchmarksJson as unknown as Record<string, { strategies: string[]; profiles: string[]; new_runs: number }> & { repetitions: number };
   const s = campaignStatusJson as unknown as { status: string; planned_unique_runs: number; completed_runs: number; current_config_hash: string; source_snapshot: string };
   return {
+    schema_version: 'dashboard-1.0',
     status: s.status, planned_unique_runs: s.planned_unique_runs, completed_runs: s.completed_runs,
     current_config_hash: s.current_config_hash, source_snapshot: s.source_snapshot, repetitions: b.repetitions,
     batches: ['B1', 'B2', 'B3'].map((id) => ({ id, strategies: b[id].strategies, profiles: b[id].profiles, new_runs: b[id].new_runs })),

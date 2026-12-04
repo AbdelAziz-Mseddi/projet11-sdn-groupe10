@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CampaignState",
+  "description": "Réponse de GET /api/campaign : results/campaign-status.json, config/benchmarks.json et results/campaign-2026-12-04/comparaisons-appariees.csv. Une cellule CSV vide devient null.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "dashboard-1.0" },
+    "status": { "type": "string", "minLength": 1 },
+    "planned_unique_runs": { "type": "integer", "minimum": 0 },
+    "completed_runs": { "type": "integer", "minimum": 0 },
+    "current_config_hash": { "type": "string", "minLength": 1 },
+    "source_snapshot": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+    "repetitions": { "type": "integer", "minimum": 1 },
+    "batches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "enum": ["B1", "B2", "B3"] },
+          "strategies": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+          "profiles": { "type": "array", "items": { "enum": ["N", "B", "F6", "F12", "I", "D"] }, "minItems": 1 },
+          "new_runs": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["id", "strategies", "profiles", "new_runs"],
+        "additionalProperties": false
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "batch": { "enum": ["B1", "B2", "B3"] },
+          "profile": { "enum": ["N", "B", "F6", "F12", "I", "D"] },
+          "candidate": { "type": "string", "minLength": 1 },
+          "reference": { "type": "string", "minLength": 1 },
+          "metric": { "type": "string", "minLength": 1 },
+          "planned_pairs": { "type": "integer", "minimum": 0 },
+          "usable_pairs": { "type": "integer", "minimum": 0 },
+          "candidate_median": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
+          "reference_median": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
+          "median_paired_delta": { "anyOf": [{ "type": "number" }, { "type": "null" }] }
+        },
+        "required": ["batch", "profile", "candidate", "reference", "metric", "planned_pairs", "usable_pairs", "candidate_median", "reference_median", "median_paired_delta"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schema_version", "status", "planned_unique_runs", "completed_runs", "current_config_hash", "source_snapshot", "repetitions", "batches", "comparisons"],
+  "additionalProperties": false
+}

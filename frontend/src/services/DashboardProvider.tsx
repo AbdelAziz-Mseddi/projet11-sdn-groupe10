@@ -2,8 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react';
 import { bundledCampaign, bundledTopology, simulationState } from '../data/simulation';
 import type { TopologyConfig } from '../types/contracts';
-import type { CampaignState, DashboardState } from '../types/dashboard';
+import type { CampaignState, DashboardHealth, DashboardState } from '../types/dashboard';
 
+/** HTTP contract version this build understands (contracts/DashboardState.schema.json …). */
+export const API_VERSION = 'dashboard-1.0';
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 const LIVE_POLL_MS = 2000;
 const REPLAY_TICK_MS = 500;
@@ -49,7 +51,10 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     (async () => {
       try {
-        const health = await getJson<{ mode: 'replay' | 'live' }>('/api/health', controller.signal);
+        const health = await getJson<DashboardHealth>('/api/health', controller.signal);
+        if (health.schema_version !== API_VERSION) {
+          throw new Error(`Bridge speaks ${health.schema_version ?? 'an unknown version'}, this dashboard expects ${API_VERSION}`);
+        }
         const [topo, camp] = await Promise.all([
           getJson<TopologyConfig>('/api/topology', controller.signal),
           getJson<CampaignState>('/api/campaign', controller.signal),

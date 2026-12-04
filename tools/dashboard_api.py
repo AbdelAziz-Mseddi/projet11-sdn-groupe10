@@ -39,6 +39,8 @@ BENCHMARKS = ROOT / "config" / "benchmarks.json"
 CAMPAIGN_STATUS = ROOT / "results" / "campaign-status.json"
 COMPARISONS = ROOT / "results" / "campaign-2026-12-04" / "comparaisons-appariees.csv"
 
+# Version of the HTTP contract (contracts/Dashboard*.schema.json, CampaignState.schema.json).
+API_VERSION = "dashboard-1.0"
 HISTORY_POINTS = 150
 EVENT_LIMIT = 200
 JOURNALS = {
@@ -183,6 +185,7 @@ def build_state(journals: dict[str, list[dict[str, Any]]], topology: dict[str, A
     hashes = [r.get("config_hash") for kind in ("metrics", "decisions") for r in journals.get(kind, [])]
 
     return {
+        "schema_version": API_VERSION,
         "mode": mode,
         "source": {
             "run_id": next((x for x in run_ids if x), None),
@@ -275,6 +278,7 @@ def campaign_state() -> dict[str, Any]:
             for row in csv.DictReader(stream):
                 comparisons.append({key: _number(value) for key, value in row.items()})
     return {
+        "schema_version": API_VERSION,
         "status": status.get("status"),
         "planned_unique_runs": status.get("planned_unique_runs"),
         "completed_runs": status.get("completed_runs"),
@@ -320,7 +324,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if url.path == "/api/health":
                 run_dir = self.server.reader.run_dir.resolve()
                 shown = run_dir.relative_to(ROOT).as_posix() if run_dir.is_relative_to(ROOT) else run_dir.name
-                body = {"ok": True, "mode": self.server.mode, "run_dir": shown}
+                body = {"schema_version": API_VERSION, "ok": True, "mode": self.server.mode, "run_dir": shown}
             elif url.path == "/api/topology":
                 body = self.server.topology
             elif url.path == "/api/state":

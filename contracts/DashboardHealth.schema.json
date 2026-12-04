@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DashboardHealth",
+  "description": "Réponse de GET /api/health. Le frontend compare schema_version à la version qu'il connaît avant de lire les autres routes.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "dashboard-1.0" },
+    "ok": { "const": true },
+    "mode": { "enum": ["replay", "live"] },
+    "run_dir": { "type": "string", "minLength": 1, "description": "Chemin relatif au dépôt, ou seul nom du dossier s'il est hors du dépôt." }
+  },
+  "required": ["schema_version", "ok", "mode", "run_dir"],
+  "additionalProperties": false
+}
