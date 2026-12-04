@@ -387,7 +387,7 @@ def main(argv: list[str] | None = None) -> None:
         args.events = args.events or _env_path("P11_EVENTS_OUT")
     reader = JournalReader(args.run_dir, args.metrics, args.events)
     server = DashboardServer((args.host, args.port), reader, mode)
-    print(f"Dashboard API ({mode}) on http://{args.host}:{args.port} · journals: {args.run_dir}")
+    print(f"Dashboard API ({mode}) on http://{args.host}:{args.port} - journals: {args.run_dir}")
     for name in ("metrics", "events"):
         path = reader.paths[name]
         state = "found" if path.exists() else ("not written yet" if mode == "live" else "MISSING")
