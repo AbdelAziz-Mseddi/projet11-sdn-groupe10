@@ -1,0 +1,367 @@
+{
+  "schema_version": "dashboard-1.0",
+  "mode": "replay",
+  "source": {
+    "run_id": "B1-Q-D-r03",
+    "config_hash": "sha256:cd731d891fcf6c09",
+    "cursor_s": 70,
+    "t_min_s": 7.361462,
+    "t_max_s": 301.333308
+  },
+  "metrics": [
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "entity_id": "s2->s4",
+      "link_id": "L24",
+      "direction": "s2>s4",
+      "t_monotonic_s": 69.359318,
+      "window_s": 2.0,
+      "data_bps": null,
+      "data_pps": null,
+      "mean_packet_bytes": null,
+      "flow_bps": null,
+      "delay_ms": null,
+      "utilization": null,
+      "loss_ratio": null,
+      "data_valid": false,
+      "qos_valid": false,
+      "valid": false,
+      "quality_flags": [
+        "link_down"
+      ]
+    },
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "entity_id": "s1->s3",
+      "link_id": "L13",
+      "direction": "s1>s3",
+      "t_monotonic_s": 69.359318,
+      "window_s": 2.0,
+      "data_bps": 5029391.304348,
+      "data_pps": 417.98419,
+      "mean_packet_bytes": 1504.061466,
+      "flow_bps": 5424347.826087,
+      "delay_ms": 28.370728,
+      "utilization": 0.502939,
+      "loss_ratio": 0.0,
+      "data_valid": true,
+      "qos_valid": true,
+      "valid": true,
+      "quality_flags": []
+    }
+  ],
+  "metric_history": {
+    "s2->s4": [
+      {
+        "t_monotonic_s": 67.33429,
+        "data_bps": null,
+        "utilization": null,
+        "delay_ms": null,
+        "loss_ratio": null,
+        "valid": false
+      },
+      {
+        "t_monotonic_s": 69.359318,
+        "data_bps": null,
+        "utilization": null,
+        "delay_ms": null,
+        "loss_ratio": null,
+        "valid": false
+      }
+    ],
+    "s1->s3": [
+      {
+        "t_monotonic_s": 67.33429,
+        "data_bps": 5352952.0,
+        "utilization": 0.535295,
+        "delay_ms": 20.884963,
+        "loss_ratio": 0.0,
+        "valid": true
+      },
+      {
+        "t_monotonic_s": 69.359318,
+        "data_bps": 5029391.304348,
+        "utilization": 0.502939,
+        "delay_ms": 28.370728,
+        "loss_ratio": 0.0,
+        "valid": true
+      }
+    ]
+  },
+  "anomalies": [
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "entity_id": "s2->s4",
+      "t_monotonic_s": 69.359318,
+      "detector_id": "threshold",
+      "model_version": "thr-1",
+      "role": "active",
+      "raw_score": null,
+      "normalized_score": null,
+      "confirmed": false,
+      "valid": false
+    },
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "entity_id": "s1->s3",
+      "t_monotonic_s": 69.359318,
+      "detector_id": "threshold",
+      "model_version": "thr-1",
+      "role": "active",
+      "raw_score": 0.0,
+      "normalized_score": 0.0,
+      "confirmed": false,
+      "valid": true
+    }
+  ],
+  "confirmed_anomalies": [],
+  "risk": [
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "entity_id": "s2->s4",
+      "entity_type": "link",
+      "t_monotonic_s": 69.359318,
+      "risk": 0.0,
+      "last_alert_time": null,
+      "half_life_s": 30.0,
+      "memory_mode": "decay",
+      "valid": true,
+      "stale": false
+    },
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "entity_id": "s1->s3",
+      "entity_type": "link",
+      "t_monotonic_s": 69.359318,
+      "risk": 0.0,
+      "last_alert_time": null,
+      "half_life_s": 30.0,
+      "memory_mode": "decay",
+      "valid": true,
+      "stale": false
+    }
+  ],
+  "decisions": [
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "flow_id": "h1-h2",
+      "direction": "aller_retour",
+      "old_path": null,
+      "new_path": {
+        "aller": [
+          "h1",
+          "s1",
+          "s2",
+          "s4",
+          "h2"
+        ],
+        "retour": [
+          "h2",
+          "s4",
+          "s2",
+          "s1",
+          "h1"
+        ]
+      },
+      "qos_cost": null,
+      "risk_cost": null,
+      "total_cost": null,
+      "old_total_cost": null,
+      "gain": null,
+      "snapshot_time_s": 11.329728,
+      "decision_time": 11.329728,
+      "reason": "INIT",
+      "degraded": true,
+      "generation": 1
+    },
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "flow_id": "h1-h2",
+      "direction": "aller_retour",
+      "old_path": {
+        "aller": [
+          "h1",
+          "s1",
+          "s2",
+          "s4",
+          "h2"
+        ],
+        "retour": [
+          "h2",
+          "s4",
+          "s2",
+          "s1",
+          "h1"
+        ]
+      },
+      "new_path": {
+        "aller": [
+          "h1",
+          "s1",
+          "s3",
+          "s4",
+          "h2"
+        ],
+        "retour": [
+          "h2",
+          "s4",
+          "s3",
+          "s1",
+          "h1"
+        ]
+      },
+      "qos_cost": 1.604,
+      "risk_cost": 0.0,
+      "total_cost": 1.604,
+      "old_total_cost": null,
+      "gain": null,
+      "snapshot_time_s": 59.330587,
+      "decision_time": 61.331518,
+      "reason": "PHYS_FAILURE",
+      "degraded": false,
+      "generation": 2
+    }
+  ],
+  "installs": [
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "flow_id": "h1-h2",
+      "generation": 1,
+      "status": "SUCCESS",
+      "start_time": 11.338999912999498,
+      "end_time": 11.384310965999248,
+      "active_generation": 1,
+      "active_paths": {
+        "aller": [
+          "h1",
+          "s1",
+          "s2",
+          "s4",
+          "h2"
+        ],
+        "retour": [
+          "h2",
+          "s4",
+          "s2",
+          "s1",
+          "h1"
+        ]
+      },
+      "installed_switches": [
+        "s1",
+        "s2",
+        "s4"
+      ],
+      "verification_status": "PASSED",
+      "error_code": null,
+      "error_message": null,
+      "rollback_performed": false
+    },
+    {
+      "schema_version": "collective-1.1",
+      "run_id": "B1-Q-D-r03",
+      "config_hash": "sha256:cd731d891fcf6c09",
+      "flow_id": "h1-h2",
+      "generation": 2,
+      "status": "SUCCESS",
+      "start_time": 61.354991273999985,
+      "end_time": 61.41420007399938,
+      "active_generation": 2,
+      "active_paths": {
+        "aller": [
+          "h1",
+          "s1",
+          "s3",
+          "s4",
+          "h2"
+        ],
+        "retour": [
+          "h2",
+          "s4",
+          "s3",
+          "s1",
+          "h1"
+        ]
+      },
+      "installed_switches": [
+        "s1",
+        "s3",
+        "s4"
+      ],
+      "verification_status": "PASSED",
+      "error_code": null,
+      "error_message": null,
+      "rollback_performed": false
+    }
+  ],
+  "active": {
+    "branch": "B",
+    "generation": 2,
+    "paths": {
+      "aller": [
+        "h1",
+        "s1",
+        "s3",
+        "s4",
+        "h2"
+      ],
+      "retour": [
+        "h2",
+        "s4",
+        "s3",
+        "s1",
+        "h1"
+      ]
+    }
+  },
+  "events": [
+    {
+      "t_s": 61.41420007399938,
+      "category": "InstallResult",
+      "component": "Flow Manager",
+      "severity": "success",
+      "detail": "SUCCESS · verification PASSED · switches s1, s3, s4",
+      "link": null,
+      "entity": null,
+      "generation": 2
+    },
+    {
+      "t_s": 61.331518,
+      "category": "RouteDecision",
+      "component": "Routing Engine",
+      "severity": "info",
+      "detail": "PHYS_FAILURE · A → B · total cost 1.604",
+      "link": null,
+      "entity": null,
+      "generation": 2
+    },
+    {
+      "t_s": 60.701601085998846,
+      "category": "LabEvent",
+      "component": "Mininet lab",
+      "severity": "warning",
+      "detail": "l24_down · L24 requested down",
+      "link": "L24",
+      "entity": null,
+      "generation": null
+    }
+  ]
+}

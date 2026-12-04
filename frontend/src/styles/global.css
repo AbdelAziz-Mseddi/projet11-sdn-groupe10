@@ -178,3 +178,32 @@ tbody tr:hover td { background: #14191C; }
   .graph-legend { gap: 7px 10px; }
   .topology-toolbar { padding: 6px 8px; }
 }
+
+/* Data mode, bridge status and replay (dashboard bridge integration) */
+.mode-badge { display: inline-flex; align-items: center; padding: 4px 7px; border: 1px solid; font: 10px var(--mono); white-space: nowrap; }
+.mode-badge--simulation { color: var(--warning); border-color: #51452F; }
+.mode-badge--replay { color: var(--cyan); border-color: #2E4D55; }
+.mode-badge--live { color: var(--healthy); border-color: #36503E; }
+.connection--ok { color: var(--healthy) !important; }
+.link-button { display: inline-flex; align-items: center; gap: 3px; padding: 0 2px; border: 0; background: transparent; color: var(--cyan); font-size: 11px; cursor: pointer; }
+.alert-button:disabled { color: var(--muted); cursor: default; background: transparent; }
+.replay-bar { display: flex; align-items: center; gap: 10px; padding: 5px 14px; border-bottom: 1px solid var(--border); background: var(--panel); }
+.replay-bar input[type="range"] { flex: 1; accent-color: var(--cyan); }
+.replay-bar__time { color: var(--secondary); font: 10px var(--mono); white-space: nowrap; }
+.select { min-height: 25px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 2px; background: var(--workspace); color: var(--text); font-size: 11px; }
+.sparkline { display: block; }
+.sparkline--cyan polyline { stroke: var(--cyan); }
+.sparkline--warning polyline { stroke: var(--warning); }
+.legend-line--red { border-color: var(--critical); border-top-style: dotted; }
+.graph-label--critical { fill: var(--critical); }
+.table-row--selected td { background: #172327; }
+.nav-item svg { flex: 0 0 auto; }
+
+/* Labels sit on a halo so link lines never run through the text. */
+.graph-label { paint-order: stroke; stroke: var(--workspace); stroke-width: 4px; stroke-linejoin: round; }
+.graph-scroll { display: flex; flex: 1; min-width: 0; overflow-x: auto; }
+@media (max-width: 760px) {
+  .topology-svg { min-width: 640px; }
+  .replay-bar { flex-wrap: wrap; padding: 6px 10px; }
+  .replay-bar input[type="range"] { order: 5; flex-basis: 100%; }
+}

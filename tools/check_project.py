@@ -15,7 +15,8 @@ for link in top['links']:
  adj.setdefault(a['node'],set()).add(b['node']);adj.setdefault(b['node'],set()).add(a['node'])
 for path in top['paths'].values():
  for a,b in zip(path,path[1:]):assert b in adj[a],(a,b)
-for path in (ROOT/'contracts').glob('*.schema.json'):Draft202012Validator.check_schema(json.loads(path.read_text()))
+schemas=sorted((ROOT/'contracts').glob('*.schema.json'))
+for path in schemas:Draft202012Validator.check_schema(json.loads(path.read_text(encoding='utf-8')))
 tasks=read('coordination/tasks.json');byid={t['id']:t for t in tasks};assert len(byid)==len(tasks)
 visiting=set();done=set()
 def visit(id):
@@ -31,4 +32,4 @@ for name in ['B1','B2','B3']:
  block=b[name];count=len(block['strategies'])*len(block['profiles'])*b['repetitions'];assert count==block['new_runs'];total+=count
 assert total==b['unique_runs']==150
 assert b['warmup_s']+b['reference_s']+(b['event_end_s']-b['event_start_s'])+b['recovery_s']==b['run_duration_s']
-print(f'Catalogue cohérent ; 5 schémas valides ; {len(tasks)} tâches sans cycle ; 150 essais prévus. Aucun essai réseau exécuté.')
+print(f'Catalogue cohérent ; {len(schemas)} schémas valides ; {len(tasks)} tâches sans cycle ; 150 essais prévus. Aucun essai réseau exécuté.')
