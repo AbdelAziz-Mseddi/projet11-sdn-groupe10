@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-04T10:25:17+01:00",
+  "repository_revision": "97981ce239d7471ad2732a5b6a7488c164dcb482",
+  "unit_tests": 189,
+  "switches": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+  ],
+  "ping_received": 3,
+  "ping_sent": 3,
+  "scenario_d_status": "completed",
+  "scenario_d_duration_s": 300,
+  "l24_events_s": {
+    "l24_down": 60.20415086600002,
+    "l24_up": 120.15857203999997
+  },
+  "ctl05_verdict": "expected_failure",
+  "lab_clean": true,
+  "control_port_6653_released": true,
+  "iperf_receiver_intervals": 295
+}

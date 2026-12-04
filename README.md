@@ -1,30 +1,29 @@
 # Projet 11 · Routage adaptatif sensible au risque
 
 **Groupe 10 · GL3 · Ingénierie des réseaux et protocoles**
-**Remise définitive le 30 novembre 2026**
+**150 essais validés · 150 séries de mesures par phase**
 
 Le projet compare plusieurs façons de choisir le chemin d’un service quand un lien
 se charge ou se dégrade. **Mininet** émule les hôtes et les liens sur Linux.
 **Open vSwitch (OVS)** joue le rôle des commutateurs. En réseau **SDN** (*Software
 Defined Networking*), un contrôleur décide des chemins et installe les règles
-dans les commutateurs via **OpenFlow 1.3**. OS-Ken est le cadre Python envisagé
-pour ce contrôleur.
+dans les commutateurs via **OpenFlow 1.3**. Le contrôleur intégré utilise OS-Ken.
 
-[Conception de référence](docs/conception/Groupe%2010%20-%20Dossier%20de%20conception.pdf) ·
-[Plan de réalisation](coordination/Groupe%2010%20-%20Coordination%20de%20r%C3%A9alisation.pdf) ·
-[Suivi Google Sheets](https://docs.google.com/spreadsheets/d/1zMvh7E9JHeXo_GDELhlQv41m12s3K0pMnY1HYnT3PIY/edit)
+[Déploiement](DEPLOIEMENT.md) · [Résultats de la campagne](results/campaign-2026-12-04/) ·
+[Dossier de conception](docs/conception/Groupe%2010%20-%20Dossier%20de%20conception.pdf) ·
+[Suivi de l’équipe](coordination/ACCES.md)
 
-Pour installer et exécuter le projet de zéro dans la VM, suivre le [guide de déploiement](DEPLOIEMENT.md).
+## Résultats en bref
 
-## Ce qui est déjà dans le dépôt
+- **Panne L24.** Q et RD30 ont des débits proches pendant la coupure, sur cinq paires complètes.
+- **Détection.** Sous F6 et F12, le détecteur à seuils obtient un F1 médian supérieur à Isolation Forest et moins de bascules médianes.
+- **Mémoire du risque.** Sous F6, la récupération médiane prend 42 s avec une demi-vie de 15 s, 80 s avec 30 s et 160 s avec 60 s.
 
-La version initiale contient le [catalogue réseau](config/topology.json), la
-[matrice d’essais](config/benchmarks.json), [cinq schémas JSON](contracts/) qui
-décrivent les données échangées, les documents du groupe et
-[un contrôle automatique](tools/check_project.py). Les dossiers de modules
-contiennent leurs responsabilités et les ID des tâches correspondantes. Les
-implémentations réseau, les tests fonctionnels et les résultats restent à
-produire.
+Le guide a été rejoué depuis un clone neuf en VM Ubuntu. Les 189 tests unitaires
+de la révision livrée ont passé. La démonstration a connecté les quatre commutateurs,
+obtenu trois réponses au ping et terminé un scénario de panne de 300 s avec
+nettoyage du réseau. Le [reçu de déploiement](results/campaign-2026-12-04/verification-guide.json)
+consigne les deux transitions de L24.
 
 ## Topologie émulée
 
@@ -73,41 +72,33 @@ flowchart TD
    d’une même génération. Le routage reçoit le résultat de la vérification avant
    de considérer la nouvelle branche comme installée.
 
-Les [contrats JSON](contracts/) sont la base des échanges entre modules. La
-tâche **COM-01** les fait relire par les membres qui produisent et utilisent ces
-données.
+Les [contrats JSON](contracts/) sont la base des échanges entre modules. La version collective-1.1 sert de référence aux preuves de la campagne.
 
-## Où contribuer
+## Code et responsabilités
 
-| Responsable | Dossier | Résultat attendu |
-|---|---|---|
-| Abdelaziz Mseddi | [Infrastructure](lab/) | Topologie, profils réseau, panne et nettoyage |
-| Oussema Ben Arfa | [Collecte](controller/collector/) | Compteurs, sondes et validité des mesures |
-| Adem Ghaleb | [Détection](controller/detector/) | Seuils et Isolation Forest |
-| Mohamed Amine Kallel | [QoS](controller/qos/) et [risque](controller/risk/) | Coût, agrégation et mémoire |
-| Seifeddine Bhiri | [Routage](controller/routing/) | Choix bidirectionnel, stabilité et panne |
-| Nour Chachia | [Flow Manager](controller/flow_manager/) | Règles, vérification et intégration |
-| Ameni Marzouki | [Évaluation](evaluation/) | Exécution des scénarios, données et analyse |
-
-Choisis une tâche dans le Sheet et ouvre sa [fiche détaillée](docs/taches.md)
-pour connaître le résultat et la preuve attendus. Crée une branche depuis
-`main`, puis relie ta pull request et ta preuve à la ligne correspondante.
-[Procédure de contribution](CONTRIBUTING.md).
+| Membre | Module |
+|---|---|
+| Abdelaziz Mseddi | [Infrastructure et validation du déploiement](lab/) |
+| Oussema Ben Arfa | [Collecte et sondes](controller/collector/) |
+| Adem Ghaleb | [Détection](controller/detector/) |
+| Mohamed Amine Kallel | [Qualité de service](controller/qos/) et [risque](controller/risk/) |
+| Seifeddine Bhiri | [Routage](controller/routing/) |
+| Nour Chachia | [Gestionnaire de flux](controller/flow_manager/) |
+| Ameni Marzouki | [Évaluation et analyse](evaluation/) |
 
 ## Vérifications et campagne
 
+Depuis la racine du clone, le contrôle de cohérence et les tests unitaires se lancent ainsi.
+
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-make check
+.venv/bin/python -m pip install -r controller/requirements.txt -r requirements-dev.txt
+.venv/bin/python tools/check_project.py
+.venv/bin/python -m unittest discover -s tests/unit
 ```
 
-[GitHub Actions](.github/workflows/checks.yml) exécute `make check` sur les pull
-requests et les pushes sur `main`. Le contrôle vérifie la cohérence de la topologie, des
-schémas, des dépendances entre tâches et de la matrice d’essais. Il vérifie aussi
-que les fichiers Python se compilent. Un essai Mininet nécessite un environnement
-Linux et un point de lancement validés dans **INF-01** et **CTL-01**.
+Pour lancer Mininet et vérifier la bascule, suivre le [guide de déploiement](DEPLOIEMENT.md).
+Les contrôles de structure et les tests unitaires sont exécutés par [GitHub Actions](.github/workflows/checks.yml).
 
 | Campagne | Comparaison | Essais uniques |
 |---|---|---:|
@@ -115,7 +106,7 @@ Linux et un point de lancement validés dans **INF-01** et **CTL-01**.
 | B2 | Détection par seuils ou par Isolation Forest, demi-vie de 30 s | 30 |
 | B3 | Demi-vies de 15, 30 ou 60 s | 30 |
 
-La campagne prévoit **150 essais uniques de 300 s**. B2 et B3 réutilisent les
-essais RD30 de B1 prévus pour les conditions correspondantes. Le seuil **0,15**
+La campagne comprend **150 essais uniques de 300 s**. B2 et B3 réutilisent les
+essais RD30 de B1 pour les conditions correspondantes. Le seuil **0,15**
 sert à mesurer la récupération du score. Les scripts d’analyse et les preuves
 d’exécution sont référencés dans [results/](results/).

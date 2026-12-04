@@ -1,12 +1,12 @@
 # Contribution Ameni — protocole d’évaluation SDN
 
-**État :** protocole et outillage préparés; campagne non exécutée. Cette fiche décrit les méthodes et les conditions de validité. Elle ne présente aucun résultat expérimental.
+**Campagne terminée.** Les 150 essais ont été validés avec 150 séries iperf3 par phase. Les CSV et les figures accompagnent le rapport dans le dossier Resultats de la remise.
 
 ## Périmètre
 
 Le plan EVA-01 généré prévoit 150 essais uniques : B1 compare Q, R et RD30 (90 essais); B2 ajoute RDML30 (30 nouveaux essais); B3 ajoute RD15 et RD60 (30 nouveaux essais). Les essais RD30 de B1 servent de référence lorsque les conditions concordent; ils ne sont pas relancés pour B2/B3. Ces nombres et stratégies doivent rester alignés sur `evaluation/plan.json`. Les comparaisons appariées partagent la même `comparison_key` afin qu’un groupe de runs comparables reste dans le même sous-ensemble lors du découpage apprentissage/validation/test. Les profils N, B, F6, F12, I et D suivent le dossier de conception. Le mode campagne du runner implémente le trafic de service UDP et les injections. Les pilotes de validation sont séparés de la campagne finale.
 
-Le manifeste inclut les identifiants d’essai, répétitions, hashes de campagne et configuration. Le `main` fourni porte `collective-1.1`; l’empreinte de configuration du plan régénéré est `sha256:083f0d0cbb9c6c44` et son `campaign_hash` est `be475ac9aa6ff9882d4e55a4dbd1425fa21b7e7ad038959934dcc8ec989ffee2`. Recalculer les deux empreintes après tout changement de `config/topology.json` ou `config/benchmarks.json`. L’accord des consommateurs COM-01 doit rester consigné avant le gel P0/P5.
+Le manifeste inclut les identifiants, répétitions, empreintes du plan et du catalogue, versions du modèle et des seuils. La configuration de référence porte l’empreinte `sha256:083f0d0cbb9c6c44`. Le gel INT-05 de la remise contient les empreintes exactes de la campagne et les règles d’exclusion.
 
 ## Exécution et collecte
 
@@ -24,11 +24,9 @@ L’analyse doit rapporter les métriques de délai, pertes et débit de service
 
 Deux essais INT-01 sont archivés. Le 27 novembre, `essai-osken.json` a utilisé un adaptateur de test sous `sha256:d05ba9bb83908da7`. Le 28 novembre, [`essai-fm02-guide.json`](../../results/int-01/essai-fm02-guide.json) a utilisé l’installateur FM-02 à `fa84f43`, sous `sha256:cd731d891fcf6c09`, pour deux sessions stables A et B. Les empreintes d’origine restent dans les reçus. [INT-02](../../results/int-02/README.md) documente la collecte sur un pilote en VM.
 
-Le choix QoS conserve le délai mesuré et prend le service UDP à 2 Mbit/s comme référence. La [validation INT-04](../../results/int-04/README.md) couvre la boucle réelle Q/R/RD30 sous F12. Les prochains prérequis de campagne sont la calibration des seuils et d’Isolation Forest, puis le gel INT-05. Le gel comprend la configuration, les seuils, le modèle, λ, les demi-vies, les garde-fous et les exclusions. Les 150 essais de 300 s représentent 12 h 30 de trafic, hors installation, calibration, captures et reprises. Prévoir environ 15 h de VM pour la campagne. Les données brutes restent hors Git.
+Le choix QoS conserve le délai mesuré et prend le service UDP à 2 Mbit/s comme référence. La [validation INT-04](../../results/int-04/README.md) couvre la boucle réelle Q/R/RD30 sous F12. La calibration et le gel INT-05 sont consignés dans les preuves de la remise. La campagne de 150 essais de 300 s représente 12 h 30 de trafic cumulé.
 
-Ameni fournit le bilan et les figures après exécution. Les captures du contrôle TCP 6653, de L24 et de la branche B doivent être rattachées au run correspondant. Le coût du contrôle doit être consigné dans `control_overhead.csv` avec les octets et messages OpenFlow par seconde et les métriques de calcul du contrôleur, accompagnés des dénominateurs et de la méthode de comptage.
-
-Les seuils initiaux de détecteur et les paramètres de forêt sont des valeurs de départ, non une calibration. Les résultats synthétiques vérifient uniquement le traitement logiciel. Aucune performance, perte, précision ou récupération réseau ne peut être revendiquée avant l’exécution et la revue des traces réelles.
+Les tableaux de résultats incluent les 150 captures du coût OpenFlow. Les captures L24 et L34 du pilote court sont fournies avec leur filtre et leurs comptages. Onze journaux iperf3 ont été récupérés en validant les intervalles contre les totaux du destinataire. Six essais ont été rejoués avec une attente supplémentaire à l’arrêt du serveur. Le registre de reprise associe les versions et les identifiants aux preuves.
 
 ## Pilotes après COM-01
 

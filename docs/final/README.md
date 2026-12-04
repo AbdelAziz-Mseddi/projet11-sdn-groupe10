@@ -1,9 +1,5 @@
-# Remise totale du 30 novembre
+# Remise finale du groupe 10
 
-À produire après réalisation : rapport technique, instructions vérifiées,
-configuration de référence, résultats et figures, captures interprétées, procédure
-de démonstration nominale et panne/dégradation. Chaque membre fournit sa partie.
+Le rapport technique, les résultats des 150 essais et les preuves de démonstration accompagnent cette copie du code dans l’archive de remise. Voir [le guide de déploiement](../../DEPLOIEMENT.md), [la méthode d’évaluation](evaluation.md) et [les résultats de la campagne](../../results/campaign-2026-12-04/).
 
-Le rapport de conception est conservé dans `docs/conception/` sans reformulation.
-Ne pas confondre sa spécification avec une preuve d’exécution. DOC-02 clôt la
-vérification de la remise avec une autre personne.
+Le dossier de conception est conservé dans `docs/conception/`.

@@ -18,16 +18,19 @@ sudo apt install -y git make python3 python3-venv mininet openvswitch-switch \
 sudo systemctl enable --now openvswitch-switch
 ```
 
-Cloner avec un compte GitHub disposant de l’accès au dépôt. On peut remplacer
-l’URL HTTPS par l’URL SSH si la VM est déjà configurée pour GitHub.
+Cloner le dépôt public. Pour reproduire la vérification archivée, sélectionner
+la révision de rejeu indiquée ci-dessous.
 
 ```bash
 git clone https://github.com/AbdelAziz-Mseddi/projet11-sdn-groupe10.git
 cd projet11-sdn-groupe10
+git checkout --detach 97981ce239d7471ad2732a5b6a7488c164dcb482
 python3 -m venv --system-site-packages .venv
 .venv/bin/python -m pip install -r controller/requirements.txt -r requirements-dev.txt
 .venv/bin/python -c 'import mininet, os_ken, joblib, numpy, sklearn, jsonschema'
 ```
+
+Si la création du venv signale que `ensurepip` manque sur Ubuntu 24.04, installer `python3.12-venv`.
 
 `--system-site-packages` donne accès au module Mininet installé par Ubuntu.
 Exécuter la suite depuis la racine de ce clone.
