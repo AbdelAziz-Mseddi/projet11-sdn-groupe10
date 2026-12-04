@@ -42,7 +42,7 @@ function ReplayBar() {
     <button type="button" className="button button--small" onClick={() => replay.setPlaying(!replay.playing)} aria-label={replay.playing ? 'Pause replay' : 'Play replay'}>
       {replay.playing ? <Pause size={13} /> : <Play size={13} />} {replay.playing ? 'Pause' : 'Play'}
     </button>
-    <input type="range" min={min} max={max} step={0.5} value={cursor ?? max} aria-label="Replay time"
+    <input type="range" min={min} max={max} step="any" value={cursor ?? max} aria-label="Replay time"
       onChange={(event) => { replay.setPlaying(false); replay.seek(Number(event.target.value)); }} />
     <select className="select" value={replay.speed} onChange={(event) => replay.setSpeed(Number(event.target.value))} aria-label="Replay speed">{REPLAY_SPEEDS.map((x) => <option key={x} value={x}>{x}×</option>)}</select>
     <span className="replay-bar__time">{seconds(cursor)} / {seconds(max)}</span>

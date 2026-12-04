@@ -52,7 +52,7 @@ function TopologyGraph({ devices, links, branch, selection, setSelection, showPe
       const midX = (x1 + x2) / 2; const midY = (y1 + y2) / 2;
       const fwd = metricByArc.get(link.arcs[0]); const rev = metricByArc.get(link.arcs[1]);
       const label = link.kind === 'transit'
-        ? `${link.id}${showUtilization ? `  ${pct(fwd?.utilization) ?? '—'} / ${pct(rev?.utilization) ?? '—'}` : ''}${state?.down ? '  DOWN' : ''}`
+        ? state?.down ? `${link.id} · DOWN` : `${link.id}${showUtilization ? `  ${pct(fwd?.utilization) ?? '—'} / ${pct(rev?.utilization) ?? '—'}` : ''}`
         : null;
       const fixed = showPerturbation && link.onFixedPath;
       const click = () => setSelection({ kind: 'link', id: link.id });
@@ -137,7 +137,7 @@ export default function TopologyPage() {
       <button className="button button--icon" type="button" onClick={reset} aria-label="Reset topology selection and overlays" title="Reset topology"><RotateCcw size={14} /> Reset</button>
     </div>
     <div className="topology-layout"><Panel title={`NETWORK TOPOLOGY · ${topology.topology_id.toUpperCase()}`} className="graph-panel"><div className="graph-caption"><span>h1–h2 service · {activeBranch ? `branch ${activeBranch} active · generation ${state.active.generation}` : 'no verified installation yet'}{preview ? ` · previewing ${preview}` : ''}</span><span>h3–h4 perturbation · fixed path s2–s4</span></div>
-      <TopologyGraph devices={devices} links={links} branch={branch} selection={selection} setSelection={setSelection} showPerturbation={showPerturbation} showAnomalies={showAnomalies} showUtilization={showUtilization} />
+      <div className="graph-scroll"><TopologyGraph devices={devices} links={links} branch={branch} selection={selection} setSelection={setSelection} showPerturbation={showPerturbation} showAnomalies={showAnomalies} showUtilization={showUtilization} /></div>
       <div className="graph-legend"><span><i className="legend-line legend-line--cyan" /> Service path · both directions</span><span><i className="legend-line legend-line--muted" /> Other links</span><span><i className="legend-line legend-line--amber" /> Fixed perturbation path</span><span><i className="legend-line legend-line--red" /> Link down</span><span><i className="legend-dot" /> Confirmed anomaly or risk &gt; 0</span><span>Labels: utilization forward / reverse</span></div></Panel>
       <Inspector selection={selection} devices={devices} links={links} /></div>
     <Panel title="DIRECTIONAL LINK MEASUREMENTS · INTER-SWITCH" className="measurements-panel"><DataTable columns={['LINK', 'DIRECTION', 'CAPACITY', 'THROUGHPUT', 'UTIL.', 'DELAY', 'STATUS', 'WINDOW END']} rows={rows} empty="No MetricSnapshot received yet." onRowClick={(index) => setSelection({ kind: 'link', id: metrics[index].link_id })} /><div className="table-footnote">Eight monitored arcs · invalid samples stay missing (—), never zero · source: MetricSnapshot</div></Panel>

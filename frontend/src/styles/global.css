@@ -198,3 +198,12 @@ tbody tr:hover td { background: #14191C; }
 .graph-label--critical { fill: var(--critical); }
 .table-row--selected td { background: #172327; }
 .nav-item svg { flex: 0 0 auto; }
+
+/* Labels sit on a halo so link lines never run through the text. */
+.graph-label { paint-order: stroke; stroke: var(--workspace); stroke-width: 4px; stroke-linejoin: round; }
+.graph-scroll { display: flex; flex: 1; min-width: 0; overflow-x: auto; }
+@media (max-width: 760px) {
+  .topology-svg { min-width: 640px; }
+  .replay-bar { flex-wrap: wrap; padding: 6px 10px; }
+  .replay-bar input[type="range"] { order: 5; flex-basis: 100%; }
+}

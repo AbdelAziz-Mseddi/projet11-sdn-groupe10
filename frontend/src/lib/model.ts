@@ -50,6 +50,14 @@ export const pathText = (hops: string[] | undefined) => (hops ?? []).map((h) => 
 export const arcText = (entity: string) => entity.replace('->', ' → ').toUpperCase();
 
 export const mbps = (bps: number | null | undefined) => (bps == null ? null : `${(bps / 1e6).toFixed(2)} Mbit/s`);
+/** Rate with a unit that fits its size; used for paired differences, which can be a few bit/s. */
+export function rate(bps: number | null | undefined): string | null {
+  if (bps == null) return null;
+  const size = Math.abs(bps);
+  const [value, unit] = size >= 1e6 ? [bps / 1e6, 'Mbit/s'] : size >= 1e3 ? [bps / 1e3, 'kbit/s'] : [bps, 'bit/s'];
+  const text = value.toFixed(size >= 1e6 ? 2 : 1);
+  return `${Number(text) === 0 ? text.replace('-', '') : text} ${unit}`;
+}
 export const pct = (ratio: number | null | undefined) => (ratio == null ? null : `${(ratio * 100).toFixed(0)}%`);
 export const ms = (value: number | null | undefined) => (value == null ? null : `${value.toFixed(1)} ms`);
 export const num = (value: number | null | undefined, digits = 3) => (value == null ? null : value.toFixed(digits));

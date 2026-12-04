@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { DataTable, ModeBadge, Note, Panel, Sparkline, StatusText } from '../components/shared/Panel';
 import { useDashboard } from '../services/DashboardProvider';
-import { arcText, branchOf, mbps, metricStatus, ms, num, pathText, pct, REASON_LABEL, seconds } from '../lib/model';
+import { arcText, branchOf, mbps, metricStatus, ms, num, pathText, pct, rate, REASON_LABEL, seconds } from '../lib/model';
 import type { ContractPath, TopologyConfig } from '../types/contracts';
 import type { DashboardEvent, PairedComparison } from '../types/dashboard';
 
@@ -152,7 +152,7 @@ const METRIC_LABEL: Record<string, string> = {
 
 function formatValue(metric: string, value: number | null) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
-  if (metric.endsWith('_bps')) return mbps(value);
+  if (metric.endsWith('_bps')) return rate(value);
   if (metric.endsWith('_ratio') || metric === 'availability_fraction' || metric === 'false_positive_rate') return pct(value);
   return Number.isInteger(value) ? String(value) : value.toFixed(3);
 }

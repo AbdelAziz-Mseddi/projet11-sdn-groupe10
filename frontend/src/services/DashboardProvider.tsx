@@ -9,6 +9,8 @@ export const API_VERSION = 'dashboard-1.0';
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 const LIVE_POLL_MS = 2000;
 const REPLAY_TICK_MS = 500;
+/** Within one collector window of the end counts as the end, so Play restarts the run. */
+const REPLAY_END_TOLERANCE_S = 2;
 export const REPLAY_SPEEDS = [1, 5, 10, 30] as const;
 
 type Replay = { playing: boolean; setPlaying: (value: boolean) => void; seek: (t: number) => void; speed: number; setSpeed: (value: number) => void };
@@ -114,7 +116,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   }, [mode, playing, speed]);
 
   const replay = useMemo<Replay | null>(() => mode === 'replay'
-    ? { playing, setPlaying: (value) => { if (value && bounds.current && (cursor ?? bounds.current.max) >= bounds.current.max) setCursor(bounds.current.min); setPlaying(value); }, seek: (t) => setCursor(t), speed, setSpeed }
+    ? { playing, setPlaying: (value) => { if (value && bounds.current && (cursor ?? bounds.current.max) >= bounds.current.max - REPLAY_END_TOLERANCE_S) setCursor(bounds.current.min); setPlaying(value); }, seek: (t) => setCursor(t), speed, setSpeed }
     : null, [mode, playing, cursor, speed]);
 
   const value = useMemo<DashboardContext>(() => ({
