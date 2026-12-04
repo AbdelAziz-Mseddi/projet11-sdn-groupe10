@@ -44,15 +44,15 @@ vérifie que les deux détecteurs traitent les mêmes fenêtres et que le score
 d’observation ne modifie pas le risque. Dans ce contrôle, le risque atteint
 1,0 avec l’alerte active et 0,0 quand on la neutralise.
 
-Les paramètres à seuils doivent être évalués sur les profils réels émulés
-B, F6, F12 et I. Les mesures étiquetées servent à rapporter les effectifs,
-la précision, le rappel, le F1 et les faux positifs, pour le score brut
-et les alertes confirmées. La calibration réelle des seuils et du modèle
-reste à consigner avant le gel INT-05.
+La calibration hors campagne a utilisé 10 essais d’apprentissage et 12 de
+validation. Sur le lot de 6 553 fenêtres normales, le taux de faux positifs
+de la calibration Isolation Forest atteint 4,62 %. Le gel INT-05 conserve les
+versions, paramètres et empreintes. La [campagne finale](../../results/campaign-2026-12-04/)
+compare les stratégies et publie les effectifs appariés. Les résultats de
+calibration et de campagne répondent à des questions distinctes.
 
 Un [premier pilote F12 de 300 s en stratégie Q](../../results/eva-02/controle-seuils-f12.json)
 a été étiqueté à partir du reçu d’injection. Avec les réglages initiaux,
 les alertes confirmées correspondent à 29 fenêtres positives et à
 1 041 fenêtres négatives correctement reconnues. Ces effectifs proviennent
-d’un seul essai F12. La calibration doit aussi comparer les tailles et
-débits des autres profils et traiter séparément le faux positif sur B.
+d’un seul essai F12. Le pilote sert de contrôle préalable, avec son propre périmètre.
