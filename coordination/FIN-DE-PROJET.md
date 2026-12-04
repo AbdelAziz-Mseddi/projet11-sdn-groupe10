@@ -1,18 +1,21 @@
 # Clôture du projet 11
 
-| Action | Responsable et relecture | Critère de clôture |
-|---|---|---|
-| INT-01 et COM-02 | Nour pour le suivi INT-01. Chaque membre pour COM-02. | Consigner INT-01 dans le suivi. Chaque membre confirme ses entrées, ses sorties et son vérificateur. |
-| INT-02 | Oussema, relecture d’Ameni. | PR #35 fusionnée. Documenter la provenance du relevé antérieur à COM-01 et examiner la fenêtre où `flow_bps` dépasse `data_bps` de 12 à 18 %. Ces suivis restent distincts du gel du coût. |
-| Reçus COM-01 | Abdelaziz pour INF-02 à INF-05. Oussema pour CTL-01. | Archiver l’inventaire, les profils, les transitions L24 et la reproductibilité sous `sha256:083f0d0cbb9c6c44`. Prouver les quatre connexions OpenFlow. |
-| FM-05 et déploiement | Abdelaziz et un relecteur. | Suivre [le guide](../DEPLOIEMENT.md) dans un nouveau clone, puis archiver l’inventaire, le ping et le reçu de nettoyage. |
-| Injecteurs et calibration | Abdelaziz et Ameni pour Mininet. Adem pour les détecteurs. | Valider chacun des six profils, puis mesurer les seuils de débit et de taille sur des traces étiquetées. Entraîner Isolation Forest sur les essais normaux et calibrer le modèle sur d’autres essais, hors campagne. |
-| Coût QoS et INT-03 | Kallel et Seifeddine, avec les mesures d’Oussema. | Coût mesuré conservé pour la référence UDP à 2 Mbit/s. Les pilotes D et F12 vérifient la panne, la stabilité hors événement et la réaction à la dégradation. Le TCP à 5 Mbit/s reste un test de stress. |
-| INT-04 | Kallel, relecture d’Adem et de Nour. | Validation technique terminée sur F12 en VM. Le [reçu INT-04](../results/int-04/README.md) relie détection, risque, décision, installation et récupération pour Q, R et RD30. |
-| INT-05 | Ameni, relecture d’Adem et de Nour. | Geler seuils, modèle, λ, demi-vies, garde-fous, versions, profils et critères d’exclusion. |
-| EVA-05 et EVA-04 | Ameni. | Réserver la VM, archiver les 150 essais, les exclusions et les traces nécessaires aux figures. Produire les captures TCP 6653, L24 et branche B, puis `control_overhead.csv`. |
-| DOC-01 et DOC-02 | Adem pour la section détection. Nour assemble. Abdelaziz vérifie. | Compléter `docs/final/detection.md`, intégrer les résultats vérifiés et contrôler l’archive finale depuis un clone neuf avant dépôt. |
+## Preuves disponibles
 
-Le pilote TCP et les essais de calibration restent identifiés séparément
-des 150 essais du plan final. Un reçu de pilote ou de test court peut
-clôturer un contrôle technique avec sa portée documentée.
+| Travail | Preuve |
+|---|---|
+| Contrats, topologie et contrôle | Le catalogue collective-1.1 couvre les huit directions. Le rejeu du guide confirme les quatre commutateurs OpenFlow et le service. |
+| Intégration | Les reçus [INT-01](../results/int-01/README.md), [INT-02](../results/int-02/README.md), [INT-03](../results/int-03/README.md) et [INT-04](../results/int-04/README.md) décrivent leurs scénarios et leurs révisions. |
+| Campagne et gel | Les [150 essais validés](../results/campaign-2026-12-04/) ont été analysés avec 150 séries de mesures par phase. Le ZIP conserve le gel INT-05 et les journaux de reprise. |
+| Guide et démonstration | Le [reçu de déploiement](../results/campaign-2026-12-04/verification-guide.json) couvre le clone neuf, le ping dans Mininet, le scénario D de 300 s et le nettoyage. |
+| Rapport et archive | Le ZIP de remise contient le rapport, le code, le guide, les résultats, les captures et les preuves. Le manifeste SHA-256 permet de contrôler son intégrité. |
+
+## Relecture de la remise
+
+DOC-01 couvre la lecture du rapport par l’équipe, avec contrôle des chiffres, unités, légendes et limites de chaque contribution. Pour DOC-02, Nour assemble la remise et Abdelaziz en vérifie le contenu, les liens et les preuves de déploiement. Le guide et le reçu permettent de vérifier les étapes de démonstration et le nettoyage.
+
+Le [suivi partagé](ACCES.md) garde les états et noms des relecteurs. Rattacher les preuves déjà disponibles aux tâches correspondantes, puis consigner les confirmations par leurs vérificateurs. COM-02 porte sur l’accord des sept contributions.
+
+## Dépôt
+
+Confirmer le nom et l’accès au dossier Drive Groupe 10. Déposer la version vérifiée, puis ouvrir l’archive depuis le lien de remise. Consigner la version déposée et l’échéance communiquée à l’équipe.
