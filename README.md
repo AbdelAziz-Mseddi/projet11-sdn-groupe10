@@ -9,7 +9,7 @@ se charge ou se dégrade. **Mininet** émule les hôtes et les liens sur Linux.
 Defined Networking*), un contrôleur décide des chemins et installe les règles
 dans les commutateurs via **OpenFlow 1.3**. Le contrôleur intégré utilise OS-Ken.
 
-[Déploiement](DEPLOIEMENT.md) · [Résultats de la campagne](results/campaign-2026-12-04/) ·
+[Déploiement](DEPLOIEMENT.md) · [Tableau de bord en direct](DEPLOIEMENT.md#6-suivre-la-démonstration-avec-le-tableau-de-bord) · [Résultats de la campagne](results/campaign-2026-12-04/) ·
 [Dossier de conception](docs/conception/Groupe%2010%20-%20Dossier%20de%20conception.pdf) ·
 [Suivi de l’équipe](coordination/ACCES.md)
 
