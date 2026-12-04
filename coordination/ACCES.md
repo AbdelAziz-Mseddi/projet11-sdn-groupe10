@@ -4,7 +4,7 @@ Dépôt : https://github.com/AbdelAziz-Mseddi/projet11-sdn-groupe10
 
 ## Google Sheet
 
-[Ouvrir le suivi de réalisation (KHEDMET RIZOU)](https://docs.google.com/spreadsheets/d/1zMvh7E9JHeXo_GDELhlQv41m12s3K0pMnY1HYnT3PIY/edit)
+[Ouvrir le suivi de réalisation de Sentinelle](https://docs.google.com/spreadsheets/d/1zMvh7E9JHeXo_GDELhlQv41m12s3K0pMnY1HYnT3PIY/edit)
 
 Les onglets Tâches, Blocages et décisions et Intégration finale sont en place.
 Demander l’accès au propriétaire si Google le requiert. Utiliser ce lien pour
