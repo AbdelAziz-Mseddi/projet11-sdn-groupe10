@@ -1,9 +1,13 @@
+import io
 import json
+import os
 import threading
 import unittest
 import urllib.request
+from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from tools.dashboard_api import (
     DEFAULT_RUN, TOPOLOGY, DashboardServer, JournalReader, branch_of, build_state, campaign_state,
@@ -82,6 +86,51 @@ class JournalReaderTest(unittest.TestCase):
             path.write_text('{"decision_time": 1}\n{"decision_time": 2}\n', encoding="utf-8")
             self.assertEqual(len(reader.read("decisions")), 2)
             self.assertEqual(reader.read("metrics"), [])
+
+
+class EventsLocationTest(unittest.TestCase):
+    """Port up/down events may live outside the run folder (P11_EVENTS_OUT)."""
+
+    PORT_DOWN = '{"t_monotonic_s": 60.3, "event": "port_status", "switch": "s4", "port_no": 1, "down": true, "arcs": ["L24:s2>s4"]}\n'
+
+    def test_events_file_outside_run_dir_is_read(self):
+        with TemporaryDirectory() as run, TemporaryDirectory() as elsewhere:
+            events = Path(elsewhere) / "collector-events.jsonl"
+            events.write_text(self.PORT_DOWN, encoding="utf-8")
+            self.assertEqual(JournalReader(Path(run)).read("events"), [])
+            reader = JournalReader(Path(run), events_path=events)
+            state = build_state(reader.all(), TOPO, mode="live")
+            self.assertEqual([(e["category"], e["link"]) for e in state["events"]], [("PortStatus", "L24")])
+
+    def test_cli_takes_events_from_option_or_live_environment(self):
+        import tools.dashboard_api as bridge
+
+        seen = {}
+
+        class FakeServer:
+            def __init__(self, address, reader, mode):
+                seen["events"] = reader.paths["events"]
+
+            def serve_forever(self):
+                pass
+
+        with TemporaryDirectory() as run, patch.object(bridge, "DashboardServer", FakeServer), \
+                redirect_stdout(io.StringIO()):
+            with patch.dict(os.environ, {"P11_EVENTS_OUT": "from-env.jsonl"}):
+                os.environ.pop("P11_EVAL_OUTPUT_DIR", None)
+                bridge.main(["--run-dir", run, "--live"])
+                self.assertEqual(seen["events"], Path("from-env.jsonl"))
+                bridge.main(["--run-dir", run, "--live", "--events", "from-option.jsonl"])
+                self.assertEqual(seen["events"], Path("from-option.jsonl"))
+                # a replay ignores a leftover export and keeps the recorded run's own file
+                bridge.main(["--run-dir", run])
+                self.assertEqual(seen["events"], Path(run) / "events.jsonl")
+                bridge.main(["--run-dir", run, "--events", "from-option.jsonl"])
+                self.assertEqual(seen["events"], Path("from-option.jsonl"))
+            with patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("P11_EVENTS_OUT", None)
+                bridge.main(["--run-dir", run, "--live"])
+                self.assertEqual(seen["events"], Path(run) / "events.jsonl")
 
 
 class RecordedRunTest(unittest.TestCase):

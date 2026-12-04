@@ -34,8 +34,14 @@ Sur la VM, pendant un essai (`python -m controller.run …` avec
 `P11_EVAL_OUTPUT_DIR` et `P11_METRICS_OUT` définis) :
 
 ```bash
-python -m tools.dashboard_api --live --run-dir "$P11_EVAL_OUTPUT_DIR" --metrics "$P11_METRICS_OUT"
+python -m tools.dashboard_api --live --run-dir "$P11_EVAL_OUTPUT_DIR"
 ```
+
+En mode live, le pont reprend `P11_METRICS_OUT` et `P11_EVENTS_OUT` s’ils sont
+définis : il trouve donc les mesures et les événements de port (coupure /
+rétablissement) où que le collecteur les écrive. `--metrics` et `--events`
+imposent un autre fichier. Au démarrage, il affiche les fichiers qu’il lit.
+Un replay ignore ces variables et ne lit que le dossier de l’essai enregistré.
 
 Pour ouvrir l’interface depuis l’hôte Windows, garder le pont sur 127.0.0.1 et
 passer par un tunnel SSH (`ssh -L 8011:127.0.0.1:8011 vm`). Une autre adresse de

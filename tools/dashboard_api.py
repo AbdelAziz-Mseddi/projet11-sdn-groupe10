@@ -2,8 +2,9 @@
 
 The controller (OS-Ken) exposes no HTTP API. It appends contract records
 (collective-1.1) to ``P11_EVAL_OUTPUT_DIR`` and the collector writes
-``MetricSnapshot`` records to ``P11_METRICS_OUT``. This bridge reads those
-files and serves one aggregated ``DashboardState`` to the browser.
+``MetricSnapshot`` records to ``P11_METRICS_OUT`` and port up/down events to
+``P11_EVENTS_OUT``. This bridge reads those files and serves one aggregated
+``DashboardState`` to the browser.
 
 Two modes:
 
@@ -18,6 +19,7 @@ Standard library only; binds to 127.0.0.1 by default.
 
     python -m tools.dashboard_api                       # replay of the pilot
     python -m tools.dashboard_api --live --run-dir DIR  # live trial
+        [--metrics FILE] [--events FILE]                # if written outside DIR
 """
 from __future__ import annotations
 
@@ -68,11 +70,13 @@ class JournalReader:
     A partially written last line (live mode) is skipped until it is complete.
     """
 
-    def __init__(self, run_dir: Path, metrics_path: Path | None = None):
+    def __init__(self, run_dir: Path, metrics_path: Path | None = None, events_path: Path | None = None):
         self.run_dir = run_dir
         self.paths = {name: run_dir / file for name, file in JOURNALS.items()}
         if metrics_path is not None:
             self.paths["metrics"] = metrics_path
+        if events_path is not None:
+            self.paths["events"] = events_path
         self._cache: dict[str, _Cached] = {name: _Cached() for name in self.paths}
 
     def read(self, name: str) -> list[dict[str, Any]]:
@@ -354,13 +358,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
         pass
 
 
+def _env_path(name: str) -> Path | None:
+    value = os.environ.get(name)
+    return Path(value) if value else None
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     env_dir = os.environ.get("P11_EVAL_OUTPUT_DIR")
     parser.add_argument("--run-dir", type=Path, default=Path(env_dir) if env_dir else DEFAULT_RUN,
                         help="directory holding the controller JSONL journals")
-    parser.add_argument("--metrics", type=Path, default=os.environ.get("P11_METRICS_OUT"),
-                        help="collector MetricSnapshot file (default: <run-dir>/metrics.jsonl)")
+    parser.add_argument("--metrics", type=Path,
+                        help="collector MetricSnapshot file (default: <run-dir>/metrics.jsonl; live: $P11_METRICS_OUT if set)")
+    parser.add_argument("--events", type=Path,
+                        help="collector port up/down events (default: <run-dir>/events.jsonl; live: $P11_EVENTS_OUT if set)")
     parser.add_argument("--live", action="store_true", default=bool(env_dir),
                         help="serve the latest records of a running trial instead of a replay")
     parser.add_argument("--host", default="127.0.0.1")
@@ -369,8 +380,18 @@ def main(argv: list[str] | None = None) -> None:
     if not args.run_dir.is_dir():
         parser.error(f"run directory not found: {args.run_dir}")
     mode = "live" if args.live else "replay"
-    server = DashboardServer((args.host, args.port), JournalReader(args.run_dir, args.metrics), mode)
+    if mode == "live":
+        # The collector's own settings locate its files during a trial. A replay never
+        # reads them, so a leftover export cannot mix a live trial into an old run.
+        args.metrics = args.metrics or _env_path("P11_METRICS_OUT")
+        args.events = args.events or _env_path("P11_EVENTS_OUT")
+    reader = JournalReader(args.run_dir, args.metrics, args.events)
+    server = DashboardServer((args.host, args.port), reader, mode)
     print(f"Dashboard API ({mode}) on http://{args.host}:{args.port} · journals: {args.run_dir}")
+    for name in ("metrics", "events"):
+        path = reader.paths[name]
+        state = "found" if path.exists() else ("not written yet" if mode == "live" else "MISSING")
+        print(f"  {name:8} {path} ({state})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
