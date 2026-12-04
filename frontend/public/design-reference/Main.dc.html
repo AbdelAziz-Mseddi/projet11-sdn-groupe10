@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Projet 11 — Network Topology</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#090B0D}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+button:focus-visible{outline:1px solid #70B9C8;outline-offset:1px}
+tr.row:hover td{background:#171C1F}
+</style>
+</helmet>
+<div style="min-height:900px;background:#090B0D;color:#DDE1E3;font-family:Inter,system-ui,sans-serif;font-size:12px;display:flex;flex-direction:column">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;height:40px;padding:0 14px;border-bottom:1px solid #252B2F;background:#0D1012">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-weight:600;letter-spacing:.14em;font-size:13px">PROJET 11</span><span style="color:#858D92;font-size:10px;letter-spacing:.12em">NETWORK OPERATIONS &amp; INTELLIGENCE</span></div>
+<span style="color:#858D92">/ {{ wsName }}</span>
+<div style="flex:1"></div>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#C6A36A;border:1px solid #5a4a2e;padding:2px 8px">SIMULATION — deterministic mock data, not Mininet / OVS</span>
+<span style="color:#858D92">Controller: <span style="color:#7A838A">not connected</span></span>
+<span style="color:#C6A36A">1 alert</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#858D92">2026-12-03 12:00:00Z</span>
+</div>
+
+<div style="display:flex;flex:1;min-height:0;flex-wrap:wrap">
+
+<div style="width:168px;border-right:1px solid #252B2F;background:#0D1012;padding:8px 0;flex:none">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="9">
+<button onClick="{{ n.pick }}" style="{{ n.style }}">{{ n.label }}</button>
+</sc-for>
+<div style="padding:12px 14px;color:#7A838A;font-size:11px;line-height:1.5">All figures are demo data.</div>
+</div>
+
+<div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column">
+<sc-if value="{{ isTopo }}" hint-placeholder-val="{{ true }}">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid #252B2F;background:#121619">
+<span style="color:#7A838A;margin-right:4px">Route</span>
+<button onClick="{{ pickA }}" style="{{ btnA }}">Branch A · S1-S2-S4</button>
+<button onClick="{{ pickB }}" style="{{ btnB }}">Branch B · S1-S3-S4</button>
+<span style="width:1px;height:18px;background:#252B2F;margin:0 6px"></span>
+<button onClick="{{ togglePert }}" style="{{ btnPert }}">Perturbation H3→H4</button>
+<button onClick="{{ toggleAnom }}" style="{{ btnAnom }}">Anomaly overlay</button>
+<button onClick="{{ toggleUtil }}" style="{{ btnUtil }}">Utilization labels</button>
+<div style="flex:1"></div>
+<button onClick="{{ reset }}" style="background:none;border:1px solid #252B2F;color:#DDE1E3;padding:4px 10px">Reset selection</button>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<div style="flex:999 1 620px;min-width:0;overflow-x:auto;background:#0D1012">
+<div style="position:relative;width:840px;height:400px;margin:12px auto 0;">
+<sc-for list="{{edges}}" as="e" hint-placeholder-count="10">
+<button aria-label="{{ e.aria }}" onClick="{{ e.pick }}" style="{{ e.style }}"></button>
+<span style="{{ e.labelStyle }}">{{ e.label }}</span>
+</sc-for>
+<sc-for list="{{nodes}}" as="d" hint-placeholder-count="8">
+<button onClick="{{ d.pick }}" style="{{ d.style }}"><span style="font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px">{{ d.id }}</span><span style="font-size:9px;color:#858D92;letter-spacing:.04em">{{ d.sub }}</span></button>
+<sc-if value="{{ d.flag }}" hint-placeholder-val="{{ false }}"><span style="{{ d.flagStyle }}"></span></sc-if>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:18px;padding:0 14px 10px;color:#858D92;font-size:11px">
+<span><b style="color:#70B9C8">━</b> active service route (both directions, one generation)</span>
+<span><b style="color:#596168">━</b> inactive branch</span>
+<span><b style="color:#C6A36A">╌</b> perturbation H3→S2→S4→H4 (fixed path)</span>
+<span><b style="color:#C6A36A">●</b> anomaly marker</span>
+</div>
+</div>
+
+<div style="flex:1 1 300px;max-width:380px;min-width:280px;border-left:1px solid #252B2F;background:#121619;padding:12px 14px;box-sizing:border-box">
+<div style="color:#7A838A;font-size:10px;letter-spacing:.1em">INSPECTOR · {{ insp.kind }}</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:15px;margin:4px 0 2px">{{ insp.title }}</div>
+<div style="color:#858D92;margin-bottom:10px">{{ insp.sub }}</div>
+<sc-for list="{{insp.rows}}" as="r" hint-placeholder-count="8">
+<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid #252B2F"><span style="color:#858D92">{{ r.k }}</span><span style="{{ r.style }}">{{ r.v }}</span></div>
+</sc-for>
+<div style="margin-top:10px;padding-top:8px;border-top:1px solid #252B2F;color:#858D92;line-height:1.5;font-size:11px">{{ insp.note }}</div>
+</div>
+</div>
+
+<div style="border-top:1px solid #252B2F;background:#0D1012;overflow-x:auto">
+<table style="border-collapse:collapse;width:100%;font-size:11px;min-width:760px">
+<thead><tr style="color:#7A838A;text-align:left;font-size:10px;letter-spacing:.06em"><th style="padding:6px 12px">LINK</th><th>DIRECTION</th><th>CAPACITY</th><th>THROUGHPUT</th><th>UTIL.</th><th>LATENCY</th><th>VALIDITY</th><th>LAST MEASURED</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="t" hint-placeholder-count="8">
+<tr class="row" onClick="{{ t.pick }}" style="{{ t.style }}"><td style="padding:5px 12px;font-family:'JetBrains Mono',monospace">{{ t.id }}</td><td style="font-family:'JetBrains Mono',monospace">{{ t.dir }}</td><td style="font-family:'JetBrains Mono',monospace">10 Mbit/s</td><td style="font-family:'JetBrains Mono',monospace">{{ t.tp }}</td><td style="font-family:'JetBrains Mono',monospace">{{ t.util }}</td><td style="font-family:'JetBrains Mono',monospace">{{ t.lat }}</td><td style="{{ t.vstyle }}">{{ t.valid }}</td><td style="font-family:'JetBrains Mono',monospace;color:#858D92">{{ t.last }}</td></tr>
+</sc-for>
+</tbody></table>
+</div>
+</sc-if>
+<sc-if value="{{ pg.show }}" hint-placeholder-val="{{ false }}">
+<div style="padding:14px 16px;display:flex;flex-direction:column;gap:16px">
+<div><div style="font-size:15px;font-weight:500">{{ pg.title }}</div><div style="color:#858D92;margin-top:3px">{{ pg.sub }}</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ pg.tabs }}" as="tb" hint-placeholder-count="0"><button onClick="{{ tb.pick }}" style="{{ tb.style }}">{{ tb.label }}</button></sc-for></div>
+<sc-for list="{{ pg.secs }}" as="sec" hint-placeholder-count="2">
+<div style="border:1px solid #252B2F;background:#0D1012">
+<div style="padding:7px 12px;background:#121619;border-bottom:1px solid #252B2F;font-size:10px;letter-spacing:.08em;color:#858D92">{{ sec.h }}</div>
+<sc-if value="{{ sec.hasRows }}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><thead><tr><sc-for list="{{ sec.cols }}" as="c" hint-placeholder-count="4"><th style="padding:6px 12px;text-align:left;font-size:10px;letter-spacing:.06em;color:#7A838A;font-weight:400;white-space:nowrap">{{ c.c }}</th></sc-for></tr></thead><tbody><sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="3"><tr><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="4"><td style="{{ x.s }}">{{ x.v }}</td></sc-for></tr></sc-for></tbody></table></div></sc-if>
+<sc-if value="{{ sec.isEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 12px;color:#858D92;line-height:1.5">{{ sec.empty }}</div></sc-if>
+<sc-if value="{{ sec.hasNote }}" hint-placeholder-val="{{ false }}"><div style="padding:8px 12px;border-top:1px solid #252B2F;color:#858D92;font-size:11px;line-height:1.5">{{ sec.note }}</div></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { ws:'Network Topology', evCat:'All', sel:{t:'link',id:'L24'}, branch:'B', pert:true, anom:true, util:true }; }
+  page(s,rows){
+    const T={g:'#79A88A',a:'#C6A36A',r:'#C87575',m:'#858D92',c:'#70B9C8'};
+    const R=(a)=>a.map(r=>({cells:r.map(x=>{const p=Array.isArray(x)?x:[x];return{v:p[0],s:`padding:5px 12px;border-top:1px solid #252B2F;font-family:'JetBrains Mono',monospace;font-size:11px;white-space:nowrap;color:${T[p[1]]||'#DDE1E3'}`};})}));
+    const S=(h,cols,a,note,empty)=>({h,cols:cols.map(c=>({c})),rows:R(a),hasRows:a.length>0,note:note||'',hasNote:!!note,empty:empty||'',isEmpty:!!empty});
+    const sv={info:'m',warn:'a',ok:'g',crit:'r'};
+    const EV=[['11:59:58','InstallResult','Flow Manager','ok','—','7','D-0007 verified on S1, S3, S4'],['11:59:55','RouteDecision','Routing Engine','info','—','7','D-0007 A→B selected (cost 0.35 vs 1.17)'],['11:59:52','RiskSnapshot','Risk Engine','warn','L24 S2→S4','—','risk 0.62'],['11:59:50','AnomalySnapshot','Detector','warn','L24 S2→S4','—','threshold: util 0.82 > 0.80, 3 windows (illustrative)'],['11:59:41','MetricSnapshot','Collector','warn','L13 S3→S1','—','measurement stale, kept as missing']];
+    const evRows=(l)=>EV.slice(0,l).filter(e=>s.ws!=='Event History'||s.evCat==='All'||e[1]===s.evCat).map(e=>[e[0],[e[1],'c'],e[2],[e[3],sv[e[3]]],e[4],e[5],e[6]]);
+    const EC=['TIME','CATEGORY','COMPONENT','SEVERITY','LINK','GEN','DETAIL'];
+    const W=s.ws; let sub='',secs=[],tabs=[];
+    if(W==='Overview'){ sub='Is the network healthy, which route is active, what is the risk.';
+      secs=[S('OPERATIONAL SUMMARY',['ITEM','STATE','DETAIL'],[['Network state',['Degraded','a'],'L24 S2→S4 forward utilisation 82%'],['Active service branch',['B','c'],'H1→S1→S3→S4→H2 · generation 7 · both directions'],['Average utilisation','29%','7 valid directed measurements; L13 reverse stale and excluded'],['Detected anomalies',['1','a'],'threshold · L24 forward'],['Current risk',['0.62','a'],'demo value'],['Latest routing decision','D-0007','A→B'],['Flow installation',['Verified','g'],'generation 7 on S1, S3, S4']]),
+      S('OPERATIONAL PIPELINE',['STAGE','STATE','ROLE'],[['OVS',['simulated','m'],'switch counters, flow tables'],['Collector',['simulated','m'],'eight directed link measurements'],['Detector',['simulated','m'],'threshold / Isolation Forest'],['Risk Engine',['simulated','m'],'risk memory and decay'],['Routing Engine',['simulated','m'],'Branch A vs B cost comparison'],['Flow Manager',['simulated','m'],'install and verify OpenFlow rules'],['OVS',['simulated','m'],'confirmed active route']],'Real component status is unknown: the repository was not inspected and no backend is connected.'),
+      S('RECENT EVENTS',EC,evRows(4))]; }
+    if(W==='Telemetry'){ sub='Eight directed inter-switch measurements. Missing and stale values stay visible, never zero.';
+      secs=[S('DIRECTIONAL LINK MEASUREMENTS',['LINK','DIRECTION','THROUGHPUT','UTIL.','LATENCY','VALIDITY','LAST'],rows.map(t=>[t.id,t.dir,t.tp,t.util,t.lat,[t.valid,t.valid==='valid'?'g':'a'],t.last])),
+      S('MEASUREMENT HISTORY',[],[],'','Time-series charts and time-range selection are not built yet. In a real deployment this would read the collector history.')]; }
+    if(W==='Anomaly Detection'){ sub='Threshold and Isolation Forest detection. No model performance is claimed.';
+      secs=[S('ANOMALY TIMELINE',['TIME','LINK','METHOD','SEVERITY','SCORE','EVIDENCE'],[['11:59:50','L24 S2→S4','Threshold',['warn','a'],'—','util 0.82 > 0.80 for 3 consecutive windows (illustrative)']]),
+      S('ISOLATION FOREST',['PROPERTY','VALUE'],[['Model availability',['not loaded','a']],['Configuration','—'],['Artifact','none in demo'],['Anomaly scores','none']]),
+      S('METHOD COMPARISON',['ASPECT','THRESHOLD','ISOLATION FOREST'],[['Basis','fixed thresholds, consecutive windows','learned anomaly score'],['Output','triggered or not','score'],['Measured performance',['no results recorded','m'],['no results recorded','m']]],'Detection performance is a B2 experiment result and is empty until trials exist.')]; }
+    if(W==='Risk Intelligence'){ sub='Risk memory with half-life decay.';
+      const d=(t,T)=>(0.62*Math.pow(2,-t/T)).toFixed(3);
+      secs=[S('CURRENT RISK',['ITEM','VALUE'],[['Risk score',['0.62','a']],['Last update','11:59:52'],['Contribution','L24 forward threshold anomaly']]),
+      S('DECAY OF ONE 0.62 CONTRIBUTION',['HALF-LIFE','+0 s','+15 s','+30 s','+60 s','+90 s'],[15,30,60].map(T=>[T+' s',d(0,T),d(15,T),d(30,T),d(60,T),d(90,T)]),'Assumes r(t) = r0 · 2^(−t/T½) for one contribution. Confirm against the implementation and contracts before relying on it.')]; }
+    if(W==='Adaptive Routing'){ sub='Why a branch was selected. Forward and reverse always share one branch and generation.';
+      secs=[S('COST COMPARISON · D-0007',['BRANCH','FORWARD','REVERSE','QOS','RISK','CUMULATIVE','RESULT'],[['A','0.85','0.32','0.57',['0.60','a'],'1.17','candidate'],['B','0.18','0.17','0.35','0.00',['0.35','c'],['selected','g']]],'Illustrative costs, not the project formula.'),
+      S('DECISION HISTORY',['ID','TIME','PREV→PROPOSED','STABILITY','FAILURE CHECKS','GEN','INSTALL'],[['D-0007','11:59:55','A→B','passed','none','7',['verified','g']],['D-0006','11:59:20','A→B','passed','none','6',['partial · not active','a']],['D-0005','11:58:30','A→A','n/a','none','5',['verified','g']]])]; }
+    if(W==='Flow Management'){ sub='Read-only. Real flow writes need a backend and explicit confirmation.';
+      secs=[S('LIFECYCLE · GEN 7',['STAGE','STATE'],[['Route decision D-0007',['done','g']],['Installation',['S1, S3, S4 installed','g']],['Verification',['passed','g']],['Confirmed active route',['Branch B','c']]]),
+      S('LIFECYCLE · GEN 6',['STAGE','STATE'],[['Installation',['S3 ok, S4 failed','r']],['Verification',['not run','m']],['Confirmed active route',['none, Branch A retained','a']]]),
+      S('OPENFLOW RULES',['SWITCH','MATCH','ACTIONS','PRIO','GEN','INSTALL','VERIFY'],[['S1','in_port=1, ipv4_dst=H2','output:3','—','7','ok',['verified','g']],['S3','in_port=1, ipv4_dst=H2','output:2','—','7','ok',['verified','g']],['S4','in_port=2, ipv4_dst=H2','output:3','—','7','ok',['verified','g']],['S4','in_port=3, ipv4_dst=H1','output:2','—','7','ok',['verified','g']],['S3','in_port=2, ipv4_dst=H1','output:1','—','7','ok',['verified','g']],['S1','in_port=3, ipv4_dst=H1','output:1','—','7','ok',['verified','g']],['S4','in_port=2, ipv4_dst=H2','output:3','—','6',['error','r'],['not run','m']]],'Priorities are not shown: they come from the implementation. Match fields are simplified.')]; }
+    if(W==='Experiment Campaigns'){ sub='150 unique experiments. B2 and B3 reuse their RD30 trials from B1 and are not double-counted.';
+      secs=[S('CAMPAIGNS',['CAMPAIGN','PURPOSE','UNIQUE TRIALS','VARIANTS','COMPLETED'],[['B1','QoS and risk comparison','90','Q · R · RD30 (30 s)','—'],['B2','Detection comparison','30','Threshold · Isolation Forest · 30 s','—'],['B3','Risk decay comparison','30','15 s · 30 s · 60 s','—'],['Total','','150','','—']]),
+      S('RESULTS',[],[],'','No trial results are loaded. Recovery (threshold 0.15), detection, routing and comparative results will appear here once experiments are run.')]; }
+    if(W==='Event History'){ sub='MetricSnapshot, AnomalySnapshot, RiskSnapshot, RouteDecision, InstallResult.';
+      tabs=['All','MetricSnapshot','AnomalySnapshot','RiskSnapshot','RouteDecision','InstallResult'].map(t=>({label:t,pick:()=>this.setState({evCat:t}),style:`background:${s.evCat===t?'#1b2b30':'none'};border:1px solid ${s.evCat===t?'#70B9C8':'#252B2F'};color:${s.evCat===t?'#70B9C8':'#DDE1E3'};padding:4px 10px`}));
+      secs=[S('EVENTS',EC,evRows(5),'',evRows(5).length?'':'No events of this category.')]; }
+    return {show:W!=='Network Topology',title:W,sub,secs,tabs};
+  }
+  renderVals() {
+    const s = this.state, set = (o)=>this.setState(o);
+    const P = {H1:[30,180],S1:[190,180],S2:[400,100],S3:[400,260],S4:[610,180],H2:[770,180],H3:[240,20],H4:[620,20]};
+    const W=64,H=40,c=(id)=>[P[id][0]+W/2,P[id][1]+H/2];
+    const M = { // mock measurements: [Mbit/s, validity, last]
+      'L12>':[3.1,'valid','12:00:00'],'L12<':[2.8,'valid','12:00:00'],'L24>':[8.2,'valid','12:00:00'],'L24<':[3.4,'valid','12:00:00'],
+      'L13>':[1.1,'valid','12:00:00'],'L13<':[null,'stale','11:59:41'],'L34>':[1.0,'valid','12:00:00'],'L34<':[0.9,'valid','12:00:00'] };
+    const LAT={L12:2,L24:2,L13:5,L34:5};
+    const defs=[['L12','S1','S2','A'],['L24','S2','S4','A'],['L13','S1','S3','B'],['L34','S3','S4','B'],['H1S1','H1','S1','AB'],['S4H2','S4','H2','AB'],['P1','H3','S2','P'],['P2','S2','S4','P2'],['P3','S4','H4','P']];
+    const inA=(br)=>br==='A'||br==='AB', inB=(br)=>br==='B'||br==='AB';
+    const isSel=(id)=>s.sel.id===id;
+    const col=(d)=>{ if(isSel(d[0])) return '#9FD6E2';
+      if(d[3]==='AB'||d[3]===s.branch) return '#70B9C8'; return '#596168'; };
+    const edges=defs.filter(d=>s.pert||d[3][0]!=='P').map(d=>{
+      const [id,a,b,br]=d, [x1,y1]=c(a),[x2,y2]=c(b);
+      let ox=0,oy=0; if(id==='P2'){oy=-10;ox=0;}
+      const len=Math.hypot(x2-x1,y2-y1), ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+      const pert=br[0]==='P', inter=!!LAT[id];
+      const bad = s.anom && id==='L24';
+      const color = pert ? '#C6A36A' : (bad && !isSel(id) ? '#C6A36A' : col(d));
+      const bg = pert ? `repeating-linear-gradient(90deg,${color} 0 6px,transparent 6px 10px)` : `linear-gradient(${color},${color})`;
+      const th = isSel(id)?3:2;
+      const mx=(x1+x2)/2, my=(y1+y2)/2;
+      const fu=inter?M[id+'>'][0]:null;
+      return { aria: inter?('Link '+id):(pert?'Perturbation path segment':'Service access link'),
+        pick: ()=>set({sel:{t:'link',id:id}}),
+        style:`position:absolute;left:${x1+ox}px;top:${y1+oy-8}px;width:${len}px;height:16px;padding:0;border:0;background:${bg} center/100% ${th}px no-repeat;transform-origin:0 50%;transform:rotate(${ang}deg)`,
+        label: inter ? (id+(s.util?' '+Math.round(fu*10)+'%':'')) : '',
+        labelStyle:`position:absolute;left:${mx-34}px;top:${my+(id==='L13'||id==='L34'?6:-26)}px;width:68px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:${bad?'#C6A36A':'#858D92'}` };
+    });
+    const sub={H1:'client',H2:'service',H3:'traffic gen',H4:'receiver',S1:'OVS',S2:'OVS',S3:'OVS',S4:'OVS'};
+    const nodes=Object.keys(P).filter(id=>s.pert||(id!=='H3'&&id!=='H4')).map(id=>{
+      const host=id[0]==='H', sel=s.sel.t==='node'&&s.sel.id===id;
+      const flag=s.anom&&id==='S4';
+      return { id, sub:sub[id], flag, pick:()=>set({sel:{t:'node',id}}),
+        flagStyle:`position:absolute;left:${P[id][0]+W-6}px;top:${P[id][1]-5}px;width:10px;height:10px;border-radius:50%;background:#C6A36A;pointer-events:none`,
+        style:`position:absolute;left:${P[id][0]}px;top:${P[id][1]}px;width:${W}px;height:${H}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#DDE1E3;background:${host?'#090B0D':'#171C1F'};border:1px solid ${sel?'#70B9C8':'#3a4349'};border-radius:${host?'2px':'0'};box-shadow:${sel?'0 0 0 1px #70B9C8':'none'}` };
+    });
+    const f=(v)=>v==null?'—':v.toFixed(1)+' Mbit/s';
+    const rows=[];
+    ['L12','L24','L13','L34'].forEach(id=>['>','<'].forEach(d=>{
+      const m=M[id+d], ok=m[1]==='valid', fwd=d==='>';
+      rows.push({ id, dir:fwd?(id==='L12'?'S1→S2':id==='L24'?'S2→S4':id==='L13'?'S1→S3':'S3→S4'):(id==='L12'?'S2→S1':id==='L24'?'S4→S2':id==='L13'?'S3→S1':'S4→S3'),
+        tp:f(m[0]), util:m[0]==null?'—':Math.round(m[0]*10)+'%', lat:LAT[id]+' ms', valid:m[1], last:m[2],
+        vstyle:`color:${ok?'#79A88A':'#C6A36A'}`, pick:()=>set({sel:{t:'link',id}}),
+        style:`cursor:pointer;border-top:1px solid #252B2F;background:${s.sel.t==='link'&&s.sel.id===id?'#171C1F':'transparent'}` });
+    }));
+    const kv=(k,v,tone)=>({k,v,style:`font-family:'JetBrains Mono',monospace;color:${tone||'#DDE1E3'}`});
+    let insp;
+    if(s.sel.t==='link'){
+      const id=s.sel.id;
+      if(LAT[id]){ const a=M[id+'>'],b=M[id+'<'], ends={L12:'S1–S2',L24:'S2–S4',L13:'S1–S3',L34:'S3–S4'}[id];
+        insp={kind:'LINK',title:id,sub:ends+' · inter-switch',rows:[kv('Capacity','10 Mbit/s / direction'),kv('Latency',LAT[id]+' ms'),kv('Forward',f(a[0])+' · '+a[1]),kv('Reverse',f(b[0])+' · '+b[1],b[1]==='valid'?null:'#C6A36A'),kv('Service branch',(id==='L12'||id==='L24')?'A':'B'),kv('Anomaly',id==='L24'?'threshold · util > 80%':'none',id==='L24'?'#C6A36A':'#79A88A')],
+        note: id==='L24'?'Demo data: forward utilisation is elevated while H3→H4 perturbation shares S2–S4. Threshold rule shown here is illustrative; real thresholds come from the benchmark configuration.':(b[1]!=='valid'?'Reverse measurement is stale and shown as missing (—), never as zero.':'Measurements are simulated.')}; }
+      else insp={kind:'SEGMENT',title:id,sub:'access / perturbation segment',rows:[kv('Type',id[0]==='P'?'perturbation (fixed path)':'service access'),kv('Telemetry','not monitored')],note:'Only the four inter-switch links carry the eight directed measurements.'};
+    } else if(s.sel.t==='node'){
+      const id=s.sel.id, host=id[0]==='H';
+      const ports={S1:'p1 H1 · p2 L12 · p3 L13',S2:'p1 L12 · p2 L24 · p3 H3',S3:'p1 L13 · p2 L34',S4:'p1 L24 · p2 L34 · p3 H2 · p4 H4'};
+      insp=host?{kind:'HOST',title:id,sub:sub[id],rows:[kv('Role',{H1:'Client',H2:'Service',H3:'Traffic generator',H4:'Traffic receiver'}[id])],note:'Emulated host (demonstration).'}
+        :{kind:'SWITCH',title:id,sub:'Open vSwitch · OpenFlow 1.3',rows:[kv('Ports',ports[id]),kv('Datapath','mock'),kv('Flows','see Flow Management (not in this build)')],note:'Simulated device state. Not read from Open vSwitch.'};
+    } else insp={kind:'NONE',title:'Nothing selected',sub:'',rows:[],note:'Select a switch, host or link.'};
+    if(s.sel.t==='route'){
+      const A=s.sel.id==='A';
+      insp={kind:'ROUTE',title:'Branch '+s.sel.id,sub:A?'H1→S1→S2→S4→H2':'H1→S1→S3→S4→H2',rows:[kv('Forward cost',A?'0.85':'0.18'),kv('Reverse cost',A?'0.32':'0.17'),kv('QoS part',A?'0.57':'0.35'),kv('Risk part',A?'0.60':'0.00',A?'#C6A36A':null),kv('Cumulative',A?'1.17':'0.35','#70B9C8'),kv('Status',A?'candidate':'active · verified (demo)',A?'#858D92':'#79A88A')],note:'Illustrative costs. Forward and reverse always use the same branch and generation (gen 7 in this demo).'};
+    }
+    const bt=(on)=>`background:${on?'#1b2b30':'none'};border:1px solid ${on?'#70B9C8':'#252B2F'};color:${on?'#70B9C8':'#DDE1E3'};padding:4px 10px`;
+    const items=['Overview','Network Topology','Telemetry','Anomaly Detection','Risk Intelligence','Adaptive Routing','Flow Management','Experiment Campaigns','Event History'];
+    const nav=items.map(l=>{const on=l===s.ws;return{label:l,pick:()=>set({ws:l}),style:`display:block;width:100%;text-align:left;padding:7px 14px;border:0;border-left:2px solid ${on?'#70B9C8':'transparent'};background:${on?'#171C1F':'none'};color:${on?'#DDE1E3':'#7A838A'};font-size:12px`};});
+    return { nav, nodes, edges, rows, insp, isTopo:s.ws==='Network Topology', wsName:s.ws, pg:this.page(s,rows),
+      pickA:()=>set({branch:'A',sel:{t:'route',id:'A'}}), pickB:()=>set({branch:'B',sel:{t:'route',id:'B'}}),
+      btnA:bt(s.branch==='A'), btnB:bt(s.branch==='B'),
+      togglePert:()=>set({pert:!s.pert}), btnPert:bt(s.pert),
+      toggleAnom:()=>set({anom:!s.anom}), btnAnom:bt(s.anom),
+      toggleUtil:()=>set({util:!s.util}), btnUtil:bt(s.util),
+      reset:()=>set({sel:{t:'none',id:''},branch:'B',pert:true,anom:true,util:true}) };
+  }
+}
+</script>
+</body>
+</html>
