@@ -14,9 +14,8 @@ def service_metrics(run: Path, nominal_bps: float | None = None) -> dict:
     raw = run / "raw"
     server_path = raw / "iperf-server.log"
     clock_path = raw / "service-clock.json"
-    if not server_path.is_file() or not clock_path.is_file():
+    if not clock_path.is_file():
         return {}
-    server = json.loads(server_path.read_text(encoding="utf-8"))
     clock = json.loads(clock_path.read_text(encoding="utf-8"))
     manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
     end = manifest["duration_s"]
@@ -28,7 +27,21 @@ def service_metrics(run: Path, nominal_bps: float | None = None) -> dict:
         (float(stamp) - clock["wall_t0_s"], float(rtt)) for stamp, rtt in
         re.findall(r"^\[([\d.]+)\].*icmp_seq=\d+.*time[=<]([\d.]+) ms", ping, re.MULTILINE)
     ]
-    intervals = [item["sum"] for item in server["intervals"]]
+    try:
+        server = json.loads(server_path.read_text(encoding="utf-8"))
+        intervals = [item["sum"] for item in server["intervals"]] if not server.get("error") else []
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError):
+        intervals = []
+    report["receiver_intervals_usable"] = bool(intervals)
+    try:
+        client = json.loads((raw / "iperf-client.json").read_text(encoding="utf-8"))
+        received = client.get("end", {}).get("sum_received", {}) if not client.get("error") else {}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        received = {}
+    report["whole_run_service_goodput_bps"] = received.get("bits_per_second")
+    packets = received.get("packets")
+    lost = received.get("lost_packets")
+    report["whole_run_udp_loss_ratio"] = lost / packets if packets and lost is not None else None
     for name, (begin, upper) in phases.items():
         selected = [
             row for row in intervals

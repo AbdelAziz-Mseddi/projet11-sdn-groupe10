@@ -1,8 +1,8 @@
 # Preuves et résultats
 
-Aucun résultat de réseau n’est fourni à l’initialisation. Les preuves synthétiques
-portent explicitement cette mention. Les longues captures et données brutes sont
-exclues de Git ; conserver leur lien et leur empreinte dans un manifeste.
+La [campagne finale](campaign-2026-12-04/) présente les 150 essais validés, les comparaisons
+appariées, le coût OpenFlow et la preuve de déploiement. Les captures et données brutes
+accompagnent le ZIP de remise. Les preuves synthétiques sont identifiées comme telles.
 
 Pour chaque essai : run_id, révision Git, config_hash, environnement, commande,
 scénario, stratégie, état de validité, chemins observés et lien vers les fichiers.

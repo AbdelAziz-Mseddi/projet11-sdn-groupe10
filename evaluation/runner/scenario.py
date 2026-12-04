@@ -10,6 +10,7 @@ import time
 TRAFFIC = {"B": (6_000_000, 1200), "F6": (6_000_000, 128), "F12": (12_000_000, 128), "I": (12_000_000, 128)}
 PROFILES = frozenset(("N", "D", *TRAFFIC))
 PORT = 5202
+MAX_PACING_BACKLOG_S = 0.001
 
 
 def intervals(profile: str, first: float, last: float) -> list[tuple[float, float]]:
@@ -33,17 +34,19 @@ def _send(address: str, profile: str, t0: float, schedule: list, receipt: Path) 
             first = last = None
             sent = 0
             while due < deadline:
-                time.sleep(max(0, due - time.monotonic()))
                 now = time.monotonic()
+                if due > now:
+                    time.sleep(due - now)
+                    now = time.monotonic()
                 if now >= deadline:
                     break
                 sock.sendto(payload, (address, PORT))
                 first = now if first is None else first
                 last = now
                 sent += 1
-                # Keep the offered average rate without sending catch-up bursts
-                # after an extended scheduler delay.
-                due = max(due + period, now)
+                # Recover short scheduler delays without accumulating more
+                # than one millisecond of packets after a long interruption.
+                due = max(due + period, now - MAX_PACING_BACKLOG_S)
             if not sent:
                 raise RuntimeError(f"no datagram sent in scheduled interval {start}–{end}")
             stream.write(json.dumps({

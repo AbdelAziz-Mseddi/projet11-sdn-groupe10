@@ -527,15 +527,15 @@ def _finish_service_traffic(net, raw_dir: Path) -> None:
         if client_code != 0:
             raise RuntimeError(f"iperf3 client exited with status {client_code}")
     finally:
-        if server_process.poll() is None:
-            server_process.terminate()
-            try:
-                server_process.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                server_process.kill()
-                server_process.wait(timeout=3)
-        server_log.close()
-        client_log.close()
+        try:
+            # The one-shot server still has to serialize and flush its JSON
+            # after the client receives the aggregate results and exits.
+            server_process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            _terminate_process(server_process)
+        finally:
+            server_log.close()
+            client_log.close()
 
 
 def _terminate_process(process: subprocess.Popen, sig: int = signal.SIGTERM) -> None:

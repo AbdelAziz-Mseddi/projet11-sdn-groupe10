@@ -1,0 +1,19 @@
+{
+  "planned": 150,
+  "manifests_found": 150,
+  "status_counts": {
+    "completed": 150
+  },
+  "validated": 150,
+  "validated_per_worker": {
+    "a": 62,
+    "b": 62,
+    "c": 26
+  },
+  "missing": [],
+  "defects": [],
+  "warnings": [],
+  "runs_with_partial_windows": 0,
+  "runs_with_window_gaps_over_3s": 1,
+  "groups_with_any_valid_run": 30
+}

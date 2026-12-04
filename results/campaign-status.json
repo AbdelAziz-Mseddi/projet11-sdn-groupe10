@@ -1,15 +1,15 @@
 {
   "schema_version": "campaign-status-1.1",
-  "status": "planned_not_executed",
-  "source_snapshot": "Git origin/main 96ba4c4 et preuves de validation étiquetées par révision",
+  "status": "completed",
+  "source_snapshot": "Campagne auditée et rejouée, 4 décembre 2026",
   "config_contract_revision": "collective-1.1",
   "current_config_hash": "sha256:083f0d0cbb9c6c44",
   "campaign_hash": "be475ac9aa6ff9882d4e55a4dbd1425fa21b7e7ad038959934dcc8ec989ffee2",
   "planned_unique_runs": 150,
-  "completed_runs": 0,
+  "completed_runs": 150,
   "planned_duration_s_per_run": 300,
   "plan": "evaluation/plan.json",
-  "execution_started": false,
+  "execution_started": true,
   "evidence_available": [
     {
       "task": "INT-01",
@@ -42,10 +42,10 @@
       "result": "Matched F12 validation for Q, R and RD30 in Mininet; alerts, risk, routing cost, confirmed installs and recovery checked."
     }
   ],
-  "blockers": [
-    "Consolider les essais de calibration des seuils et du modèle hors campagne. Un modèle entraîné n’est pas encore gelé.",
-    "Consigner le gel INT-05/P5, les paramètres et les critères d’exclusion avant les 150 essais.",
-    "Produire les résultats et figures de la campagne, puis vérifier la remise définitive."
-  ],
-  "note": "Les pilotes et essais de développement restent hors compteur de campagne. Voir coordination/FIN-DE-PROJET.md."
+  "blockers": [],
+  "note": "Tableaux et reçu du déploiement dans results/campaign-2026-12-04/. Le ZIP de remise contient les données brutes et le rapport.",
+  "plan_sha256": "f245e808b7346d3550c1880200d83f714d1a223164c134793dbcc6d89aff673c",
+  "campaign_revision": "68815cc77f28e1c630b480f843656a3324125531",
+  "replay_revision": "97981ce239d7471ad2732a5b6a7488c164dcb482",
+  "usable_receiver_time_series": 150
 }

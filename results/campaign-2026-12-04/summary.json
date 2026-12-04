@@ -1,0 +1,14 @@
+{
+  "schema_version": "analysis-summary-1.0",
+  "status": "recomputed_from_manifests_and_raw_logs",
+  "runs_seen": 150,
+  "completed_and_analyzed": 150,
+  "metrics_only": 0,
+  "classification_groups": 300,
+  "classification_roles": [
+    "active",
+    "observation"
+  ],
+  "excluded_or_incomplete": 0,
+  "note": "Les valeurs nulles indiquent un dénominateur nul, des données absentes ou une fenêtre non atteinte."
+}

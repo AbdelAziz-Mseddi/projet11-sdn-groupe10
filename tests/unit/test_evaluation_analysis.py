@@ -74,6 +74,27 @@ class EvaluationAnalysisTests(unittest.TestCase):
             self.assertEqual(result["status"], "metrics_only_missing_anomaly_or_labels")
             self.assertIsNone(result["tp"])
 
+    def test_missing_receiver_series_preserves_client_aggregate(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            run = Path(temp_dir) / "r1"
+            self.write_json(run / "manifest.json", {
+                "run_id": "r1", "status": "completed", "duration_s": 300,
+            })
+            self.write_json(run / "raw" / "service-clock.json", {
+                "t_launch_s": 4, "wall_t0_s": 1000,
+            })
+            self.write_json(run / "raw" / "iperf-client.json", {"end": {"sum_received": {
+                "bits_per_second": 2_000_000, "packets": 100, "lost_packets": 3,
+            }}})
+            (run / "raw" / "service-ping.log").write_text("")
+            (run / "raw" / "iperf-server.log").write_text("incomplete receiver log")
+            result = analyze_run(run, nominal_bps=2_000_000)
+            self.assertFalse(result["receiver_intervals_usable"])
+            self.assertEqual(result["whole_run_service_goodput_bps"], 2_000_000)
+            self.assertEqual(result["whole_run_udp_loss_ratio"], .03)
+            self.assertIsNone(result["reference_service_goodput_bps"])
+            self.assertIsNone(result["availability_fraction"])
+
     def test_mismatched_run_id_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             run = Path(temp_dir) / "r1"

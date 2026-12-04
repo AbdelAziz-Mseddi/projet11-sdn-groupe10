@@ -117,8 +117,7 @@ toujours 0,956250 en fin d’essai et le service reste sur B.
 
 ## Limites
 
-- Les traces RSK-05 sont analytiques. Elles valident la logique, pas les
-  performances du réseau émulé. La campagne EVA-05 fournira les mesures.
+- Les traces RSK-05 valident la logique dans un cadre analytique. La [campagne EVA-05](../../results/campaign-2026-12-04/) documente les performances sur le réseau émulé.
 - Les traces RSK-05 utilisent un routeur de référence. INT-03 obtient les mêmes
   instants de bascule et de retour avec `controller/routing`.
 - Le détecteur exige `valid` (données et qualité) au lieu de `data_valid`. Une
